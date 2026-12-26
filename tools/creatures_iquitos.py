@@ -1,8 +1,6 @@
 """The animals of Iquitos, its two bosses, and the mototaxi with everybody in it. make_creatures.py hands over its tools with use()."""
 def use(m): globals().update({k: v for k, v in vars(m).items() if not k.startswith("__")}); return ALL_()
 
-def blotch(p, f, seed=0.0): return wob(p, f, seed)
-
 def tigrillo():
     """An ocelot, which is a cat that was painted by somebody with a lot of time. Eats at the harbour, never pays."""
     s = Creature(dict(hips=(0, .60, 0), head=(.40, .88, 0), skirt_b=(-.58, .80, 0), arm_r=(.32, .58, .16), arm_l=(.32, .58, -.16), leg_r=(-.40, .56, .17), leg_l=(-.40, .56, -.17), hair=(0, 9, 0)), BEAST)

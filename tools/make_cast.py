@@ -350,26 +350,6 @@ def _(s):
 def one(a):
     k, out, n, ss = a; canvas(n, 1.25, ss); L.EDGE = 1.5;  [cast_lib.__dict__.update({v: getattr(L, v)}) or globals().update({v: getattr(L, v)}) for v in ("N", "SS", "S", "T", "U", "yy", "xx")]
     f, bg, how, at, L.FIT = CAST[k]; s = Icon(*bg, how, at, seed=sum(map(ord, k))); ground(s, 117, 40); f(s); cv2.imwrite(f"{out}/{k}.{'png' if n < 500 else 'jpg'}", s.done(), [] if n < 500 else [cv2.IMWRITE_JPEG_QUALITY, 90]); return k
-TRADE = dict(steps="Top", alleys="Alleys", mid="Middle", carry="Carry", support="Support"); CITY = dict(iquitos="Iquitos, on the Amazon", kinshasa="Kinshasa, on the Congo"); KEYS = "QWER"
-def page(out):
-    """docs/cast/README.md from data/cast.json, so that the words are written down in one place only."""
-    import json
-    d = json.load(open("data/cast.json")); t = ["# The fifteen from Iquitos and Kinshasa", "", "Drawn first, played later: this folder holds the drawings they began as. All of them can be played: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`), Aurelia, who reads the weather ([drawing](aurelia.jpg), `tools/blender/aurelia.py`), Mama Béa, undefeated since Sunday ([drawing](bea.jpg), `tools/blender/bea.py`), Dieudonné, three colours, never four ([drawing](dieudonne.jpg), `tools/blender/dieudonne.py`), Merveille, ten thousand bottle caps ([drawing](merveille.jpg), `tools/blender/merveille.py`), and Tonton Contrebasse, self-taught, self-built ([drawing](tonton.jpg), `tools/blender/tonton.py`).", "", "Their names, stories and numbers live in `data/heroes.gd`. The drawings come from `tools/make_cast.sh`.", ""]
-    for city, where in CITY.items():
-        if all(h["city"] != city for h in d.values()): continue      # everybody from there can be played
-        t += [f"## {where}", "", f"![{where}]({city}.jpg)", ""]
-        for k, h in d.items():
-            if h["city"] != city: continue
-            p = h["passive"]; t += [f"### {h['name']}, {h['title']}", "", f"<img src=\"{k}.jpg\" width=\"260\" align=\"right\" alt=\"{h['name']}\">", "", f"*{TRADE[h['role']]}, {h['style']}*", "", h["blurb"], "", f"- **{p['name']}** (always): {p['desc']}{' **New.**' if p.get('new') else ''}"]
-            for i, a in enumerate(h["abilities"]):
-                n = lambda x, r=3 if i == 3 else 5: "/".join(f"{x[0] + x[1] * j:g}" for j in range(r)); bits = [f"{w} {n(a[f])}" for f, w in (("dmg", "damage"), ("dps", "damage per second"), ("heal", "heal"), ("ally_heal", "heals allies"), ("shield", "shield"), ("cd", "ready after")) if f in a]
-                t.append(f"- **{KEYS[i]}, {a['name']}**: {a['desc']} *{', '.join(bits)} s.*{' **New:** ' + a['new'] + '.' if a.get('new') else ''}")
-            t += ["", f"Worth knowing: {h['trick']}", "", "<br clear=\"right\">", ""]
-        ks = [k for k, h in d.items() if h["city"] == city]; ims = [cv2.imread(f"{out}/{k}.jpg") for k in ks]
-        [cv2.imwrite(f"art/cast/{k}.webp", cv2.resize(i, (640, 800), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 82]) for k, i in zip(ks, ims) if i is not None]      # for the choice of hero
-        if all(i is not None for i in ims): cv2.imwrite(f"{out}/{city}.jpg", np.hstack([cv2.resize(i, (240, 300), interpolation=cv2.INTER_AREA) for i in ims]), [cv2.IMWRITE_JPEG_QUALITY, 88])
-    open(f"{out}/README.md", "w").write("\n".join(t))
 if __name__ == "__main__":
     out, quick, keys = sys.argv[1], sys.argv[2] == "quick", sys.argv[3:] or list(CAST)
     with ProcessPoolExecutor(5) as ex: print(*ex.map(one, [(k, out, 480 if quick else 800, 2) for k in keys]))
-    if not quick: page(out)

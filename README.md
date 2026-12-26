@@ -1,6 +1,6 @@
 # RiverRivals
 
-A single-player, offline 5v5 lane battle for Linux, inspired by the genre League of Legends made famous. Two pizzerias share one Naples, and neither thinks there is room. Put out the other side's Great Oven before they put out yours. The heroes, map, art, sound and rules text are original. Fifteen heroes, three for each place in the team, from a pizzaiolo with his oven on his back to a removal man who has not yet found the right address. Nine bots play with and against you under your rules: same gold, same damage, same fog of war.
+A single-player, offline 5v5 lane battle for Linux, inspired by the genre League of Legends made famous. Two pizzerias share one city, and neither thinks there is room. Put out the other side's Great Oven before they put out yours. The heroes, maps, art, sound and rules text are original. Three cities on the water, each with streets of its own: Naples, Iquitos on the Amazon and Kinshasa on the Congo. Thirty heroes, six for each place in the team, from a pizzaiolo with his oven on his back to a man who built a double bass out of his front door; all of them play in every city. Nine bots play with and against you under your rules: same gold, same damage, same fog of war.
 
 (The game was called RiverLantern and then Spaccaforno before; the repository still has the first name.)
 
@@ -11,7 +11,7 @@ The 3D models are not kept in git. Build them once after cloning, and again when
     tools/get_blender.sh          # once, for the heroes sculpted in Blender
     tools/build_models.sh
 
-This needs [uv](https://docs.astral.sh/uv/) and Python 3. It fetches fixed versions of its packages, refuses any whose hash is not in `tools/build_models.txt`, builds 130 `.bin` files into `art/`, and checks them. Without the models the game does not work.
+This needs [uv](https://docs.astral.sh/uv/) and Python 3. It fetches fixed versions of its packages, refuses any whose hash is not in `tools/build_models.txt`, builds 274 `.bin` files into `art/`, and checks them. Without the models the game does not work.
 
 ## Play
 
@@ -45,20 +45,31 @@ Graphics (Low, High, Ultra) is on the title screen and in the pause menu. High i
 
 ## Play in a browser
 
-    tools/build_web.sh --serve
+    tools/build_web.sh --serve            # build it, then serve it
+    tools/build_web.sh --serve-only       # serve what was built last
 
-Then open http://localhost:8060, or http://localhost:8060/?bench=1 to measure the frame rate in each graphics preset. This needs Godot's export templates for exactly your version (Editor > Manage Export Templates). It is the single-player game: nothing is sent anywhere, and the page is served to your own computer only.
+That is the only way to serve it: one build in `build/web`, one server for this computer only, one address with four doors. Ctrl + C stops the server; a game that is already open runs on until its tab is closed.
+
+| Address | What it is |
+|---|---|
+| http://localhost:8060 | The game |
+| http://localhost:8060/?bench=1 | The frame rate in each graphics preset |
+| http://localhost:8060/loading | The loading screen alone, over and over, with another hero each time (`/loading?pick=mimi` keeps one) |
+| http://localhost:8060/diag.html | The game with a log in `build/web_diag.log` of every shader, freeze and message, for when it hangs or stutters. `?cold=1` makes the browser translate all shaders anew, as for somebody who plays for the first time |
+
+Building needs Godot's export templates for exactly your version (Editor > Manage Export Templates). It is the single-player game: nothing is sent anywhere.
 
 A browser draws with WebGL 2, so there is no lit haze, no ambient occlusion and no edge smoothing on Low and High, and sounds do without echo and the muffled effect of being dead. Rules that keep it working: no shader may read more than 12 textures (the build checks this), and at most 256 objects on the map may have shader settings of their own, so whatever never moves is made with `Creatures.spawn(key, true)`. `tools/web_project.py` makes the lighter copy of the project that is exported.
 
-Between Play and the match stands a wall of printed pictures (`view/loading_screen.gd`) until the graphics card is ready. http://localhost:8060/loading shows only that, over and over, with another hero in the middle each time (`/loading?pick=mimi` keeps one); on the computer it is `./play.sh -- loading=1`. Its pictures are our own heroes and streets, photographed in the game and printed by `tools/make_loading.sh`; run it again when a hero or the city looks different (`tools/make_loading.sh heroes rosaria` for one of them).
+Between Play and the match stands a wall of printed pictures (`view/loading_screen.gd`) until the graphics card is ready. To look at nothing else: `/loading`, or on the computer `./play.sh -- loading=1`. Its pictures are our own heroes and streets, photographed in the game and printed by `tools/make_loading.sh`; run it again when a hero or the city looks different (`tools/make_loading.sh heroes rosaria` for one of them).
 
 From Play until the menu is back, no key closes the tab by mistake (`view/tab_guard.gd`). A page may not refuse Ctrl + W, Ctrl + T or Ctrl + N in an ordinary window, so the game fills the screen, where Chrome and Edge hand it those keys (this needs https or localhost). Holding Esc or pressing F11 leads out, and then, as in Firefox and Safari, the browser asks before it closes; only a click on its own buttons closes at once. Shift + Q W E R learns abilities there as well as Ctrl.
 
-If it hangs or stutters: http://localhost:8060/diag.html?cold=1 is the same game with a log in `build/web_diag.log` of every shader, freeze and message. `cold=1` makes the browser translate all shaders anew, as for somebody who plays for the first time. `tools/web_head.js` goes into the page: it answers questions the engine would otherwise ask the graphics card in every frame, skips the shaders the engine never draws with, and has the others translated in the background while the title is on the screen. New shaders for the match belong in the lists in `view/warmup.gd`. The Play button counts up while shaders are still being prepared. `view/tour.gd` draws the whole city once in a hidden picture while the card with the teams is up, so that nothing is new to the graphics card when the camera gets there.
+`tools/web_head.js` goes into the page: it answers questions the engine would otherwise ask the graphics card in every frame, skips the shaders the engine never draws with, and has the others translated in the background while the title is on the screen. New shaders for the match belong in the lists in `view/warmup.gd`. The Play button counts up while shaders are still being prepared. `view/tour.gd` draws the whole city once in a hidden picture while the card with the teams is up, so that nothing is new to the graphics card when the camera gets there.
 
 ## What is different here
 
+- **Three cities.** Each has its own lanes, river, shortcuts, animals and bosses (`data/towns.gd`, `data/town_words.gd`). What follows is Naples.
 - **Three lanes, three streets.** The Hundred Steps in the north, Spaccanapoli through the old town, the Seafront in the south. Alleys and piazzas in between, and a harbour channel down the middle.
 - **Coffee bars.** Stand at one for two seconds to open it for your side. It shows you the streets around it and brews up to three cups. Walk up hurt or tired and you drink one: some health and mana, and quick feet for three seconds. One each every 12 seconds. Whoever drinks leaves a paid one behind for 15 gold, as is the custom: the next other person to drink there, friend or rival, gets a better coffee, and the payer gets 35 gold in thanks. A golden ring marks it. Rosaria makes them brew twice as fast.
 - **Scooters.** Every 50 seconds a horn sounds and arrows run along the white dashed lines. Three seconds later scooters cross all three lanes there and leave by the end of the quay. They knock aside anyone in the way, both sides alike, but never finish anyone off. Jump over them with a dash. They give Nunzia a tow.
@@ -87,12 +98,12 @@ If it hangs or stutters: http://localhost:8060/diag.html?cold=1 is the same game
 |---|---|
 | `sim/` | The rules. Fixed 30 steps a second, no graphics, repeatable from a seed |
 | `ai/` | The bots: fight prediction, team strategy, individual play. They give the same commands a player can |
-| `data/` | Heroes, items, title and team names (`data/game.gd` is the one place to rename the game, plus `project.godot`) |
+| `data/` | Heroes, items, cities, title and team names (`data/game.gd` is the one place to rename the game, plus `project.godot`) |
 | `view/` | Everything seen and heard. `view/city.gd` builds the houses |
 | `art/`, `audio/` | Generated files. Rebuild them with the scripts below |
 | `tools/` | Generators, tests and measurements |
-| `docs/PLAN.md` | What is being worked on, and what was decided |
-| `review/` | The improvement log: scores, pictures and what changed each round |
+| `docs/PLAN.md` | What is being worked on, and what was decided. `docs/cast/`: the drawings the heroes from Iquitos and Kinshasa began as |
+| `review/` | `three/`: pictures of the latest work, to look through and veto. `reference/`: the sheets heroes are sculpted from. `LOG.md`: the first rounds |
 
 `ART.md` says what the game should look like and why.
 
@@ -104,7 +115,7 @@ If it hangs or stutters: http://localhost:8060/diag.html?cold=1 is the same game
     tools/get_blender.sh                           # Blender into build/blender, once: 400 MB, nothing is installed on the system
     tools/build_models.sh sculpted                 # those made in Blender: Ngubu, Pelejo, Señor Bufeo, Monsieur Kapi, Lorita, Don Eusebio, Captain Casimiro, Zoraida, Shapi, Aurelia, Mama Béa, Dieudonné, Merveille, Tonton (tools/blender/)
     tools/build_models.sh creatures [key ...]      # kitchen hands, animals, bosses, ovens, coffee bar, lottery table, scooter, things thrown
-    tools/build_models.sh landmarks [key ...]      # eleven corners of the city, gates, walls, bridges, boss scenery
+    tools/build_models.sh landmarks [key ...]      # corners of the three cities, gates, walls, bridges, boss scenery
     python3 tools/check_models.py                  # only the check: nothing missing, sizes and numbers make sense
 
 The `.bin` files are plain data: a short JSON header, then lists of points, normals, colours and triangles. A new model must also be added to the list in `tools/check_models.py`.
@@ -115,7 +126,7 @@ To look at any model without the engine:
 
 Textures and sound: `tools/make_textures.py`, `tools/make_icons.sh` (abilities, items and toppings), `tools/make_skins.sh` (panels, buttons and frames of the interface), `tools/make_font.sh` (our own letters), `tools/make_logo.sh` (logo and window icon), `tools/make_signs.py` (hand signs and stat signs), `tools/make_chalk.py` (drawings and covers on the streets), `tools/make_audio.py`.
 
-Music, hero sounds and city ambience were generated with OpenAI's Sound tool from our own written descriptions, then cleaned, balanced and cut into takes by `tools/pack_clips.py`. A few small sounds (steps, cloth, cups, the corner musicians) are synthesised. Iquitos and Kinshasa have music, background and street musicians of their own, composed for the game and synthesised by `tools/make_city_audio.py` (a file called `<name>_<town>` takes the place of `<name>` there). `tools/sound_test.gd` reports what is heard in a stretch of a match. Signal's sounds are synthesised by `tools/make_hero_audio.py`, without samples.
+Music, hero sounds and city ambience were generated with OpenAI's Sound tool from our own written descriptions, then cleaned, balanced and cut into takes by `tools/pack_clips.py`. A few small sounds (steps, cloth, cups, the corner musicians) are synthesised. Iquitos and Kinshasa have music, background and street musicians of their own, composed for the game and synthesised by `tools/make_city_audio.py` (a file called `<name>_<town>` takes the place of `<name>` there). `tools/sound_test.gd` reports what is heard in a stretch of a match. The sounds of the fifteen heroes from Iquitos and Kinshasa are synthesised by `tools/make_hero_audio.py`, without samples.
 
 ## Checking a change
 
@@ -123,13 +134,13 @@ This also needs `xvfb` and `xauth` (on Ubuntu: `sudo apt install xvfb xauth`). B
 
     tools/test.sh [output-dir]
 
-Runs the error check, 39 control tests, five bot matches, a drawing test and a check that the same seed always gives the same match, all at once, in about a minute. It works without a graphics card.
+Runs the error check, the control tests, the rules, bot matches in all three cities, a walk to every corner, a look at every text on every page and a check that the same seed always gives the same match, all at once, in about a minute. It works without a graphics card.
 
 For pictures:
 
     tools/shot.sh out.png hero=carmela auto=1 skip=240 wait=1 seed=3 quality=1
 
-Without a graphics card (WSL, for example) the game is drawn on the processor, at several seconds per frame, so pictures are 960x540 unless `RES` says otherwise. `tools/look_map.gd` takes many pictures of the map in one run.
+Without a graphics card (WSL, for example) the game is drawn on the processor, at several seconds per frame, so pictures are 960x540 unless `RES` says otherwise. `tools/screen.sh` gives any script a screen that is not there.
 
     tools/review.sh <round-name> <output-dir>
 
@@ -146,6 +157,18 @@ Runs the error check, the control tests, staged rule checks, a repeatability che
 | `tools/skill_test.gd` | What each kind of skill is worth, in mirrored duels between scripted players |
 | `tools/hands_report.gd` | How well bots aim, step and combine at each difficulty |
 | `tools/settings_test.gd` | Display settings: applied, saved and read back |
+
+| `tools/stroll.sh <folder> [town]` | Walks to every corner by day and night and lists what flickers, sticks or stutters |
+| `tools/farm_report.gd`, `tools/physics_match.gd` | Why a computer player lost gold in its lane; overlaps, stuck units and jitter in whole matches |
+| `tools/draw_count.gd`, `tools/rig_cost.gd` | What the graphics card is asked to draw; what it costs to move one hero |
+
+| Pictures of | Script |
+|---|---|
+| the map, a stretch of it, single landmarks | `tools/look_map.gd`, `tools/look_props.gd` (what stands in the way), `tools/look_marks.gd` |
+| the title, the choice of hero, the loading screen, the newspaper | `tools/look_title.gd`, `tools/look_menu.gd`, `tools/look_wall.gd`, `tools/look_paper.gd` |
+| heroes: standing, moving, their joints | `tools/look_heroes.gd`, `tools/look_motion.gd`, `tools/look_bones.gd` |
+| animals and kitchen hands, things thrown and effects | `tools/look_creatures.gd`, `tools/look_fx.gd` |
+| one moment of a real match | `tools/look_scene.gd`, `tools/look_party.gd` |
 
 The usage is at the top of each file.
 

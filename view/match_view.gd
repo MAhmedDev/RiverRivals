@@ -52,8 +52,6 @@ var aim_mark: MeshInstance3D
 var hold_move_at := 0.0
 var over := false
 var paper := Gazette.new()
-var drag_from := Vector2.ZERO
-var dragging := false
 var cost := {}   # smoothed microseconds per stage, printed by the test run
 var lap := {}    # the same for the latest frame only, read by tools/cpu_profile.gd
 const FW := 80

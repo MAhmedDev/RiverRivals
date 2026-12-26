@@ -31,7 +31,6 @@ var doubt_at := 0.0
 var doubt_size := 0.02
 var rally := {"pos": Vector2.ZERO, "until": -1.0}
 var said: Dictionary = {}
-var missing_since: Dictionary = {}
 
 func _init(world_: World, team_: int, weights: Dictionary = {}) -> void:
 	world = world_
@@ -289,11 +288,6 @@ func _strategize() -> void:
 		best.since = plan.since
 	plan = best
 	_assign()
-
-func _plan_valid() -> bool:
-	if plan.type == "boss":
-		return world.camps[plan.camp].unit != null or world.t < camp_eta[plan.camp]
-	return true
 
 func _team_odds(mine: Array[Unit], foes: Array[Unit]) -> float:
 	var a := 0.0

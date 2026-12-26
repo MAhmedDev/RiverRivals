@@ -1,4 +1,4 @@
-"""Serves a web build on this computer only, so it can be tried in a browser.  python3 -I tools/serve_web.py build/web [port]
+"""Serves a web build on this computer only. Started by tools/build_web.sh --serve or --serve-only; there is no other way to serve it.
 /diag.html is the same game with tools/web_diag.js in it: what it reports goes into <folder>_diag.log, also when the tab hangs."""
 import functools, http.server, os, sys
 
@@ -41,5 +41,7 @@ class Server(http.server.ThreadingHTTPServer):
 port = int(sys.argv[2]) if len(sys.argv) > 2 else 8060
 try:
     Server(("127.0.0.1", port), functools.partial(Handler, directory=FOLDER)).serve_forever()
+except OSError as e:
+    sys.exit(f"Port {port} cannot be used ({e.strerror}). Most likely the game is still being served in another window: stop that one with Ctrl+C.")
 except KeyboardInterrupt:
     print("\nStopped. A game that is already open runs on in the browser until its tab is closed.")

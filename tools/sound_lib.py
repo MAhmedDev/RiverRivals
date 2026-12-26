@@ -57,10 +57,6 @@ def moving(d, track, width):
     n = int(SR * d); f, tt, Z = stft(rng.standard_normal(n + 2048), SR, nperseg=1024, noverlap=768); c = track(np.clip(tt / d, 0, 1))
     Z *= np.exp(-.5 * (np.log2(np.maximum(f, 20)[:, None] / c[None, :]) / width) ** 2) * np.sqrt(300 / np.maximum(c, 60))[None, :]
     return unit(istft(Z, SR, nperseg=1024, noverlap=768)[1][:n])
-def whoosh(d, f=(250, 1300), peak=.55, width=.65, power=2.4, tight=.26):
-    """Something swung: pitch and loudness both follow its speed"""
-    v = lambda x: np.exp(-((x - peak) / np.where(x < peak, tight, tight * .75)) ** 2); x = np.linspace(0, 1, int(SR * d))
-    return moving(d, lambda q: f[0] + (f[1] - f[0]) * v(q), width) * v(x) ** power
 def flight(d, f=2400, width=.25, wobble=25, depth=.35, body=.5):
     """Something small and fast going past"""
     x = np.linspace(0, 1, int(SR * d)); y = moving(d, lambda q: f * (1.12 - .24 * q), width) + body * moving(d, lambda q: f * .35 * (1.1 - .2 * q), .8); return unit(y) * (1 - depth + depth * np.sin(2 * np.pi * wobble * x * d + u(0, 6))) * np.minimum(1, x * 18) * np.minimum(1, (1 - x) * 5)

@@ -8,8 +8,6 @@ const LEVELS := ["easy", "normal", "hard", "master"]
 const GRAPHICS := ["Low", "High", "Ultra"]
 const POSTERS := {"naples": preload("res://art/towns/naples.webp"), "iquitos": preload("res://art/towns/iquitos.webp"), "kinshasa": preload("res://art/towns/kinshasa.webp")}
 var home := "naples"          # whose heroes the cards show
-var soon := ""                # a hero who is only drawn so far, being looked at in place of the one picked
-var drawings := {}            # the drawings of those
 var due := ""                 # the city that is being built, or was last
 
 func _ready() -> void:
@@ -63,9 +61,6 @@ var wall: LoadingScreen       # what is shown meanwhile
 var patience := 0
 
 func _go(what: int) -> void:
-	if soon != "" and what != 1:
-		_meet("")
-		return
 	if not OS.has_feature("web") and not main.opts.has("wall") and City.ready_for(main.town()):      # wall=1 shows it outside a browser every time
 		main.start(what == 1, what == 2)
 	elif going < 0:
@@ -107,22 +102,17 @@ func _draw() -> void:
 	var s: Dictionary = main.settings
 	_shade()
 	draw_texture_rect(LOGO, Rect2(30, 14, 330, 330.0 * LOGO.get_height() / LOGO.get_width()), false)
-	var who: String = soon if soon != "" else s.hero
+	var who: String = s.hero
 	_tabs(Rect2(36, 180, 470, 32))
 	_roster(Rect2(36, 218, 470, size.y - 542), who)
 	_places(Rect2(36, size.y - 288, 470, 252), s.town)
-	if soon != "":
-		_drawing(who)
 	_between(who)
 	_hero(Rect2(size.x - 496, 72, 460, size.y - 214), who)
-	if soon == "":
-		button(Rect2(size.x - 496, size.y - 126, 318, 90), "PLAY", _go.bind(0), true, 46)
-		var yard := Rect2(size.x - 168, size.y - 126, 132, 90)
-		button(yard, "Practice", _go.bind(2), false, 21)
-		if yard.has_point(mouse()):
-			tip = {"title": "Practice", "body": "Three rivals who stand still and get up again. Abilities come back at once, every level and all the gold are yours, and you can change heroes on the spot.", "pos": Vector2(yard.position.x - 120, yard.position.y)}
-	else:
-		button(Rect2(size.x - 496, size.y - 126, 460, 90), "Back to " + Heroes.DB[s.hero].name, _meet.bind(""), false, 28)
+	button(Rect2(size.x - 496, size.y - 126, 318, 90), "PLAY", _go.bind(0), true, 46)
+	var yard := Rect2(size.x - 168, size.y - 126, 132, 90)
+	button(yard, "Practice", _go.bind(2), false, 21)
+	if yard.has_point(mouse()):
+		tip = {"title": "Practice", "body": "Three rivals who stand still and get up again. Abilities come back at once, every level and all the gold are yours, and you can change heroes on the spot.", "pos": Vector2(yard.position.x - 120, yard.position.y)}
 	_corner(s)
 	_rules(s)
 	draw_tip()
@@ -180,22 +170,10 @@ func _tabs(r: Rect2) -> void:
 		txt(b.get_center() + Vector2(0, 5), "From " + Towns.DB[t].name, 15, PAPER if home == t or over else SOFT, 1, serif, 0)
 		hot(b, _open.bind(t))
 		if over:
-			tip = {"title": "From " + Towns.DB[t].name, "body": _who_plays(t), "pos": Vector2(b.get_center().x, b.end.y + 96)}
-
-static func _ready_from(t: String) -> Array:
-	return Heroes.DB.keys().filter(func(k: String) -> bool: return Heroes.home(k) == t)
-
-static func _who_plays(t: String) -> String:
-	var can := _ready_from(t).map(func(k: String) -> String: return Heroes.DB[k].name)
-	if t == "naples":
-		return "Everybody here plays in every city."
-	if can.is_empty():
-		return "Drawn, but not built yet: who they are and what they will be able to do."
-	return "%s can play, in every city. The others are drawn, but not built yet." % " and ".join(can)
+			tip = {"title": "From " + Towns.DB[t].name, "body": "Everybody here plays in every city.", "pos": Vector2(b.get_center().x, b.end.y + 96)}
 
 func _open(t: String) -> void:
 	home = t
-	soon = "" if not _ready_from(t).is_empty() else _all()[0]      # whoever is chosen stays so until a card is clicked
 	telling = 0
 	main.sfx.play("click")
 
@@ -231,29 +209,6 @@ func _places(r: Rect2, chosen: String) -> void:
 			var words: Dictionary = TownWords.OF[t]
 			tip = {"title": Towns.DB[t].name, "body": "%s\n\n%s\n\nLanes: %s.\nBosses: %s and %s." % [words.tagline, words.layout, ", ".join(Towns.DB[t].lane_names), words.siren, words.mountain], "pos": Vector2(r.end.x + 190, b.end.y - 60)}
 
-## Somebody who is only drawn so far: the drawing hangs in front of the terrace.
-func _drawing(key: String) -> void:
-	var mid := (506.0 + size.x - 496.0) * 0.5
-	var tall := minf(size.y - 330.0, (size.x - 1150.0) * 1.25)
-	var r := Rect2(mid - tall * 0.4, 80.0 + (size.y - 330.0 - tall) * 0.5, tall * 0.8, tall)
-	slab(r.grow(16), Color(0, 0, 0, 0.28), Color.TRANSPARENT, 0.0, 12.0)
-	slab(r.grow(9), Color(0.97, 0.94, 0.86), Color.TRANSPARENT, 0.0, 5.0)
-	draw_texture_rect(_art(key), r, false)
-	var w := 196.0
-	slab(Rect2(mid - w * 0.5, r.end.y - 18, w, 34), Color(0.90, 0.24, 0.16), Color(0.97, 0.94, 0.86), 2.0, 8.0)
-	txt(Vector2(mid, r.end.y + 5), "Still to come", 18, Color.WHITE, 1, serif, 0)
-
-func _art(key: String) -> Texture2D:
-	if not drawings.has(key):
-		drawings[key] = load("res://art/cast/%s.webp" % key)
-	return drawings[key]
-
-func _meet(key: String) -> void:
-	soon = key
-	home = Heroes.home(key if key != "" else main.settings.hero)
-	telling = 0
-	main.sfx.play("click")
-
 ## Left and right of the figure on the terrace: whoever comes before and after.
 func _between(who: String) -> void:
 	var y := size.y * 0.5 - 60.0
@@ -265,7 +220,7 @@ func _between(who: String) -> void:
 		var d := (1.0 if side == 1 else -1.0) * 9.0
 		draw_polyline(PackedVector2Array([m + Vector2(-d * 0.6, -15), m + Vector2(d * 0.7, 0), m + Vector2(-d * 0.6, 15)]), PAPER if over else SOFT, 5.0, true)
 		hot(r, _step_hero.bind(side * 2 - 1))
-	var d_: Dictionary = Heroes.about(who)
+	var d_: Dictionary = Heroes.DB[who]
 	var c := Vector2((506.0 + size.x - 496.0) * 0.5, size.y - 130.0)
 	var big := 54
 	while big > 26 and serif.get_string_size(d_.name, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > size.x - 1070.0:
@@ -300,7 +255,7 @@ static func span(k: String) -> Vector2:
 
 ## Who this is: what they can do, their numbers at the start and how they grow, what they buy.
 func _hero(r: Rect2, key: String) -> void:
-	var d: Dictionary = Heroes.about(key)
+	var d: Dictionary = Heroes.DB[key]
 	panel(r)
 	var x := r.position.x + 26.0
 	var w := r.size.x - 52.0
@@ -318,13 +273,9 @@ func _hero(r: Rect2, key: String) -> void:
 			telling = i
 		if i == 0:
 			slab(b, c.darkened(0.45))
-			if soon != "":
-				draw_texture_rect_region(_art(key), b.grow(-3), Rect2(100, 40, 440, 440))
-			elif main.portraits.has(key):
+			if main.portraits.has(key):
 				var p: Texture2D = main.portraits[key]
 				draw_texture_rect_region(p, b.grow(-3), Rect2(p.get_width() * 0.14, p.get_height() * 0.05, p.get_width() * 0.72, p.get_height() * 0.72))
-		elif soon != "":
-			_picture(b, _art("abilities"), Heroes.coming().keys().find(key) * 4 + i - 1, true)
 		else:
 			ability_icon(b, key, i - 1, c)
 		edge(b, Color(1.5, 1.2, 0.72) if telling == i else Color.WHITE)
@@ -363,13 +314,6 @@ func _hero(r: Rect2, key: String) -> void:
 		if Rect2(p + Vector2(0, -15), Vector2(half - 10, 22)).has_point(mouse()):
 			tip = {"title": BASE[i][1], "body": "At level 1. The small number is added with every level." if n is Array else "The same at every level.", "pos": Vector2(r.position.x - 175, p.y - 10), "right": ""}
 	y += 124.0
-	if soon != "":
-		txt(Vector2(x, y), "Worth knowing", 14, BRASS, 0, serif)
-		y += 21.0
-		y += wrap_text(Vector2(x, y), d.trick, w, 13, PAPER) + 16.0
-		txt(Vector2(x, y), "Where they stand", 14, BRASS, 0, serif)
-		wrap_text(Vector2(x, y + 21), "Drawn and written. The numbers are first guesses: nobody has played them yet.", w, 13, PAPER)
-		return
 	if y + 74.0 > r.end.y:
 		return
 	txt(Vector2(x, y), "What to buy, in order", 14, BRASS, 0, serif)
@@ -404,7 +348,7 @@ func _roster(r: Rect2, chosen: String) -> void:
 	for i in 5:
 		var role: String = Heroes.ROLES[i]
 		var x := r.position.x + i * (w + 8.0)
-		var mine: bool = Heroes.about(chosen).role == role
+		var mine: bool = Heroes.DB[chosen].role == role
 		txt(Vector2(x + w * 0.5, r.position.y + 14), Heroes.TRADES[role], 15, BRASS if mine else SOFT, 1, serif, 5)
 		var who := Heroes.at_home(home, role)
 		for j in who.size():
@@ -412,7 +356,7 @@ func _roster(r: Rect2, chosen: String) -> void:
 
 func _card(r: Rect2, key: String, on: bool) -> void:
 	var over := r.has_point(mouse())
-	var c: Color = Heroes.about(key).color
+	var c: Color = Heroes.DB[key].color
 	if spying:
 		frames.append(r)
 	if on or over:
@@ -422,27 +366,19 @@ func _card(r: Rect2, key: String, on: bool) -> void:
 	var foot := 21.0
 	var see := Vector2(inside.size.x, inside.size.y - foot * 0.4)
 	var tint := Color.WHITE if on or over else Color(0.84, 0.86, 0.94)
-	if not Heroes.DB.has(key):
-		draw_texture_rect_region(_art(key), Rect2(inside.position, see), Rect2(40, 14, 560, 560 * see.y / see.x), tint)
-	elif main.portraits.has(key):
+	if main.portraits.has(key):
 		var p: Texture2D = main.portraits[key]
 		var wide := minf(1.0, see.x / see.y) * 0.92
 		draw_texture_rect_region(p, Rect2(inside.position, see), Rect2(Vector2(p.get_width() * (0.5 - wide * 0.5), p.get_height() * 0.02), Vector2(p.get_width() * wide, p.get_width() * wide * see.y / see.x)), tint)
 	draw_rect(Rect2(inside.position.x, inside.end.y - foot, inside.size.x, foot), Color(0.90, 0.24, 0.16) if on else Color(0.04, 0.06, 0.14, 0.92))
-	var words: String = Heroes.about(key).get("short", Heroes.about(key).name)
+	var words: String = Heroes.DB[key].get("short", Heroes.DB[key].name)
 	var z := 14
 	while z > 9 and serif.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x > inside.size.x - 6.0:
 		z -= 1
 	txt(Vector2(inside.get_center().x, inside.end.y - foot * 0.5 + z * 0.33), words, z, Color.WHITE if on else PAPER, 1, serif, 0)
 	var rim := r.size * Vector2(6.0 / 72.0, 6.0 / 88.0)
 	draw_texture_rect(SKINS.card[0], Rect2(r.position - rim, r.size + rim * 2.0), false, Color(1.25, 0.86, 0.42) if on else (Color.WHITE if over else Color(0.42, 0.50, 0.74)))
-	hot(r, _look_at.bind(key))
-
-func _look_at(key: String) -> void:
-	if Heroes.DB.has(key):
-		_pick(key)
-	else:
-		_meet(key)
+	hot(r, _pick.bind(key))
 
 ## Everybody on the cards in the order of the columns, for the arrows beside the figure and the mouse wheel.
 func _all() -> Array:
@@ -453,14 +389,14 @@ func _all() -> Array:
 
 func _step_hero(by: int) -> void:
 	var all := _all()
-	_look_at(all[posmod(all.find(soon if soon != "" else main.settings.hero) + by, all.size())])
+	_pick(all[posmod(all.find(main.settings.hero) + by, all.size())])
 
 func _walk_grid(to: Vector2i) -> void:
-	var now: String = soon if soon != "" else main.settings.hero
-	var role: String = Heroes.about(now).role
+	var now: String = main.settings.hero
+	var role: String = Heroes.DB[now].role
 	var row := Heroes.at_home(home, role).find(now)
 	var next := Heroes.at_home(home, Heroes.ROLES[posmod(Heroes.ROLES.find(role) + to.x, 5)])
-	_look_at(next[mini(row, next.size() - 1)] if to.x != 0 else next[posmod(row + to.y, next.size())])
+	_pick(next[mini(row, next.size() - 1)] if to.x != 0 else next[posmod(row + to.y, next.size())])
 
 var stalling := false
 
@@ -510,7 +446,6 @@ func _choose(k: String, v: Variant) -> void:
 
 func _pick(k: String) -> void:
 	main.settings.hero = k
-	soon = ""
 	home = Heroes.home(k)
 	telling = 0
 	main.sfx.play("click")

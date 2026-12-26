@@ -30,7 +30,6 @@ var t_done := 0
 var q_first := 0
 var q_done := 0
 var kinds := {}        # events seen this frame
-var warm_events := {}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():

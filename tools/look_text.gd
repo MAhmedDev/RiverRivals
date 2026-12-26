@@ -26,16 +26,9 @@ func _initialize() -> void:
 	for k: String in Heroes.DB:
 		main.settings.hero = k
 		await _look(menu, "menu, " + k)
-	for k: String in Heroes.coming():
-		menu._meet(k)
-		for i in 5:
-			menu._tell(i)
-			await _look(menu, "menu, %s to come, %d" % [k, i])
-	menu._meet("")
 	for t: String in Towns.ORDER:
 		menu._open(t)
 		await _look(menu, "menu, heroes from " + t)
-	menu._meet("")
 	for t: String in Towns.ORDER + ["any"]:
 		main.settings.town = t
 		await _look(menu, "menu, in " + t)

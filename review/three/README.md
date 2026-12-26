@@ -3,7 +3,7 @@
 Everything on the branch `three-rivers` that was decided without you, 26 December 2026. The reasons are in `docs/PLAN.md`. Nothing is pushed.
 If something has to go, name it by its number, for example "4: Grandfather Island out".
 
-Try it on the desktop: `godot --path .`, pick a city at the bottom left. In a browser: `tools/build_web.sh --serve`, then http://localhost:8060 (the build in `build/web` is still the old one).
+Try it on the desktop: `godot --path .`, pick a city at the bottom left. In a browser: `tools/build_web.sh --serve`, then http://localhost:8060; the next time `tools/build_web.sh --serve-only` is enough.
 
 ## 1. Logo
 

@@ -28,7 +28,6 @@ var level_name := "hard"
 var job: Dictionary = {}
 var mode := "job"
 var next_think := 0.0
-var next_micro := 0.0
 var dodge_until := 0.0
 var margin := 0.0
 var foes: Array[Unit] = []

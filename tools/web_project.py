@@ -79,5 +79,5 @@ with open(os.path.join(ROOT, "export_presets.cfg")) as f: presets = f.read()
 web = presets[presets.index("[preset.1]"):]
 names = "PackedStringArray(" + ", ".join('"res://%s"' % p for p in sorted(later) if not p.endswith(".bin")) + ")"
 first = re.sub(r'exclude_filter="([^"]*)"', lambda m: 'exclude_filter="%s, %s"' % (m[1], ", ".join(later)), web).replace("preset.1", "preset.0")
-second = web.replace('name="Web"', 'name="WebLater"').replace('export_filter="all_resources"', 'export_filter="resources"\nexport_files=' + names).replace('include_filter="*.bin, data/*.json"', 'include_filter="%s"' % ", ".join(p for p in later if p.endswith(".bin")))
+second = web.replace('name="Web"', 'name="WebLater"').replace('export_filter="all_resources"', 'export_filter="resources"\nexport_files=' + names).replace('include_filter="*.bin"', 'include_filter="%s"' % ", ".join(p for p in later if p.endswith(".bin")))
 put("export_presets.cfg", (first + "\n" + second).encode())

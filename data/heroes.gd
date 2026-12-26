@@ -495,24 +495,12 @@ static func pair(role: String, rng: RandomNumberGenerator, want: Array = []) -> 
 		two.reverse()
 	return two
 
-## The heroes who are only drawn and written so far, in the same words as DB (data/cast.json). Nobody can play them yet.
-static var _coming := {}
-static func coming() -> Dictionary:
-	if _coming.is_empty():
-		_coming = JSON.parse_string(FileAccess.get_file_as_string("res://data/cast.json"))
-		for k: String in _coming:
-			_coming[k].color = Color(str(_coming[k].color))
-	return _coming
-
-static func about(key: String) -> Dictionary:
-	return DB[key] if DB.has(key) else coming()[key]
-
 static func home(key: String) -> String:
-	return about(key).get("city", "naples")
+	return DB[key].get("city", "naples")
 
-## Who comes from a city and plays in that place: first those who can be played, then those who are only drawn.
+## Who comes from a city and plays in that place.
 static func at_home(town: String, role: String) -> Array:
-	return (DB.keys() + coming().keys()).filter(func(k: String) -> bool: return home(k) == town and about(k).role == role)
+	return DB.keys().filter(func(k: String) -> bool: return home(k) == town and DB[k].role == role)
 
 static func for_role(role: String) -> Array:
 	return DB.keys().filter(func(k: String) -> bool: return DB[k].role == role)

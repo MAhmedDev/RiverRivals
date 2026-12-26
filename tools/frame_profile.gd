@@ -21,7 +21,6 @@ var frames := 200
 var warm := 60
 var vp: RID
 var t_pre := 0
-var compiled := 0
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():

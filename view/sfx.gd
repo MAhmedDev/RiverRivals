@@ -151,12 +151,6 @@ func apply(s: Dictionary) -> void:
 		volume[k] = clampf(float(s.get(k, volume[k])), 0.0, 1.0)
 	_mix()
 
-func set_volume(which: String, v: float) -> void:
-	apply({which: v})
-
-func get_volume(which: String) -> float:
-	return volume[which]
-
 ## The two sliders the menus have had so far.
 func set_levels(sound: float, music: float) -> void:
 	apply({"sound": sound, "music": music})
@@ -313,7 +307,6 @@ var met := {}
 var aimed := false                # an enemy tower has chosen you
 var ult_was := true
 var shop_was := -1
-var order_was := [-1, Vector2.ZERO]
 var wave_was := 0
 var spotted_at := -99.0
 var heat := 0.0                   # how much hero fighting there is on screen

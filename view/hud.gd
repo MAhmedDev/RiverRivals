@@ -793,6 +793,9 @@ func _minimap() -> void:
 			txt(p + Vector2(0, 4), "%d:%02d" % [int(left) / 60, int(left) % 60], 11, Color(0.62, 1.0, 0.74) if c.type == "siren" else Color(0.66, 0.84, 1.0), 1)
 	for m in w.minions:
 		if m.alive and game.shown(m):
+			if m.like != null:
+				_face(Rect2(map_rect.position + m.pos * k - Vector2(8, 8), Vector2(16, 16)), m)
+				continue
 			draw_rect(Rect2(map_rect.position + m.pos * k - Vector2(1.2, 1.2), Vector2(2.4, 2.4)), _hue(m))
 	for s in w.structures:
 		if s.alive:

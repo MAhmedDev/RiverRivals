@@ -366,7 +366,9 @@ func hostile(a: Unit, b: Unit) -> bool:
 	return a.team != b.team
 
 func can_target(u: Unit, v: Unit) -> bool:
-	return v != null and v.alive and v.team != u.team and (u.team == 2 or sees(u.team, v)) and t >= v.paper and not protected(v)
+	return v != null and v.alive and v.team != u.team and (u.team == 2 or sees(u.team, v)) and t >= v.paper and not protected(v) and not (t < u.dim_until and u.pos.distance_to(v.pos) > DIM + v.radius)
+
+const DIM := 3.6                  # how far whoever Shapi has left in the dark can see
 
 ## Towers fall outside-in: an inner structure is immune until the one before it is gone.
 func protected(s: Unit) -> bool:
@@ -810,7 +812,9 @@ func step() -> void:
 	for h in heroes:
 		_update_hero(h)
 	for m in minions:
-		if m.alive:
+		if m.like != null:
+			_update_likeness(m)
+		elif m.alive:
 			_update_minion(m)
 	for m in monsters:
 		if m.alive:
@@ -1355,6 +1359,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			if a.has("bare"):                     # the coat is off, and he moves like it
 				u.bare = t + float(a.bare)
 				add_effect(u, Unit.Fx.ASPD, a.bare, Heroes.val(a.aspd, rk), u)
+			if a.has("haste"):                    # quick in the dark
+				add_effect(u, Unit.Fx.HASTE, a.haste[1], a.haste[0], u)
 			if a.has("gone"):                     # the river has collected him; it brings him back
 				_climb(u, u.pos, float(a.gone))
 			if u.toppings[slot].has("seconds"):
@@ -1384,6 +1390,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			if a.get("stop", false):
 				u.dash_left = most
 			_begin_dash(u)
+			if a.has("roots"):                    # down there nobody can pick him out
+				u.paper = t + u.dash_left / float(a.speed)
 			u.dash_slot = slot
 			u.dash_at = t
 			u.order_at = -1.0
@@ -1398,6 +1406,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 				add_effect(u, Unit.Fx.SHIELD, dur, Heroes.val(a.shield, rk) + u.max_hp * a.get("shield_hp", 0.0), u)
 			if a.has("warm"):
 				u.revs = 1.0
+			if a.has("likeness"):
+				_leave_likeness(u, dir, float(a.likeness))
 			if a.has("veil"):
 				u.paper = t + dur
 			if a.has("echo"):
@@ -1607,6 +1617,11 @@ func _ability_hit(u: Unit, slot: int, v: Unit, dmg: float, light := false) -> vo
 		add_effect(v, Unit.Fx.STUN, a.stun, 1.0, u)
 	if a.has("root") and a.kind != "zone":      # a field stops everybody once: see _update_zones
 		add_effect(v, Unit.Fx.ROOT, a.root, 1.0, u)
+	if a.has("turn") and v.kind == Unit.Kind.HERO and v.like == null:
+		v.turned = t + float(a.turn[1])
+		shove(v, v.facing * -float(a.turn[0]), a.turn[1])
+	if a.has("dim") and v.kind == Unit.Kind.HERO:
+		v.dim_until = t + float(a.dim)
 	if a.has("push"):
 		_throw(u, a, v)
 		if u.passive() == "wet" and slot == 2:
@@ -1717,6 +1732,8 @@ func dash_range(u: Unit, a: Dictionary, dir: Vector2) -> float:
 	var r: float = a.range
 	if a.has("water") and map.wet_way(u.pos, u.pos + dir * r) > 0.8:
 		r *= float(a.water)
+	if a.has("roots") and map.hop(u.pos, dir, r * float(a.roots)) >= 0.0:
+		r *= float(a.roots)
 	return r
 
 func _begin_dash(u: Unit) -> void:
@@ -1997,6 +2014,10 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				src.still_since = t
 				amount *= HEARSAY
 				_trick(src, dst, "Who was that?")
+			if dst.kind == Unit.Kind.HERO and dst.like == null and t < src.astray:
+				src.astray = -1.0
+				amount *= 1.12
+				_trick(src, dst, "Behind you")
 			if src.passive() == "execute" and dst.hp_frac() < 0.45:
 				amount *= 1.14
 			if dst.kind == Unit.Kind.MONSTER and src.role == "alleys" and not info.has("smite"):
@@ -2090,7 +2111,7 @@ func _caught(e: Unit.Effect, attacker: Unit) -> void:
 
 func _minions_near(team: int, p: Vector2, r: float) -> bool:
 	for m in minions:
-		if m.alive and m.team == team and m.pos.distance_to(p) < r:
+		if m.alive and m.like == null and m.team == team and m.pos.distance_to(p) < r:
 			return true
 	return false
 
@@ -2160,6 +2181,10 @@ func _kill(killer: Unit, v: Unit) -> void:
 	v.near.clear()
 	v.touch.clear()
 	v.recall_end = -1.0
+	if v.like != null:
+		by_id.erase(v.id)
+		emit({"t": "not_him", "v": v, "u": killer})
+		return
 	match v.kind:
 		Unit.Kind.MINION:
 			by_id.erase(v.id)
@@ -2481,6 +2506,43 @@ func _spawn_wave() -> void:
 				m.vis_mask = 1 << team
 				minions.append(m)
 				lane_minions[lane][team].append(m)
+
+## Shapi leaves somebody like him behind: it stands there and waves people over. Attacks and shots land on it, ovens fall for it.
+func _leave_likeness(u: Unit, dir: Vector2, dur: float) -> void:
+	var m := _new_unit(Unit.Kind.HERO, u.team, u.pos)
+	m.key = u.key
+	m.name = u.name
+	m.like = u
+	m.like_from = t
+	m.like_until = t + dur
+	m.level = u.level
+	m.lane = u.lane
+	m.facing = dir
+	m.radius = u.radius
+	for f: String in ["hp", "max_hp", "mana", "max_mana", "ad", "armor", "mr", "ms", "atk_range", "aspd", "aspd_now", "ms_now", "ranks"]:
+		var x: Variant = u.get(f)
+		m.set(f, x.duplicate() if x is Array else x)
+	minions.append(m)
+	u.slip_until = t + SLIP
+	u.reveal_until = -1.0
+	_lose_sight(u, 1 - u.team)
+	emit({"t": "likeness", "u": u, "v": m})
+
+func _update_likeness(m: Unit) -> void:
+	if not m.alive:
+		return
+	_status(m)
+	if m.alive and (t >= m.like_until or not m.like.alive):
+		_kill(null, m)
+
+func _lose_sight(v: Unit, team: int) -> void:
+	var bit := 1 << team
+	if v.vis_mask & bit and v.kind == Unit.Kind.HERO and v.like == null and v.passive() == "astray":
+		v.astray = t + ASTRAY
+	v.vis_mask &= ~bit
+
+const ASTRAY := 4.0
+const SLIP := 1.2
 
 func _update_minion(m: Unit) -> void:
 	_status(m)
@@ -3257,14 +3319,14 @@ func _update_vision(team: int) -> void:
 			if not v.alive or v.team == team:
 				continue
 			var seen := t < v.reveal_until and _near_any(eyes, v.pos, 14.0)
-			if not seen and v.unseen:
+			if not seen and (v.unseen or t < v.slip_until):
 				seen = _near_any(eyes, v.pos, RUMOUR_NEAR)
 			elif not seen:
 				seen = point_visible(team, v.pos, eyes)
 			if seen:
 				v.vis_mask |= bit
 			else:
-				v.vis_mask &= ~bit
+				_lose_sight(v, team)
 
 func _near_any(eyes: Array[Unit], p: Vector2, r: float) -> bool:
 	for e in eyes:

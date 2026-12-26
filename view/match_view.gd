@@ -339,7 +339,11 @@ func swap(key: String) -> void:
 		views.erase(old.id)
 
 func shown(u: Unit) -> bool:
-	return me == null or world.sees(my_team, u)
+	return me == null or (world.sees(my_team, u) and not (in_the_dark() and u.team != my_team and u.pos.distance_to(me.pos) > World.DIM + u.radius))
+
+## Somebody has blown out the lamp: for a moment you see only what is in front of your own feet.
+func in_the_dark() -> bool:
+	return me != null and me.alive and world.t < me.dim_until
 
 func unit_under(screen: Vector2, want_enemy := true) -> Unit:
 	var best: Unit = null
@@ -402,7 +406,7 @@ func _sync_units(alpha: float, dt: float) -> void:
 					v.halo.visible = false
 				if v.light:
 					v.light.light_energy = 0.0
-				if not shown(v.unit):
+				if not shown(v.unit) or v.unit.like != null:
 					v.visible = false
 			v.sync(alpha, dt, true)
 			if v.dying > 2.2:
@@ -452,7 +456,7 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns"}
 
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
@@ -691,6 +695,9 @@ func _sync_fog(dt: float) -> void:
 				if m.alive and m.pos.distance_to(last) > 4.0:
 					last = m.pos
 					fog_goal = _stamp(m.pos, m.sight, fog_goal)
+		if in_the_dark():
+			fog_goal.fill(0.0)
+			fog_goal = _stamp(me.pos, World.DIM, fog_goal)
 		hud.shade(fog_goal)
 	var bytes := PackedByteArray()
 	bytes.resize(FW * FH)
@@ -854,6 +861,17 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"likeness":
+				if shown(e.v):
+					fx.scraps(e.v.pos, "shapi", 14, 3.6, 0.7)
+			"not_him":
+				if shown(e.v):
+					fx.scraps(e.v.pos, "shapi", 26, 5.0, 0.8)
+					fx.dust(e.v.pos, 0.9)
+					sfx.at("shapi_w_hit", e.v.pos)
+					hud.numbers.append({"pos": e.v.pos, "s": "Not him", "c": Color(0.72, 1.0, 0.55), "t": -0.15, "z": 19, "dx": 0.0, "word": true})
+				if views.has(e.v.id):                   # nothing but leaves
+					views[e.v.id].visible = false
 			"twice":
 				if shown(e.v):
 					fx.sparks(e.v.pos, Color(1.0, 0.76, 0.24), 10, 5.5)

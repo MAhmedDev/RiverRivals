@@ -879,6 +879,12 @@ def p_wall(window=False):
     else: s.slab(V(.06, 1.09, 0), V(.09, .07, .55), t, "root", bevel=.012); [s.ball(V(.06, 1.20 + .02 * (i % 2), -.44 + .22 * i), V(.10, .07, .12), w if i % 2 else r, "root", .01) for i in range(5)]
     return s, dict(voxel=.016, faces=2200)
 ALL.update(p_front=(p_front, None), p_wall=(p_wall, None), p_wall_w=(lambda: p_wall(True), None))
+def p_thorns():
+    """A handful of thorns in flight, points forward along +X, and one leaf that came along."""
+    s = Creature({}, floor=-9); d, t, l = s.mat((.30, .17, .09), WOOD, rough=.4), s.mat((.92, .62, .30), WOOD, rough=.35, glow=.35), s.mat((.30, .66, .18), LEATHER, rough=.45, glow=.25)
+    for x, y, z, k in ((.10, .02, 0, 1.15), (-.10, .07, .17, .95), (-.06, -.05, -.18, 1.0), (-.30, .02, .07, .8), (-.28, .08, -.10, .75)): s.limb(V(x - .20 * k, y, z), V(x + .02, y, z * 1.05), .034 * k, .040 * k, d, "root", .006); s.limb(V(x, y, z * 1.05), V(x + .30 * k, y, z * 1.15), .040 * k, .004, t, "root", .006)
+    s.limb(V(-.62, .04, .02), V(-.40, .05, .05), .012, .070, l, "root", .01, flat=(1, .25, 1)); s.limb(V(-.42, .05, .05), V(-.22, .05, .07), .070, .006, l, "root", .01, flat=(1, .25, 1)); return s, dict(voxel=.0105, faces=2200)
+ALL.update(p_thorns=(p_thorns, None))
 def p_anchor():
     """Captain Casimiro's anchor on its way: the shank along X, the arms in front, lying flat."""
     s = Creature({}, floor=-9); m, r = s.mat((.24, .29, .40), METAL, rough=.4, metal=.5), s.mat((.78, .60, .34), CLOTH, rough=.85); s.limb(V(-.62, 0, 0), V(.30, 0, 0), .050, .068, m, "root", .02); A = np.linspace(-1.35, 1.35, 11); P = [V(.02 + .32 * np.cos(a), 0, .46 * np.sin(a)) for a in A]; w = np.interp(np.arange(11), [0, 5, 10], [.040, .076, .040])

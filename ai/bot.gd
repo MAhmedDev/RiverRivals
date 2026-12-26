@@ -16,7 +16,7 @@ const LEVELS := {
 const SKILL_ORDER := {
 	"gennaro": [0, 1, 2], "concetta": [0, 1, 2], "nunzia": [0, 2, 1], "ciuccio": [0, 1, 2], "fiammetta": [0, 1, 2],
 	"pasquale": [0, 1, 2], "carmela": [0, 1, 2], "gaetano": [0, 2, 1], "rosaria": [1, 2, 0], "pulcinella": [0, 1, 2],
-	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1]}
+	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1]}
 
 var brain: TeamBrain
 var world: World
@@ -146,6 +146,9 @@ func _emergency() -> bool:
 
 func _perceive() -> void:
 	foes = world.enemies_of(me.team, me.pos, 14.0)
+	for m in world.minions:              # somebody like Shapi: believed for a while, by the better ones not for long
+		if m.like != null and m.alive and m.team != me.team and world.t - m.like_from < 2.6 - 1.6 * skill.dodge and m.pos.distance_to(me.pos) < 14.0 and world.sees(me.team, m):
+			foes.append(m)
 	friends = world.allies_of(me.team, me.pos, 14.0)
 	if world.t >= margin_at:
 		margin_at = world.t + 0.25
@@ -482,7 +485,10 @@ func _use_abilities(target: Unit, d: float) -> bool:
 					if f.atk_range > 4.0 and f.pos.distance_to(me.pos) < f.atk_range + 2.5 and (f.casting() or f.windup_target != null):
 						return world.cast(me, slot, me.pos + (f.pos - me.pos).normalized() * minf(a.range, f.pos.distance_to(me.pos) * 0.5))
 			"buff":
-				if a.has("aspd") and d <= world.attack_reach(me, target) + 0.5:
+				if a.has("likeness"):            # they look at it while he walks round
+					if d < 5.0 and (me.hp_frac() < 0.55 or t - me.last_hurt < 0.8):
+						world.cast(me, slot, target.pos)
+				elif a.has("aspd") and d <= world.attack_reach(me, target) + 0.5:
 					world.cast(me, slot, me.pos)
 				elif a.has("echo") and not target.casting() and target.kind == Unit.Kind.HERO and me.hp_frac() > 0.35:
 					pass             # she lets them speak first

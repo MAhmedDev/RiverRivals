@@ -364,6 +364,20 @@ const DB := {
 			{"name": "Shortcut Through the Reeds", "kind": "dash", "desc": "Race ahead behind the motor. If the way leads through water it goes half as far again.", "range": 5.5, "speed": 17, "width": 0.8, "cd": [13, -1.0], "mana": [45, 0], "dmg": [55, 35], "ad": 0.55, "type": "phys", "water": 1.5},
 			{"name": "Bow Wave", "kind": "line", "desc": "Hold the propeller into the river, or the street, and send a wall of water down it.", "range": 14.0, "width": 2.2, "speed": 15, "pierce": true, "cast": 0.45, "cd": [105, -14], "mana": [100, 0], "dmg": [170, 105], "ad": 0.9, "type": "phys", "push": [3.0, 0.4], "slow": [0.4, 2.0]},
 		]},
+	"shapi": {
+		"name": "Shapi", "city": "iquitos", "title": "This Way, Trust Me", "role": "alleys", "style": "assassin",
+		"blurb": "One of his feet is a foot. The other leaves tracks that lead home, which is why people follow them, and why they are never home for dinner.",
+		"color": Color(0.48, 0.88, 0.35), "accent": Color(1.0, 0.62, 0.20),
+		"hp": [570, 92], "mana": [300, 36], "ad": [66, 3.9], "armor": [28, 3.8], "mr": [32, 1.6], "aspd": [0.72, 0.030],
+		"ms": 3.55, "range": 1.7, "hreg": 1.4, "mreg": 1.6,
+		"trick": "Leave your likeness facing them and walk round. People argue with it for two seconds.",
+		"passive": {"id": "astray", "name": "Backward Foot", "desc": "When the other side has just lost sight of him, his next hit on a hero within 4s does 12% more."},
+		"abilities": [
+			{"name": "Wrong Turn", "kind": "line", "desc": "Throw a handful of thorns. A hero it hits turns round and walks the way he came from for a moment.", "range": 7.5, "width": 0.6, "speed": 18, "cast": 0.2, "cd": [9, -0.7], "mana": [45, 3], "dmg": [70, 42], "ad": 0.8, "type": "phys", "slow": [0.35, 1.25], "turn": [1.8, 0.6]},
+			{"name": "Somebody Like Me", "kind": "buff", "desc": "Leave a likeness that waves people over, for 3s, and slip away unseen for 1.2s. A hit gives him away.", "cast": 0.0, "cd": [18, -1.5], "mana": [60, 0], "dur": 1.2, "likeness": 3.0, "haste": [0.20, 1.2]},
+			{"name": "Through the Roots", "kind": "dash", "desc": "Under one tree, out of another. Nobody can pick him out down there, and under a wall he gets half as far again.", "range": 5.5, "speed": 18, "width": 0.7, "cd": [13, -1.1], "mana": [45, 0], "dmg": [50, 30], "ad": 0.5, "type": "phys", "roots": 1.45},
+			{"name": "Lost by Lamplight", "kind": "nova", "desc": "Blow out the lamp. Every hero near him sees only a few steps for 3s, and he is quick in the dark.", "range": 0.0, "radius": 6.0, "cast": 0.3, "cd": [100, -14], "mana": [100, 0], "dmg": [130, 85], "ad": 0.7, "type": "magic", "haste": [0.35, 3.0], "dim": 3.0},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

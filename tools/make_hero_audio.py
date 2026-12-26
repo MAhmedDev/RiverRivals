@@ -149,7 +149,24 @@ def rammed(): return mix((0, thump(72, .28, .06) * 1.2), (0, motor(.18, 170, 90)
 def bow_wave(): return mix((0, motor(.9, 70, 210) * .7), (.24, noise(.8, 120, 1500, .34) * .8), (.30, thump(48, .5, .12) * 1.1))
 def drenched(): return mix((0, noise(.55, 240, 3800, .16) * .8), (0, thump(56, .4, .09) * 1.1))
 
-ALL = {f"atk_zoraida_{i + 1}": whirr(k) for i, k in enumerate((1.0, .92, 1.10))} | {f"hit_zoraida_{i + 1}": blade(k) for i, k in enumerate((1.0, .90, 1.12))} | {
+# ---------------------------------------------------------------- Shapi: dry twigs, leaves, a hollow trunk that laughs
+def rustle(d=.3, k=1.0, n=9, seed=5): g = np.random.default_rng(seed); return mix((0, noise(d, 1600 * k, 6000 * k, d * .6) * .22), *[(float(g.uniform(0, d * .85)), noise(float(g.uniform(.012, .03)), 1200 * k, 7000, .007) * float(g.uniform(.3, .8))) for _ in range(n)])
+def twig(k): return mix((0, noise(.012, 900 * k, 6000, .003)), (.002, thump(420 * k, .05, .010) * .6))
+def hollow(f, d=.18): x = t(d); return (np.sin(2 * np.pi * f * x) + .4 * np.sin(2 * np.pi * f * 2.41 * x) * np.exp(-x / .03)) * np.exp(-x / (.30 * d)) * np.minimum(1, x / .002) * .7
+def chuckle(f=210, n=4): return mix(*[(.085 * i, hollow(f * (1 - .07 * i) * (1.12 if i % 2 else 1), .12) * (.9 - .12 * i)) for i in range(n)])
+def jab(k): return lambda: mix((0, rustle(.12, k, 4) * .7), (.03, noise(.08, 700 * k, 3200, .025) * .5))
+def pricked(k): return lambda: mix((0, twig(k)), (0, thump(150 * k, .12, .03) * .8), (.02, rustle(.10, k, 4, 8) * .5))
+def handful(): return mix((0, rustle(.26, 1.1, 14)), *[(.03 * i, twig(1.1 + .1 * i) * .4) for i in range(4)])
+def turned_round(): return mix((0, pricked(.9)()), (.08, hollow(330, .14) * .6), (.18, hollow(247, .20) * .7))
+def like_me(): return mix((0, rustle(.36, .9, 16, 2)), (.12, chuckle(240, 3) * .7))
+def not_him(): return mix((0, rustle(.42, 1.0, 22, 9)), (0, thump(96, .16, .04) * .6), (.10, chuckle(300, 4) * .7))
+def roots(): return mix((0, thump(66, .3, .07)), (0, rustle(.5, .7, 18, 4) * .8), (.10, hollow(120, .3) * .5), (.34, twig(.8) * .6))
+def tripped(): return mix((0, twig(.7)), (0, thump(84, .24, .05) * 1.1), (.03, rustle(.16, .8, 6) * .5))
+def lamp_out(): d = .34; x = t(d); return mix((0, noise(d, 400, 2600)[:len(x)] * np.sin(np.pi * x / d) ** 1.5 * .8), (.30, thump(44, .8, .22) * 1.1), (.36, hollow(98, .8) * .5), (.55, chuckle(180, 5) * .6))
+def dark(): return mix((0, thump(50, .5, .12) * 1.2), (.02, noise(.4, 120, 900, .12) * .6), (.10, hollow(140, .3) * .5))
+
+ALL = {f"atk_shapi_{i + 1}": jab(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_shapi_{i + 1}": pricked(k) for i, k in enumerate((1.0, .88, 1.14))} | {
+    "shapi_q": handful, "shapi_q_hit": turned_round, "shapi_w": like_me, "shapi_w_hit": not_him, "shapi_e": roots, "shapi_e_hit": tripped, "shapi_r": lamp_out, "shapi_r_hit": dark} | {f"atk_zoraida_{i + 1}": whirr(k) for i, k in enumerate((1.0, .92, 1.10))} | {f"hit_zoraida_{i + 1}": blade(k) for i, k in enumerate((1.0, .90, 1.12))} | {
     "zoraida_q": sweep, "zoraida_q_hit": chop, "zoraida_w": pull, "zoraida_w_hit": started, "zoraida_e": race, "zoraida_e_hit": rammed, "zoraida_r": bow_wave, "zoraida_r_hit": drenched} | {f"atk_casimiro_{i + 1}": drag(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_casimiro_{i + 1}": bump(k) for i, k in enumerate((1.0, .88, 1.13))} | {
     "casimiro_q": let_go, "casimiro_q_hit": holds, "casimiro_w": sigh, "casimiro_w_hit": creak, "casimiro_e": rolls_over, "casimiro_e_hit": shoved_out, "casimiro_r": horn, "casimiro_r_hit": lapping} | {f"atk_eusebio_{i + 1}": clank(k) for i, k in enumerate((1.0, .91, 1.10))} | {f"hit_eusebio_{i + 1}": clout(k) for i, k in enumerate((1.0, .89, 1.12))} | {
     "eusebio_q": long_swing, "eusebio_q_hit": long_end, "eusebio_w": set_down, "eusebio_w_hit": knock, "eusebio_e": rumble, "eusebio_e_hit": roof_first, "eusebio_r": moving_in, "eusebio_r_hit": housewarming} | {f"atk_lorita_{i + 1}": fanned(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_lorita_{i + 1}": heard(k) for i, k in enumerate((1.0, .90, 1.11))} | {

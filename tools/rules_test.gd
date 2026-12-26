@@ -31,6 +31,7 @@ func _init() -> void:
 	_house()
 	_captain()
 	_motor()
+	_likeness()
 	_registered()
 	_steps()
 	_taxi()
@@ -935,4 +936,55 @@ func _motor() -> void:
 			else:
 				dry = maxf(dry, r)
 	ok("the dash goes half as far again over water", is_equal_approx(dry, 5.5) and is_equal_approx(wet, 8.25), "%.2f, %.2f" % [dry, wet])
+	w.dispose()
+
+## Shapi: his next hit is worth more when they have just lost him, a likeness that draws blows, thorns that turn people round, the dark.
+func _likeness() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("shapi", 0)
+	var foe := w.add_hero("gaetano", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	for i in 4:
+		me.ranks[i] = 1
+	me.mana = me.max_mana
+	me.pos = spot
+	foe.pos = w.map.settle(spot + Vector2(3.0, 0))
+	me.vis_mask = 3
+	foe.vis_mask = 3
+	me.astray = -1.0
+	var hit := func() -> float:
+		foe.hp = foe.max_hp
+		return w.damage(me, foe, 100.0, "phys", {})
+	var plain: float = hit.call()
+	w._fire(me, 1, foe.pos, null)
+	var m: Unit = w.minions.back()
+	ok("a likeness stands there and he is out of sight", m != null and m.like == me and not w.sees(1, me) and w.can_target(foe, m) and not w.can_target(foe, me))
+	var more: float = hit.call()
+	ok("lost and found: one hit does 12% more", is_equal_approx(more, plain * 1.12) and is_equal_approx(hit.call(), plain), str([plain, more]))
+	var gold := foe.gold
+	var xp := foe.xp
+	w.damage(foe, m, 99999.0, "true", {})
+	ok("nobody is paid for a likeness", not m.alive and foe.gold == gold and foe.xp == xp and me.alive and foe.kills == 0)
+	w._fire(me, 1, foe.pos, null)
+	m = w.minions.back()
+	foe.pos = w.map.fountain[1]
+	for i in int(3.2 / World.DT):
+		w.step()
+	ok("it is gone after three seconds", not m.alive and not w.minions.has(m) or not m.alive)
+	foe.facing = Vector2.RIGHT
+	foe.pos = w.map.settle(spot + Vector2(3.0, 0))
+	me.pos = spot
+	var was := foe.pos
+	w._ability_hit(me, 0, foe, 1.0)
+	ok("thorns turn them round", foe.push.x < -1.0 and foe.turned > w.t, str(foe.push))
+	foe.pos = was
+	w._ability_hit(me, 3, foe, 1.0)
+	me.vis_mask = 3
+	me.paper = -1.0
+	me.pos = w.map.settle(foe.pos + Vector2(-6.0, 0))
+	var far := w.can_target(foe, me)
+	me.pos = w.map.settle(foe.pos + Vector2(-2.0, 0))
+	ok("in the dark only a few steps", not far and w.can_target(foe, me))
 	w.dispose()

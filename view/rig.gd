@@ -141,6 +141,7 @@ var end_w := 0.0
 var reading := false            # Kapi behind his newspaper
 var bare := false               # and without his coat
 var stripped := 0.0
+var beckoning := false         # somebody like Shapi: waves people over
 var revs := 0.0                 # Zoraida: how warm the motor is
 var spun := 0.0
 var dreaming := true             # Captain Casimiro: nothing has disturbed him lately
@@ -294,7 +295,7 @@ func _make_arms() -> void:
 
 ## Joints that no pose moves are cloth, hair, straps and tails: found by following the bones, so new ones need no code.
 func _make_chains() -> void:
-	var known := (["spin"] if key == "zoraida" else ["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
+	var known := (["spin"] if key == "zoraida" else ["ear_r", "ear_l", "lamp"] if key == "shapi" else ["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
 	var limb := RegEx.create_from_string("^(clav|arm|armtwist|fore|foretwist|hand|leg|legtwist|shin|foot|toe|eye|lid|brow|thumb\\d|index\\d|middle\\d|ring\\d|pinky\\d)_[rl]$")
 	var loose := func(n: String) -> bool: return not known.has(n) and not n.begins_with("wear") and limb.search(n) == null and not n.begins_with("shard") and not n.begins_with("page")
 	for n: String in id:
@@ -1017,6 +1018,8 @@ func _person(dt: float) -> void:
 	_add("neck", 0, idle_look * 0.4 + look_c * 0.22, pitch * 0.40)
 	_add("head", -bank * 0.6, idle_look * 0.6 - chest_yaw * 0.55 + look_c * 0.36, pitch * 0.42 + breathe * 0.6 + cos(mid * 2.0 - 0.6) * 2.0 * run * moving)
 	_arms(dt, p, breathe)
+	if key == "shapi":
+		_face("lamp", _euler(0, 0, 6.0 * sin(clock * 2.6)))      # it hangs, whatever the hand does
 	if own and at_ease > 0.0:
 		var bend: float = own.get("fold", 0.0) * at_ease
 		var round_: float = own.get("tw", 0.0) * at_ease
@@ -1593,6 +1596,15 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * maxf(0.01, 1.0 - read_w))
 		var leg := maxf(0.0, -_mule_foot().x) / 0.62       # for the blink of the kick the leg is as long as the ability reaches
 		sk.set_bone_pose_scale(id.leg_r, Vector3(1.0 + 0.55 * leg, 1.0 + 1.5 * leg, 1.0 + 0.55 * leg))
+	if key == "shapi":               # ears that turn by themselves, and a lamp that swings
+		_add("head", 0, 0, -20.0 if dead_t < 0.0 and not dashing else 0.0)      # his chin up, so that the grin can be seen from above
+		sk.set_bone_pose_scale(id.lamp, Vector3.ONE * 1.45)
+		_add("ear_r", 0, 7.0 * sin(clock * 1.7) + 12.0 * maxf(0.0, sin(clock * 0.9) - 0.86) * 7.0, 0)
+		_add("ear_l", 0, -7.0 * sin(clock * 1.9 + 1.0) - 12.0 * maxf(0.0, sin(clock * 0.8 + 2.0) - 0.86) * 7.0, 0)
+		if beckoning:                                    # this way, trust me
+			_add("arm_r", 0, 0, 96.0)
+			_add("fore_r", 0, 0, 40.0 + 44.0 * sin(clock * 9.0))
+			_add("head", 9.0 * sin(clock * 4.5), 0, -6.0)
 	if key == "zoraida":             # the propeller turns as fast as the motor is warm, and flat out when she uses it
 		var full_on := cst_w if cast_slot >= 0 else 0.0
 		spun = wrapf(spun + dt * (1.5 + 15.0 * revs * revs + 26.0 * maxf(full_on, 1.0 if dashing else 0.0)), 0.0, TAU)

@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -321,6 +321,37 @@ def _(s):
 @view("zoraida", "motor")
 def _(s):
     s.put(limb((66, 40), (12, 40), w=(3.4, 3)), STEEL, fat=2, low="7886a4", shine=.9); [s.put(turn(smooth((0, 0), (4, -3), (12, -4.6), (14, 0), (9, 4), (3, 3)), q, (0, 0), 1, (10, 40)), "ffc23a", fat=3, ink=1.1, low="d07a1a") for q in (80, 200, 320)]; s.put(oval(10, 40, 3.6), "e8543a", fat=3, ink=1.2, shine=.8); s.put(limb((66, 46), (54, 56), w=(3, 3.4)), "39405a", fat=1.6, ink=1); s.put(box(64, 30, 88, 52, 4), "e23a2a", fat=6, low="8a1420", shine=.6); [s.flat(box(67, y, 77, y + 1.6, .5), "3a0c14", .9) for y in (35, 38.6, 42.2, 45.8)]; s.put(box(66, 24, 82, 31, 2), "39405a", fat=3, ink=1.3); s.put(oval(83, 41, 4.8), "39405a", fat=2, ink=1.2, drop=False); s.put(oval(83, 41, 2), GOLD, fat=1.4, ink=.8, drop=False)
+
+# ---------------------------------------------------------------- Shapi: bark, leaves, bat ears, all grin; the right foot is a foot, the left one a hoof that points backwards
+SBARK, SLO, SMOSS, SHEAD, SHLO = "8a5a3a", "4a2c2a", "58b848", "9a6844", "5a3630"
+def s_arm(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(62), 58), (X(73), 70), (X(80), 84), w=(9, 7, 5.6)), SBARK, fat=3.4, low=SLO); s.put(limb((X(81), 86), (X(83), 94), w=(7.4, 5)), SBARK, fat=3, low=SLO); s.put(limb((X(78), 87), (X(76.6), 92), w=(3.2, 2.4)), SBARK, fat=1.6, ink=1.1, low=SLO)
+def s_foot(s, x, back=False): s.put(limb((x + 3, 86), (x - 1, 98), (x, 108), w=(10, 8, 6.6)), SBARK, fat=4, low=SLO); s.put(smooth((x - 5, 105), (x + 5, 105), (x + 8, 113), (x + 6, 116), (x - 7, 116), (x - 8, 112)), SBARK, fat=4, low=SLO); back or [s.flat(oval(x - 5 + 3.2 * i, 114.4, 1.3), "ffe0b0") for i in range(4)]
+def s_hoof(s, x, d=0, back=False): s.put(limb((x - 3, 86), (x + 1, 97), (x, 107), w=(10, 8, 6)), "b07a4a", fat=4, low=SLO); s.put(smooth((x - 5, 104), (x + 5, 104), (x + 7 + d, 115), (x + 5 + d, 116), (x - 6 + d, 116), (x - 7 + d * .4, 114)), "2a1c24", fat=3, shine=.9); back and s.flat(tape(f"M {x} 107 L {x} 116", 1, 1.6, 2), "0c0810", 1)
+def s_crown(s, back=False): [leaf(s, x, y, l, d, "6cd04a" if l > 20 else SMOSS) for d, l, x, y in ((-160, 20, 34, 18), (-20, 20, 66, 18), (-135, 22, 40, 14), (-45, 22, 60, 14), (-112, 22, 46, 13), (-68, 22, 54, 13), (-90, 20, 50, 15))]; back or (s.put(oval(43, 15, 3), "f0442e", fat=2.4, ink=1, shine=.9), s.put(oval(57, 15.6, 2.4), "f0442e", fat=2, ink=1, shine=.9))
+def s_skirt(s): [leaf(s, x, y, l, d, SMOSS) for d, x, y, l in ((78, 38, 80, 18), (100, 50, 82, 20), (118, 62, 80, 18), (62, 32, 78, 14), (132, 68, 78, 14), (88, 44, 82, 18), (110, 57, 82, 18))]
+def s_ears(s, inside=True):
+    s.put([smooth((22, 36), (8, 29), (3, 17), (17, 23), (28, 30)), smooth((78, 36), (92, 29), (97, 17), (83, 23), (72, 30))], "a86c44", fat=4, low=SLO)
+    if inside: s.flat([smooth((20, 33), (11, 27), (7, 21), (17, 26)), smooth((80, 33), (89, 27), (93, 21), (83, 26))], "e0986a", .8)
+@view("shapi", "front")
+def _(s):
+    s_foot(s, 38); s_hoof(s, 62, 0, True); [s_arm(s, k) for k in (-1, 1)]; b = s.put(smooth((38, 54), (50, 50), (62, 54), (68, 70), (64, 86), (56, 92), (44, 92), (35, 86), (32, 70)), SBARK, fat=11, low=SLO); folds(s, b, "4a2c2a", "M 42 56 C 38 68 40 78 42 90", "M 50 54 C 52 66 48 78 50 90", "M 58 56 C 62 68 60 78 58 88", w=1.2, a=.7); s.flat(smooth((48, 66), (52, 65), (54, 69), (51, 73), (47, 71)), "3a2024", .9, b); s_skirt(s); s_ears(s)
+    h = s.put(smooth((21, 32), (30, 17), (50, 12), (70, 17), (79, 32), (72, 48), (50, 56), (28, 48)), SHEAD, fat=14, low=SHLO); folds(s, h, "4a2c2a", "M 26 38 C 24 32 26 26 30 21", "M 74 38 C 76 32 74 26 70 21", w=1.2, a=.7)
+    for x, r, t in ((37, 6.6, 12), (63, 7.6, -10)): lids(s, eye(s, x, 30, r, (0, .15), iris="ff9a1c", white="fff6a0"), x, 30, r, SHEAD, .20, .0, t)
+    s.put(smooth((47, 33), (53, 33), (56, 39.6), (50, 41.6), (44, 39.6)), "b87a50", fat=3, ink=.9, drop=False); grin(s, smooth((27, 40.6), (38, 44.4), (50, 45.4), (62, 44.4), (73, 40), (66, 49), (50, 53), (34, 49)), None); [s.flat(p, "fff0c0") for p in [pts((31 + 6.4 * i, 42.8 + 2.1 * np.sin(np.pi * (i + .5) / 6.2)), (36.6 + 6.4 * i, 42.8 + 2.1 * np.sin(np.pi * (i + 1.2) / 6.2)), (34 + 6.4 * i, 47.6 + 1.6 * np.sin(np.pi * i / 5))) for i in range(6)]]; s_crown(s)
+@view("shapi", "side")
+def _(s):
+    s.put(limb((47, 86), (43, 97), (46, 107), w=(10, 8, 6)), "b07a4a", fat=4, low=SLO); s.put(smooth((50, 103), (42, 103), (34, 114), (33, 116), (50, 116), (52, 110)), "2a1c24", fat=3, shine=.9); s.put(limb((52, 86), (55, 97), (52, 107), w=(10, 8, 6.6)), SBARK, fat=4, low=SLO); s.put(smooth((47, 105), (57, 104), (64, 110), (71, 113), (70, 116), (47, 116), (45, 111)), SBARK, fat=4, low=SLO); s.flat(oval(68, 114, 1.4), "ffe0b0")
+    b = s.put(smooth((40, 54), (50, 50), (59, 54), (65, 70), (62, 86), (55, 92), (44, 92), (37, 86), (36, 70)), SBARK, fat=11, low=SLO); folds(s, b, "4a2c2a", "M 45 54 C 42 68 44 78 45 90", "M 56 56 C 60 68 58 78 56 88", w=1.2, a=.7); [leaf(s, x, y, l, d, SMOSS) for d, x, y, l in ((62, 38, 78, 14), (118, 62, 78, 14), (80, 42, 81, 18), (100, 57, 81, 18), (90, 49, 82, 19))]
+    h = s.put(smooth((25, 34), (32, 19), (49, 12), (66, 17), (75, 30), (74, 44), (62, 53), (46, 55), (31, 48)), SHEAD, fat=14, low=SHLO); lids(s, eye(s, 66, 29.6, 6.2, (.5, .15), iris="ff9a1c", white="fff6a0"), 66, 29.6, 6.2, SHEAD, .20, .0, -10); s.put(smooth((73, 33), (78, 35), (80, 39), (75, 41), (71, 39)), "b87a50", fat=3, ink=.9); grin(s, smooth((52, 42.6), (62, 45), (74, 43.6), (72, 48.6), (62, 51.6)), None); [s.flat(pts((56 + 5.6 * i, 43.8), (60.8 + 5.6 * i, 44.4), (58.6 + 5.6 * i, 48.4)), "fff0c0") for i in range(3)]
+    s.put(smooth((45, 38), (32, 32), (22, 18), (37, 21), (49, 29)), "a86c44", fat=4, low=SLO); s.flat(smooth((43, 35), (33, 29), (27, 21.6), (38, 24.4)), "e0986a", .8); [leaf(s, x, y, l, d, "6cd04a" if l > 20 else SMOSS) for d, l, x, y in ((-158, 20, 36, 19), (-24, 19, 63, 18), (-132, 22, 42, 15), (-50, 22, 57, 15), (-108, 22, 47, 14), (-76, 22, 52, 14))]; s.put(oval(60, 16.6, 3), "f0442e", fat=2.4, ink=1, shine=.9)
+    s.put(limb((49, 58), (46, 70), (51, 84), w=(9, 7, 5.6)), SBARK, fat=3.4, low=SLO); s.put(limb((51.6, 86), (53, 94), w=(7.4, 5)), SBARK, fat=3, low=SLO); s.put(limb((55, 87), (57, 92), w=(3.2, 2.4)), SBARK, fat=1.6, ink=1.1, low=SLO)
+@view("shapi", "back")
+def _(s):
+    s_foot(s, 62, True); s_hoof(s, 38); [s_arm(s, k) for k in (-1, 1)]; b = s.put(smooth((38, 54), (50, 50), (62, 54), (68, 70), (64, 86), (56, 92), (44, 92), (35, 86), (32, 70)), SBARK, fat=11, low=SLO); folds(s, b, "4a2c2a", "M 43 56 C 39 68 41 78 43 90", "M 57 56 C 61 68 59 78 57 88", w=1.2, a=.7); s_skirt(s); s_ears(s, False)
+    h = s.put(smooth((21, 32), (30, 17), (50, 12), (70, 17), (79, 32), (72, 48), (50, 56), (28, 48)), SHEAD, fat=14, low=SHLO); folds(s, h, "4a2c2a", "M 34 24 C 30 34 32 42 36 50", "M 50 24 C 52 34 48 44 50 53", "M 66 24 C 70 34 68 42 64 50", w=1.2, a=.7); s_crown(s, True)
+@view("shapi", "lamp")
+def _(s):
+    s.put(tape("M 40 28 C 30 6 70 6 60 28", 3), STEEL, fat=1.6, ink=1); s.put(box(30, 28, 70, 38, 3), "39405a", fat=3, ink=1.3); s.put(box(34, 37, 66, 82, 4), "ffe890", fat=8, ink=1.3, shine=.9); s.put(smooth((50, 46), (58, 62), (50, 74), (42, 62)), "ff8a2a", fat=4, ink=0); s.put(box(28, 81, 72, 93, 3), "39405a", fat=3, ink=1.3)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

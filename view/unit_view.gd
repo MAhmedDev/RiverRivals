@@ -320,6 +320,9 @@ func _sync_hero(alpha: float, dt: float) -> void:
 		backwards = rig.st.dash == "hop" and u.dash_dir.dot(Vector2(cos(yaw), -sin(yaw))) < 0.25
 	rig.dashing = dash
 	rig.full = u.holds != null
+	if world and u.key == "shapi":
+		rig.beckoning = u.like != null
+		body.position.y = -2.2 * sin(PI * clampf(rig.dash_u, 0.0, 1.0)) if dash else 0.0      # under one tree, out of another
 	if world and u.key == "zoraida":
 		rig.revs = u.revs
 	if world and u.key == "casimiro":

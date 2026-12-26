@@ -1,30 +1,12 @@
-# Six heroes to come
+# Five heroes to come
 
-Drawings and abilities only, no models yet. Nine of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), and Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`). Together with the twenty-four there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Ten of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), and Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`). Together with the twenty-five there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
 ## Iquitos, on the Amazon
 
 ![Iquitos, on the Amazon](iquitos.jpg)
-
-### Shapi, This Way, Trust Me
-
-<img src="shapi.jpg" width="260" align="right" alt="Shapi">
-
-*Alleys, assassin*
-
-One of his feet is a foot. The other leaves tracks that lead home, which is why people follow them, and why they are never home for dinner.
-
-- **Backward Foot** (always): Enemies who have just lost sight of him take 12% more damage from his next hit. On the small map his arrow points the other way. **New.**
-- **Q, Wrong Turn**: Throw a handful of thorns. A hero hit walks the way he came from for a moment. *damage 70/112/154/196/238, ready after 9/8.3/7.6/6.9/6.2 s.*
-- **W, Somebody You Know**: Leave a likeness of himself, or of the last hero he hit, and slip away unseen for 1.2s. *ready after 18/16.5/15/13.5/12 s.* **New:** a likeness that computer players believe in too, for a while.
-- **E, Through the Roots**: Under one tree, out of another. Goes through walls. *damage 50/80/110/140/170, ready after 13/11.9/10.8/9.7/8.6 s.*
-- **R, Lost by Lamplight**: Blow out the lamp. Everybody near him sees only a few steps for 3s, and he is quick in the dark. *damage 130/215/300, ready after 100/86/72 s.* **New:** shorter sight for those hit.
-
-Worth knowing: Leave your likeness facing them and walk round. People argue with it for two seconds.
-
-<br clear="right">
 
 ### Aurelia, Rain at Three
 

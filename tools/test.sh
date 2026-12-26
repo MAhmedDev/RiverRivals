@@ -14,6 +14,7 @@ tools/screen.sh timeout 200 $G --path . --resolution 1600x900 --audio-driver Dum
 for s in 1 5 9 13; do timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=$s quick=$((s == 13)) > "$out/match_$s.log" 2>&1 & done
 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=${WILD:-1} quick=1 wild=1 > "$out/wild.log" 2>&1 &
 timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=2 speed=8 secs=20 > "$out/view.log" 2>&1 &
+for p in 0 1; do timeout 200 $G --headless --path . --audio-driver Dummy --fixed-fps 30 -s tools/moves_test.gd -- part=$p > "$out/moves_$p.log" 2>&1 & done
 timeout 200 $G --headless --path . -s tools/look_text.gd > "$out/text.log" 2>&1 &
 for shape in 2100x900 1600x1200; do timeout 200 $G --headless --path . -s tools/look_text.gd -- shape=$shape > "$out/text_$shape.log" 2>&1 & done          # ultrawide and 4:3
 timeout 200 $G --headless --path . -s tools/rules_test.gd > "$out/rules.log" 2>&1 &
@@ -44,6 +45,7 @@ for t in naples iquitos kinshasa; do grep -hE '^(PASS|FAIL)' "$out/overlap_$t.lo
 grep -hE '^(PASS|FAIL|     )' "$out/towns.log"; [ "$(grep -c '^PASS' "$out/towns.log")" = 3 ] || bad=1
 for t in naples iquitos kinshasa; do grep -hE '^(STROLL|DONE)' "$out/walk_$t.log" | sed "s/^/$t: /"; grep -q '^DONE' "$out/walk_$t.log" && ! grep -q '^STROLL' "$out/walk_$t.log" || { bad=1; echo "somebody got stuck on the way through $t"; }; done
 grep -h '^FAIL' "$out/steps.log" && bad=1; echo "a new player's first steps: $(grep -c '^PASS' "$out/steps.log") of 6"; [ "$(grep -c '^PASS' "$out/steps.log")" = 6 ] || bad=1
+grep -h '^FAIL' "$out"/moves_?.log && bad=1; n=$(cat "$out"/moves_?.log | grep -c '^PASS'); echo "every hero does everything, drawn: $n of 30"; [ "$n" = 30 ] || bad=1
 grep -h '^BAD' "$out/power.log" && { bad=1; echo "a price or an upgrade in the shop makes no sense"; }; grep -q 'thermos' "$out/power.log" || bad=1
 if grep -lE 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log; then grep -hE -A4 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log | sort | uniq -c | sort -rn | head -20; bad=1; fi
 [ $bad = 0 ] && echo "ALL GOOD" || echo "SOMETHING IS WRONG, logs in $out"

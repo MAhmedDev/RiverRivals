@@ -53,7 +53,7 @@ That is the only way to serve it: one build in `build/web`, one server for this 
 | Address | What it is |
 |---|---|
 | http://localhost:8060 | The game |
-| http://localhost:8060/?bench=1 | The frame rate in each graphics preset |
+| http://localhost:8060/?bench=1 | The frame rate in each graphics preset, then the hitches on a flight across the city (about a minute and a half) |
 | http://localhost:8060/loading | The loading screen alone, over and over, with another hero each time (`/loading?pick=mimi` keeps one) |
 | http://localhost:8060/diag.html | The game with a log in `build/web_diag.log` of every shader, freeze and message, for when it hangs or stutters. `?cold=1` makes the browser translate all shaders anew, as for somebody who plays for the first time |
 

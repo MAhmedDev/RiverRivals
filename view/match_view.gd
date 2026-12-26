@@ -792,7 +792,9 @@ func _impact(e: Dictionary) -> void:
 		jolt_v = (jolt_v + dir * minf(h, 1.0) * (5.5 if e.v == me else 4.0)).limit_length(7.0)
 
 func _consume_events() -> void:
-	for e in world.events:
+	var news := world.events
+	world.events = []              # emptied first: if one of them ever fails, the next frame does not begin with all of them again
+	for e in news:
 		debris.on_event(e)
 		sfx.hear(e)
 		match e.t:
@@ -826,7 +828,7 @@ func _consume_events() -> void:
 				if shown(e.v):
 					hud.number({"heal": true, "v": e.v, "amount": e.amount, "u": e.u})
 			"ally":
-				if e.u.key == "casimiro" and views.has(e.v.id):
+				if e.u.key == "casimiro" and e.slot < 4 and views.has(e.v.id):        # not for the healing spell, which is an "ally" as well
 					var net := Hammock.new()
 					net.game = self
 					net.who = e.v
@@ -1085,7 +1087,6 @@ func _consume_events() -> void:
 				hud.show_result(e.team == my_team)
 				_photograph()
 				finished.emit(world)
-	world.events.clear()
 
 ## For tomorrow's paper: two seconds into the fireworks, without the writing on the glass. The flash hides the one picture in which it is gone.
 func _photograph() -> void:

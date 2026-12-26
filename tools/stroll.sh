@@ -15,6 +15,7 @@ rm -f "$out"/{day,night}/*.raw
 for f in "$out"/{walk0,walk1,flicker_day,flicker_night,ride}.log; do sed -n "s/^STROLL /$(basename "$f" .log) /p" "$f"; done | sort -k2,2 -k4,4gr > "$out/findings.txt"
 grep -h '^DONE' "$out"/*.log
 bad=0; for f in walk0 walk1 day night flicker_day flicker_night ride; do grep -q '^DONE' "$out/$f.log" 2> /dev/null || { echo "did not finish: $f, see $out/$f.log"; bad=1; }; done
+[ $bad = 0 ] || ! grep -qs llvmpipe "$out/ride.log" || echo "NOT LOOKED: the processor draws here, not a graphics card (llvmpipe), too slow for the camera parts. No findings on flicker and stutter means nothing."
 grep -hE -A2 'SCRIPT ERROR|Parse Error' "$out"/*.log | sort | uniq -c | sort -rn | head
 echo "$(wc -l < "$out/findings.txt") findings in $out/findings.txt, by kind:"; cut -d' ' -f1,2 "$out/findings.txt" | sort | uniq -c
 [ $bad = 0 ] && [ ! -s "$out/findings.txt" ]

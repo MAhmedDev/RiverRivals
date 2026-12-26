@@ -10,8 +10,6 @@ extends SceneTree
 ## Lines starting STROLL are findings: STROLL <kind> <x>,<y> <how bad> <words>. Lines starting DONE say how much was covered.
 const Clock := preload("res://tools/cpu_profile.gd")
 const SLOW := 12.0          # ms of the game's own work in one frame; 16.7 is all there is at 60 frames a second
-const RIDE := [Vector2(8, 50), Vector2(20, 14), Vector2(80, 8), Vector2(140, 14), Vector2(152, 50), Vector2(80, 50), Vector2(80, 30), Vector2(80, 72),
-	Vector2(40, 50), Vector2(20, 86), Vector2(80, 92), Vector2(140, 86), Vector2(110, 50), Vector2(50, 30), Vector2(110, 70), Vector2(80, 50)]
 
 func _initialize() -> void:
 	var o := {"part": "walk", "team": "0", "every": "4", "hour": "0", "out": "", "spots": "", "town": "naples"}
@@ -144,7 +142,7 @@ func _look(hour: float, out: String, spots: String) -> void:
 func _ride() -> void:
 	var g: MatchView = await _match()
 	g.zoom = 25.0
-	g.focus = RIDE[0]
+	g.focus = Bench.ROUTE[0]
 	for i in 30:
 		await process_frame
 	# Drawn in full but never handed to a screen: on a virtual screen that copy costs more than the game itself (see tools/frame_profile.gd)
@@ -157,9 +155,9 @@ func _ride() -> void:
 	var total := 0.0
 	var c0 := Clock.clock()[0]
 	var built := Clock._pipelines()
-	for i in range(1, RIDE.size()):
-		var a: Vector2 = RIDE[i - 1]
-		var b: Vector2 = RIDE[i]
+	for i in range(1, Bench.ROUTE.size()):
+		var a: Vector2 = Bench.ROUTE[i - 1]
+		var b: Vector2 = Bench.ROUTE[i]
 		var n := ceili(a.distance_to(b) / 0.5)
 		for k in n:
 			g.focus = a.lerp(b, float(k) / n)

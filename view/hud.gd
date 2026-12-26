@@ -22,11 +22,13 @@ var over: Overlay
 var fog_shade: ImageTexture
 
 var hints := Hints.new()
+var steps := FirstSteps.new()
 
 signal leave
 
 func _ready() -> void:
 	hints.game = game
+	steps.game = game
 	var m := game.world.map
 	var img := Image.create_empty(GameMap.W, GameMap.H, false, Image.FORMAT_RGB8)
 	for y in GameMap.H:
@@ -282,6 +284,7 @@ func _process(dt: float) -> void:
 	chat_lines = chat_lines.filter(func(n: Dictionary) -> bool: return n.t < 9.0)
 	pings = pings.filter(func(n: Dictionary) -> bool: return n.t < 3.0)
 	hints.tick(dt)
+	steps.tick(dt)
 	_pass_news(dt)
 
 # ---------------------------------------------------------------- drawing
@@ -326,6 +329,8 @@ func _draw() -> void:
 		_tonight()
 	if shop_open and game.me:
 		_shop()
+	if steps.on() and not menu_open and not show_board and (hints.now == "" or shop_open):
+		_step_card()
 	if menu_open:
 		_menu()
 	draw_tip()
@@ -826,6 +831,47 @@ func _hint() -> void:
 	txt(r.position + Vector2(16, 26), l[0], 17, Color(BRASS.lightened(0.25), a), 0, serif)
 	wrap_text(r.position + Vector2(16, 47), says, 316, 14, Color(PAPER, a))
 
+## The first match: what to do now, and an arrow to where. Beside the shop while that is open.
+func _step_card() -> void:
+	var ok := steps.done >= 0.0
+	var a := clampf(steps.age * 4.0, 0.0, 1.0) if not ok else clampf((0.9 - steps.done) * 4.0, 0.0, 1.0)
+	var l := steps.text()
+	var says: String = l[1].replace("Ctrl", TabGuard.learn)
+	var h := font.get_multiline_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, 316, 15).y
+	var r := Rect2(20.0 - 30.0 * (1.0 - a), size.y - 340.0 - h, 348, h + 78.0)
+	if shop_open:
+		r.position = Vector2(minf(76.0 + SHOP_W + 20.0, size.x - 364.0), size.y - 300.0 - h)
+	panel(r, Color(INK, 0.94 * a), Color(BRASS, a), false)
+	txt(r.position + Vector2(16, 27), l[0], 18, Color(0.55, 1.0, 0.62, a) if ok else Color(BRASS.lightened(0.25), a), 0, serif)
+	wrap_text(r.position + Vector2(16, 50), says, 316, 15, Color(PAPER, a * (0.55 if ok else 1.0)))
+	for i in 5:
+		dot(r.position + Vector2(22 + i * 15, r.size.y - 18), 4.0, Color(0.55, 1.0, 0.62, a) if i < steps.at or (ok and i == steps.at) else (Color(BRASS, a) if i == steps.at else Color(0.30, 0.36, 0.55, a)))
+	if not ok:
+		var b := Rect2(r.end - Vector2(116, 33), Vector2(102, 23))
+		panels.append(b)
+		button(b, "I know this", steps.stop, false, 12)
+	if steps.place == Vector2.INF or ok or modal():
+		return
+	var m := map_rect.position + steps.place * map_rect.size / Vector2(GameMap.W, GameMap.H)
+	draw_arc(m, 11.0 + 3.0 * sin(clock * 5.0), 0, TAU, 28, Color(1.0, 0.86, 0.35), 2.5, true)
+	# over the place itself, or at the edge of the picture on the way there
+	var hop := 7.0 * absf(sin(clock * 4.0))
+	var s := game.screen_of(steps.place, 4.6 if steps.at == 2 else 1.7)
+	var middle := Vector2(size.x * 0.5, size.y * 0.44)
+	var room := Rect2(150, 120, size.x - 300, size.y - 380)
+	var way := Vector2.DOWN
+	if not room.has_point(s):
+		way = (game.screen_of(steps.place) - middle).normalized()
+		s = middle + way * minf(room.size.x * 0.5 / maxf(absf(way.x), 0.01), room.size.y * 0.5 / maxf(absf(way.y), 0.01))
+	s -= way * hop
+	var side := way.orthogonal()
+	var c := s - way * 20.0
+	var tip_ := PackedVector2Array([c + way * 24.0, c + side * 21.0 - way * 15.0, c - way * 6.0, c - side * 21.0 - way * 15.0])
+	draw_colored_polygon(tip_, Color(1.0, 0.80, 0.25))
+	tip_.append(tip_[0])
+	tip_.append(tip_[1])
+	draw_polyline(tip_, Color(0.05, 0.07, 0.16), 4.5, true)
+
 func _verdict() -> String:
 	return ("VICTORY" if result == 1 else "DEFEAT") if game.me else "%s WINS" % Game.TEAM[game.world.winner].to_upper()
 
@@ -1311,6 +1357,7 @@ func _hints() -> void:
 	game.settings["hints"] = not game.settings.get("hints", true)
 	game.settings["seen"] = []
 	hints.now = ""
+	steps.again()
 	game.sfx.play("click")
 
 ## Colours that players with any kind of colour blindness can tell apart.

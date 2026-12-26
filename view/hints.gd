@@ -18,6 +18,7 @@ const TEXT := {
 	"up": ["Rings round their feet", "Pale arcs are a shield: the shorter, the less is left of it. Orange thorns mean the next blow will be heavier. It pays to step back until they are gone."],
 	"coat": ["The man with the coat", "He sells one thing for 30% less than the shop, wherever you are, to whoever comes first. Stand in front of him and press T. He is on the small map while he is here, and he is not always honest."],}
 const SHOW := 9.0
+const URGENT := ["tower", "horn"]      # these cannot wait until the first steps are done
 
 var game: MatchView
 var now := ""
@@ -37,7 +38,7 @@ func seen() -> Array:
 	return game.settings.seen
 
 func tell(id: String) -> void:
-	if now == "" and on() and not seen().has(id):
+	if now == "" and on() and not seen().has(id) and (id in URGENT or not game.hud.steps.on()):
 		now = id
 		age = 0.0
 		seen().append(id)

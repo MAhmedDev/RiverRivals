@@ -22,10 +22,78 @@ Thirteen heroes. Ciuccio and Munaciello are the same files to the byte.
 ![Faces](faces.jpg)
 ![Stances](stances.jpg)
 
-## 4. Fifteen heroes to come
+## 4. Fifteen new heroes, all of them playable
 
-Drawings, stories and abilities, no models: [docs/cast/README.md](../../docs/cast/README.md). To decide: which of them get built, and how.
-Their abilities, four each, in the order Eusebio, Zoraida, Pelejo, Shapi, Bufeo, Aurelia, Lorita, Casimiro, Béa, Kapi, Signal, Dieudonné, Merveille, Tonton, Ngubu:
+People and animals sculpted by script in Blender, Signal built in code. The drawings they began as: [docs/cast/README.md](../../docs/cast/README.md).
+What is weak about each stands beside the name. Their prices, strengths and jokes are my guesses: every one can go or change.
+
+### Iquitos
+
+**Don Eusebio**: his roof hides most of his face; the rivets are ragged close up
+
+![Don Eusebio](eusebio.jpg)
+
+**Zoraida**
+
+![Zoraida](zoraida.jpg)
+
+**Pelejo**: the long arm is smooth like a pole; as a computer player often out of mana
+
+![Pelejo](pelejo.jpg)
+
+**Shapi**: more a small bush than a face
+
+![Shapi](shapi.jpg)
+
+**Bufeo**: computer players do not know his puddles
+
+![Bufeo](bufeo.jpg)
+
+**Aurelia**: the umbrella often hides her face
+
+![Aurelia](aurelia.jpg)
+
+**Lorita**
+
+![Lorita](lorita.jpg)
+
+**Casimiro**: from above the cap hides most of his face
+
+![Casimiro](casimiro.jpg)
+
+### Kinshasa
+
+**Mama Béa**: computer players neither aim throws at their oven nor use walls
+
+![Mama Béa](bea.jpg)
+
+**Monsieur Kapi**: computer players do not lie in wait with him
+
+![Monsieur Kapi](kapi.jpg)
+
+**Signal**: a bit grey; his light can hardly be seen from behind
+
+![Signal](signal.jpg)
+
+**Dieudonné**: from above mostly a hat; computer players do not save up the third ability
+
+![Dieudonné](dieudonne.jpg)
+
+**Merveille**: from far off a heap of colours; the rubber of her slingshot does not stretch
+
+![Merveille](merveille.jpg)
+
+**Tonton**: from behind the bass hides behind him; computer players do not wait for the beat
+
+![Tonton](tonton.jpg)
+
+**Ngubu**: a computer player cannot let a guest out early
+
+![Ngubu](ngubu.jpg)
+
+### Their abilities
+
+Four each, in the order Eusebio, Zoraida, Pelejo, Shapi, Bufeo, Aurelia, Lorita, Casimiro, Béa, Kapi, Signal, Dieudonné, Merveille, Tonton, Ngubu:
 
 ![Abilities](abilities_to_come.jpg)
 
@@ -84,6 +152,10 @@ Lamps and parasols thin out over heroes (left before, right after):
 
 ![In the way](in_the_way.jpg)
 
+**A new player's first match**: five things to do, one card at a time, with an arrow to where. "I know this" ends it; it never comes back after the first match.
+
+![First steps](first_steps.jpg)
+
 ## 7. Iquitos
 
 The river parts round an island in the middle. Bosses: Yacumama, a river snake, and Grandfather Island, a caiman with a house on his back.
@@ -122,8 +194,8 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 - **Monsieur Kapi** (`kapi.jpg`), who does not exist: his sheet (`review/reference/kapi/sheet.jpg`), his look, his jokes, the tongue, and whether it is fair that nobody sees him when he stands still in the alleys.
 - **Señor Bufeo** (`bufeo.jpg`), who is certainly not a dolphin: his sheet (`review/reference/bufeo/sheet.jpg`), his look, his jokes, the puddle that makes the next ability free, and whether "CHARMED" is the right word over whoever he asks to dance.
 - **Pelejo** (`pelejo.jpg`), the sloth who delivers, the first hero from Iquitos: his sheet (`review/reference/pelejo/sheet.jpg`), his look, his jokes, and whether the very long arm is funny or odd.
-- **Signal** (`signal.jpg`), the first of the fifteen new heroes who can be played: look, abilities, jokes. His sounds were only measured, nobody has heard them. 57% won in 63 matches between computer players.
-- The numbers of the other eleven are guesses. Nobody can play them yet.
+- **Signal** (`signal.jpg`), the first of the fifteen new heroes: look, abilities, jokes. His sounds were only measured, nobody has heard them. 57% won in 63 matches between computer players.
+- The strengths of all fifteen new heroes are guesses, tested only by computer players against each other (21 matches for most).
 - Speed on a real graphics card in the new cities. Here it could only be measured without one.
 
 ## Known to be weaker

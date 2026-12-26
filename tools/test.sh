@@ -3,7 +3,7 @@
 #   tools/test.sh [folder for the logs]
 # Checks that the project imports, that every control works, that whole matches finish without script errors or impossible
 # states, that five players pressing everything at random break nothing, that the drawing code survives
-# matches, that no two surfaces of the city lie in one plane and flicker, that every place in every city can be reached and a hero really walks there without getting stuck, that no text on any page covers another or leaves its panel on three shapes of screen, and that one seed always plays out the same way.
+# matches, that a new player is led through the first steps, that no two surfaces of the city lie in one plane and flicker, that every place in every city can be reached and a hero really walks there without getting stuck, that no text on any page covers another or leaves its panel on three shapes of screen, and that one seed always plays out the same way.
 set -u
 cd "$(dirname "$0")/.."
 out=${1:-$(mktemp -d)}; mkdir -p "$out"
@@ -24,6 +24,7 @@ for t in naples iquitos kinshasa; do timeout 200 $G --headless --path . -s tools
 for t in iquitos kinshasa; do timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=3 town=$t > "$out/match_$t.log" 2>&1 & done
 timeout 200 $G --headless --path . -s tools/power_table.gd > "$out/power.log" 2>&1 &
 timeout 200 $G --headless --path . -s tools/same_match.gd -- seed=1 n=1 minutes=5 > "$out/same.log" 2>&1 &
+timeout 200 $G --headless --path . --audio-driver Dummy -s tools/look_steps.gd -- hero=carmela seed=3 > "$out/steps.log" 2>&1 &
 wait
 echo "took $SECONDS s"
 bad=0
@@ -42,6 +43,7 @@ grep -hE '^(yard|FAIL)' "$out/yard.log"; grep -q '^yard: PASS' "$out/yard.log" |
 for t in naples iquitos kinshasa; do grep -hE '^(PASS|FAIL)' "$out/overlap_$t.log" | sed "s/^/$t: /"; grep -q '^PASS' "$out/overlap_$t.log" || bad=1; done
 grep -hE '^(PASS|FAIL|     )' "$out/towns.log"; [ "$(grep -c '^PASS' "$out/towns.log")" = 3 ] || bad=1
 for t in naples iquitos kinshasa; do grep -hE '^(STROLL|DONE)' "$out/walk_$t.log" | sed "s/^/$t: /"; grep -q '^DONE' "$out/walk_$t.log" && ! grep -q '^STROLL' "$out/walk_$t.log" || { bad=1; echo "somebody got stuck on the way through $t"; }; done
+grep -h '^FAIL' "$out/steps.log" && bad=1; echo "a new player's first steps: $(grep -c '^PASS' "$out/steps.log") of 6"; [ "$(grep -c '^PASS' "$out/steps.log")" = 6 ] || bad=1
 grep -h '^BAD' "$out/power.log" && { bad=1; echo "a price or an upgrade in the shop makes no sense"; }; grep -q 'thermos' "$out/power.log" || bad=1
 if grep -lE 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log; then grep -hE -A4 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log | sort | uniq -c | sort -rn | head -20; bad=1; fi
 [ $bad = 0 ] && echo "ALL GOOD" || echo "SOMETHING IS WRONG, logs in $out"

@@ -1283,10 +1283,10 @@ func _arms(dt: float, p: float, breathe: float) -> void:
 		l = l.lerp(Vector3(cst[LX], 0, cst[LZ]), cst_w)
 		le = lerpf(le, cst[LE], cst_w)
 	if read_w > 0.01:               # both hands on the paper, elbows in
-		r = r.lerp(Vector3(13.0, 0, 82.0), read_w)
-		l = l.lerp(Vector3(13.0, 0, 82.0), read_w)
-		re = lerpf(re, 10.0, read_w)
-		le = lerpf(le, 10.0, read_w)
+		r = r.lerp(Vector3(9.0, 0, 94.0), read_w)
+		l = l.lerp(Vector3(9.0, 0, 94.0), read_w)
+		re = lerpf(re, 2.0, read_w)
+		le = lerpf(le, 2.0, read_w)
 	if channeling:
 		r = Vector3(8.0, 0, 62.0)
 		re = 72.0 + sin(clock * 2.0) * 4.0
@@ -1578,7 +1578,7 @@ func _face_and_eyes(dt: float) -> void:
 			add_child(news)
 		if news:
 			news.visible = read_w > 0.02
-			news.position = Vector3(0.76, 1.26 + 0.015 * sin(clock * 5.0), 0.0) * Vector3(1.0, lerpf(0.75, 1.0, read_w), 1.0)
+			news.position = Vector3(0.72, 1.17 + 0.015 * sin(clock * 5.0), 0.0) * Vector3(1.0, lerpf(0.75, 1.0, read_w), 1.0)
 			news.rotation.z = deg_to_rad(8.0 + 3.0 * sin(clock * 3.1))
 			news.scale = Vector3(1.0, lerpf(0.5, 1.15, read_w), 1.15 * maxf(0.05, read_w))
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * maxf(0.01, 1.0 - read_w))

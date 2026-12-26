@@ -54,7 +54,7 @@ f.add(clay([flap()], voxel=.007, soft=2), lambda P, N: gabardine(P, N) * 1.05, C
 # belt, buckle and buttons
 def belt(P): b = smooth(H(330), H(344), P[:, 1]); return {"wear_spine": 1 - b * .5, "wear_hips": b * .5}
 f.add(grid([np.array([skin(t, 326 + 2.4 * np.cos(t), 0)[0] + skin(t, 326)[1] * o * S + V(0, h, 0) * S for t in np.arange(90) * 2 * np.pi / 90]) for o, h in ((0, 10), (4.6, 10.5), (6.4, 8.5), (6.6, 0), (6.4, -8.5), (4.6, -10.5), (0, -10))]), BELT, LEATHER, belt, rough=.45, worn=True, share=.9)
-p, n = on_front(328, 0, 11.5); M = np.stack([n, V(0, 1, 0), np.cross(n, V(0, 1, 0))], 1); 
+p, n = on_front(326, 0, 9.4); M = np.stack([n, V(0, 1, 0), np.cross(n, V(0, 1, 0))], 1); 
 for a, b, h, w in ((14, 0, 3.4, 20), (-14, 0, 3.4, 20), (0, 17, 17, 3.4), (0, -17, 17, 3.4)): f.add(box(p + M @ V(0, a, b) * S, V(3.2, h, w) * S, M), V(.95, .66, .20), METAL, belt, rough=.25, worn=True, metal=.8, share=.3)
 f.add(box(p + M @ V(.5, 0, 6) * S, V(2, 2.2, 12) * S, M), V(.95, .66, .20), METAL, belt, rough=.25, worn=True, metal=.8, share=.4)
 for y, z in ((292, 28), (292, -28), (368, 30), (368, -30)): p, n = on_front(y, z, 1.4); M = np.stack([np.cross(n, V(0, 0, 1)), n, V(0, 0, 1)], 1); f.add(turned(p, [(-2 * S, 6.4 * S), (1.6 * S, 6.8 * S), (2.8 * S, 5.4 * S), (1.6 * S, 4 * S)], M, 20), V(.20, .09, .045), LEATHER, trunk, rough=.3, worn=True, share=.7)
@@ -102,7 +102,7 @@ for z in (1, -1):
     E = spline([at(4, 78, 40 * z), at(-14, 66, 66 * z), at(-32, 54, 94 * z), at(-48, 42, 120 * z), at(-60, 32, 140 * z)], 40); u = np.linspace(0, 1, 40); half = np.interp(u, [0, .2, .45, .7, .9, 1], [14, 24, 30, 26, 15, 4]) * S; ax = E[-1] - E[0]; ax /= np.linalg.norm(ax); fw = V(.80, -.10, .58 * z); fw -= ax * (fw @ ax); fw /= np.linalg.norm(fw); wd = np.cross(ax, fw); a = np.arange(24) * 2 * np.pi / 24
     cup = np.interp(u, [0, .15, .5, .9, 1], [0, .5, 1, .6, 0]); ear = grid([E[i] + np.outer(np.cos(a), wd) * half[i] + np.outer(np.sin(a) * .26 * half[i] + (np.cos(a) ** 2) * .34 * cup[i] * half[i], fw) for i in range(40)])
     def inside(P, N, E=E, fw=fw, wd=wd, half=half):
-        i = np.linalg.norm(P[:, None] - E[None], axis=2).argmin(1); r = np.abs((P - E[i]) @ wd) / half[i]; t = (smooth(.74, .58, r + .10 * noise(P, 30, 3)) * smooth(.1, .4, N @ fw) * smooth(3, 8, i) * smooth(38, 31, i))[:, None]; return wool(P, N) * (1 - t) + V(.72, .38, .30) * t
+        i = np.linalg.norm(P[:, None] - E[None], axis=2).argmin(1); r = np.abs((P - E[i]) @ wd) / half[i]; t = (smooth(.74, .58, r + .10 * noise(P, 30, 3)) * smooth(.1, .4, N @ fw) * smooth(3, 8, i) * smooth(38, 31, i))[:, None]; return wool(P, N) * (1 - t) + V(.62, .40, .33) * t
     f.add(clay([ear], voxel=.007, soft=2, shape=fluff), inside, COAT, "head", rough=.85, share=1.3)
 
 # ---- where the coat ends, the evidence begins: stripes, hooves, a tail

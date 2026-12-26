@@ -57,7 +57,7 @@ What is weak about each stands beside the name. Their prices, strengths and joke
 
 ![Lorita](lorita.jpg)
 
-**Casimiro**: from above the cap hides most of his face
+**Casimiro**: from above the cap still hides his eyes
 
 ![Casimiro](casimiro.jpg)
 
@@ -71,11 +71,11 @@ What is weak about each stands beside the name. Their prices, strengths and joke
 
 ![Monsieur Kapi](kapi.jpg)
 
-**Signal**: a bit grey; his light can hardly be seen from behind
+**Signal**: a bit grey; on the loading screen one sees the white underside of his panel; his light can hardly be seen from behind
 
 ![Signal](signal.jpg)
 
-**Dieudonné**: from above mostly a hat; computer players do not save up the third ability
+**Dieudonné**: from far above still a lot of hat; computer players do not save up the third ability
 
 ![Dieudonné](dieudonne.jpg)
 
@@ -155,6 +155,14 @@ Lamps and parasols thin out over heroes (left before, right after):
 **A new player's first match**: five things to do, one card at a time, with an arrow to where. "I know this" ends it; it never comes back after the first match.
 
 ![First steps](first_steps.jpg)
+
+**Faces from the camera of a match.** Top before, bottom now, same moment. The heroes from Iquitos and Kinshasa were meant to lift their chins in a match, but it never reached their bones. Nor did Lorita's crest and tail, Shapi's ears and beckoning hand, Aurelia's curls, Merveille's rattle and Casimiro's breathing. Now all of it does. Signal also got a shorter peak and a panel further back (already so in the top row). Not better: Don Eusebio under his roof.
+
+![Raised chins before and after](chins.jpg)
+
+**Only in the browser: legs and fire.** Most kitchen hands slid along like figurines and most ovens were cold. Left before, right after, same moment. What it costs in speed on a real graphics card is not measured.
+
+![Kitchen hands in the browser before and after](browser_legs.jpg)
 
 ## 7. Iquitos
 

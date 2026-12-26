@@ -54,10 +54,10 @@ def signal():
         e = c + V(.203, .020, .078 * z); s.ball(e, V(.010, .056, .052), eye, "head", .001); s.ball(e + V(.007, -.004, -.010 * z), V(.009, .031, .027), pup, "head", .001); s.ball(e + V(.013, .012, -.002 * z + .008), V(.007, .010, .010), spark, "head", .001)
         s.slab(c + V(-.010, .000, .262 * z), V(.056, .072, .028), org, "head", bevel=.018); s.ball(c + V(-.010, .000, .290 * z), V(.026, .034, .010), dark, "head", .003)
     P = [c + V(.205, -.046, -.044), c + V(.206, -.062, -.020), c + V(.206, -.062, .020), c + V(.205, -.046, .044)]; [s.limb(P[i], P[i + 1], .0075, .0075, eye, "head", .002) for i in range(3)]
-    # ---- the cap of the traffic police, and on it the panel he lives on
+    # ---- the cap of the traffic police, and on it the panel he lives on. Peak short, panel far back and tilted away: from above they hid his face
     t = c[1] + .150; o = V(0, t, 0); s.add(lambda p: np.maximum((np.linalg.norm((p - o) / V(.205, .122, .262), axis=1) - 1) * .118, o[1] - p[:, 1]), o - V(.21, 0, .27), o + V(.21, .13, .27), wht, "head", .004)
-    s.lathe(V(0, t - .012, 0), [(0, .207), (.034, .208)], dark, "head", squash=(1.0, 1.27)); s.ball(V(.165, t - .006, 0), V(.130, .014, .208), rub, "head", .004, rot(Z, -12)); s.ball(V(.198, t + .042, 0), V(.012, .026, .026), org, "head", .002, rot(Z, 20))
-    M = rot(X, 9) @ rot(Z, -13); T = V(-.010, t + .165, 0); s.limb(V(-.01, t + .08, 0), T, .030, .024, dark, "head"); s.slab(T, V(.190, .017, .268), rail, "head", bevel=.006, R=M); s.slab(T + M @ V(0, .010, 0), V(.175, .012, .253), cell, "head", bevel=.003, R=M)
+    s.lathe(V(0, t - .012, 0), [(0, .207), (.034, .208)], dark, "head", squash=(1.0, 1.27)); s.ball(V(.165, t + .004, 0), V(.082, .014, .200), rub, "head", .004, rot(Z, 8)); s.ball(V(.198, t + .042, 0), V(.012, .026, .026), org, "head", .002, rot(Z, 20))
+    M = rot(X, 9) @ rot(Z, 12); T = V(-.090, t + .165, 0); s.limb(V(-.01, t + .08, 0), T, .030, .024, dark, "head"); s.slab(T, V(.190, .017, .268), rail, "head", bevel=.006, R=M); s.slab(T + M @ V(0, .010, 0), V(.175, .012, .253), cell, "head", bevel=.003, R=M)
     [s.slab(T + M @ V(0, .0165, z), V(.175, .0075, .0060), rail, "head", bevel=.002, R=M, k=.002) for z in (-.152, -.051, .051, .152)]; s.slab(T + M @ V(0, .0165, 0), V(.0060, .0075, .253), rail, "head", bevel=.002, R=M, k=.002)
     P = [T + V(-.10, -.02, .10), c + V(-.218, .06, .13), c + V(-.232, -.10, .11), V(-.19, 1.36, .10), V(-.18, 1.28, .10)]; [s.limb(P[i], P[i + 1], .011, .011, rub, "head" if i < 3 else "chest", .004) for i in range(4)]
     # ---- arms: tube, joint, tube, with the orange bands of somebody who wants to be seen

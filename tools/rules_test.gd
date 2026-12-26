@@ -1059,6 +1059,24 @@ func _touches() -> void:
 	s.animate(0.05)
 	ok("his lamp has its size", s.sk.get_bone_pose_scale(s.id.lamp).x > 1.4)
 	s.free()
+	# how far a bone of one hero turns when the match says so, both at the same moment, in degrees
+	var moved := func(key: String, bone: String, flag: String) -> float:
+		var at := []
+		for on: bool in [false, true]:
+			var r := Rig.make(key)
+			root.add_child(r)
+			r.clock = 1.0
+			r.set(flag, on)
+			for i in 40:
+				r.animate(0.03)
+			at.append(r._whole(bone))
+			r.free()
+		return rad_to_deg((at[0] as Quaternion).angle_to(at[1]))
+	for key: String in Rig.CHIN:
+		var up: float = moved.call(key, "head", "from_above")
+		ok("in a match the chin is up: " + key, up > Rig.CHIN[key] * 0.6, "%.0f degrees" % up)
+	ok("Lorita's crest goes up when she listens", moved.call("lorita", "hair", "listening") > 20.0)
+	ok("Shapi lifts a hand to beckon", moved.call("shapi", "fore_r", "beckoning") > 20.0, "%.0f degrees" % moved.call("shapi", "fore_r", "beckoning"))
 
 ## Mama Béa: over the shoulder and down behind her, off a wall and back, and the more people watch, the harder she hits.
 func _sunday() -> void:

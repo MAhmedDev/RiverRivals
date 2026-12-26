@@ -142,6 +142,8 @@ var reading := false            # Kapi behind his newspaper
 var bare := false               # and without his coat
 var stripped := 0.0
 var from_above := false        # in a match: chins up, or caps, leaves and curls hide every face
+## How far, in degrees. Only the fifteen from Iquitos and Kinshasa: the camera looks down at them more steeply than at a drawing.
+const CHIN := {"aurelia": 16.0, "tonton": 12.0, "bea": 16.0, "merveille": 16.0, "shapi": 16.0, "casimiro": 26.0, "dieudonne": 24.0, "signal": 14.0, "pelejo": 18.0, "bufeo": 20.0, "eusebio": 16.0, "zoraida": 10.0, "kapi": 6.0}
 var raining := false           # Aurelia: the cloud is at work, not on its lead
 var cloud_w := 1.0
 var beckoning := false         # somebody like Shapi: waves people over
@@ -499,6 +501,7 @@ func _kick(n: String, v: float) -> void:
 
 ## Adds a turn on top of those already given to a bone. Turns are combined as turns, so large ones stay true.
 func _add(b: String, x: float, y: float, z: float) -> void:
+	assert(not turned.has("hips"), "too late: _trunk() has already turned the bones, this is lost")
 	if x != 0.0 or y != 0.0 or z != 0.0 or not want.has(b):
 		want[b] = (want.get(b, Quaternion.IDENTITY) as Quaternion) * _euler(x, y, z)
 
@@ -551,6 +554,7 @@ func animate(dt: float) -> void:
 		_beast(dt)
 	else:
 		_person(dt)
+	_own_ways(dt)
 	_trunk(dt)
 	if hold != "beast":
 		_reach(dt)
@@ -570,6 +574,38 @@ func animate(dt: float) -> void:
 	if mat:
 		mat.set_shader_parameter("flash", Color(1.0, 0.34, 0.22, flinch))
 	last_vel = vel
+
+func _loud() -> float:
+	return cst_w * _ease(cast_len * 0.6, cast_len, cast_t) * (1.0 - _ease(cast_len + 0.16, cast_len + 0.34, cast_t)) * (1.0 if cast_slot in [0, 3] else 0.0)
+
+## What only this one hero does with head, hair, ears and tail. Before _trunk(): whatever _add() is told after it is lost.
+func _own_ways(dt: float) -> void:
+	if from_above and dead_t < 0.0 and not (dashing and key == "shapi"):
+		var up := float(CHIN.get(key, 0.0)) * (1.0 - end_w)
+		_add("head", 0, 0, minf(up, 16.0))
+		_add("neck", 0, 0, maxf(up - 16.0, 0.0))        # a head alone only goes back so far, see LIMIT
+	match key:
+		"aurelia":
+			_add("hair", 1.6 * sin(clock * 1.9), 0, 1.6 * sin(clock * 2.3) + 3.0 * moving * sin(clock * 9.0))
+		"tonton":              # he hears it before he plays it
+			_add("head", 5.0 * sin(clock * 0.8), 0, 3.0 * sin(clock * 1.6))
+		"merveille":           # five wires nod on their own, and all of it rattles when she shakes
+			var rattle := cst_w if cast_slot == 2 else 0.0
+			_add("hair", 2.4 * sin(clock * 5.3) * (1.0 + moving) + rattle * 14.0 * sin(clock * 47.0), 0, 2.0 * sin(clock * 4.1) + rattle * 10.0 * sin(clock * 53.0))
+			_add("chest", 0, rattle * 7.0 * sin(clock * 38.0), 0)
+		"shapi":               # ears that turn by themselves
+			_add("ear_r", 0, 7.0 * sin(clock * 1.7) + 12.0 * maxf(0.0, sin(clock * 0.9) - 0.86) * 7.0, 0)
+			_add("ear_l", 0, -7.0 * sin(clock * 1.9 + 1.0) - 12.0 * maxf(0.0, sin(clock * 0.8 + 2.0) - 0.86) * 7.0, 0)
+			if beckoning:                                    # this way, trust me
+				_add("head", 9.0 * sin(clock * 4.5), 0, 6.0)
+		"casimiro":            # he breathes in his sleep
+			if dead_t < 0.0:
+				_add("head", 0, 0, 4.0 * sin(clock * 1.5 + 0.6))
+		"lorita":              # the crest says what she thinks
+			crest = lerpf(crest, 1.0 if listening or _loud() > 0.1 or cast_slot == 3 and cst_w > 0.3 else 0.0, 1.0 - exp(-dt * 16.0))
+			_add("hair", 0, 0, -34.0 * crest + 3.0 * sin(clock * 2.3))
+			_add("tail1", sin(clock * 2.1) * 3.0, 0, clampf(-speed * 3.0, -16.0, 0.0) + 14.0 * crest)
+			_add("tail2", sin(clock * 2.1 - 0.7) * 5.0, 0, clampf(-speed * 2.0, -12.0, 0.0))
 
 ## Smooths the wanted turns and gives them to the trunk, from the hips outwards. A fuller spine shares each bend among its bones.
 func _trunk(dt: float) -> void:
@@ -1021,11 +1057,6 @@ func _person(dt: float) -> void:
 	_add("neck", 0, idle_look * 0.4 + look_c * 0.22, pitch * 0.40)
 	_add("head", -bank * 0.6, idle_look * 0.6 - chest_yaw * 0.55 + look_c * 0.36, pitch * 0.42 + breathe * 0.6 + cos(mid * 2.0 - 0.6) * 2.0 * run * moving)
 	_arms(dt, p, breathe)
-	if key == "shapi":
-		_face("lamp", _euler(0, 0, 6.0 * sin(clock * 2.6)))      # it hangs, whatever the hand does
-	if key == "aurelia":             # the cloud floats upright over her hand, comes along late, and is in no hurry
-		_face("lead2", _euler(0, 0, 7.0 * sin(clock * 0.9) + 26.0 * moving))
-		_face("cloud", _euler(0, 14.0 * sin(clock * 0.7), 4.0 * sin(clock * 1.3)))
 	if own and at_ease > 0.0:
 		var bend: float = own.get("fold", 0.0) * at_ease
 		var round_: float = own.get("tw", 0.0) * at_ease
@@ -1372,6 +1403,8 @@ func _reach(dt: float) -> void:
 		_elbow(a, q)
 		_arm(a, chest)
 	_at_ease(chest)
+	if beckoning and dead_t < 0.0:       # somebody like Shapi waves people over
+		_bring(arms[0], _at("chest") + chest * Vector3(0.36 + 0.13 * sin(clock * 9.0), 0.34 - 0.06 * sin(clock * 9.0), 0.24), 1.0 - maxf(atk_w, cst_w), 0.0)
 	_weapon(dt)
 	_grip(dt)
 
@@ -1651,46 +1684,26 @@ func _face_and_eyes(dt: float) -> void:
 	if key == "aurelia":
 		cloud_w = move_toward(cloud_w, 0.0 if raining else 1.0, dt * 4.0)
 		sk.set_bone_pose_scale(id.lead2, Vector3.ONE * maxf(0.01, cloud_w))
-		_add("hair", 1.6 * sin(clock * 1.9), 0, 1.6 * sin(clock * 2.3) + 3.0 * moving * sin(clock * 9.0))
-		_add("head", 0, 0, -19.0 if from_above and dead_t < 0.0 else 0.0)
-	if key == "tonton":              # he hears it before he plays it
-		_add("head", 5.0 * sin(clock * 0.8), 0, 3.0 * sin(clock * 1.6) - (12.0 if from_above and dead_t < 0.0 else 0.0))
-	if key in ["merveille", "bea", "dieudonne"] and from_above and dead_t < 0.0:
-		_add("head", 0, 0, -16.0 if key == "dieudonne" else -20.0)
-	if key == "merveille":           # five wires nod on their own, and all of it rattles when she shakes
-		var rattle := cst_w if cast_slot == 2 else 0.0
-		_add("hair", 2.4 * sin(clock * 5.3) * (1.0 + moving) + rattle * 14.0 * sin(clock * 47.0), 0, 2.0 * sin(clock * 4.1) + rattle * 10.0 * sin(clock * 53.0))
-		_add("chest", 0, rattle * 7.0 * sin(clock * 38.0), 0)
-	if key == "shapi":               # ears that turn by themselves, and a lamp that swings
-		_add("head", 0, 0, -20.0 if from_above and dead_t < 0.0 and not dashing else 0.0)      # his chin up, so that the grin can be seen from above
+		_face("lead2", _euler(0, 0, 7.0 * sin(clock * 0.9) + 26.0 * moving))      # floats upright over her hand, comes along late, and is in no hurry
+		_face("cloud", _euler(0, 14.0 * sin(clock * 0.7), 4.0 * sin(clock * 1.3)))
+	if key == "shapi":
 		sk.set_bone_pose_scale(id.lamp, Vector3.ONE * 1.45)
-		_add("ear_r", 0, 7.0 * sin(clock * 1.7) + 12.0 * maxf(0.0, sin(clock * 0.9) - 0.86) * 7.0, 0)
-		_add("ear_l", 0, -7.0 * sin(clock * 1.9 + 1.0) - 12.0 * maxf(0.0, sin(clock * 0.8 + 2.0) - 0.86) * 7.0, 0)
-		if beckoning:                                    # this way, trust me
-			_add("arm_r", 0, 0, 96.0)
-			_add("fore_r", 0, 0, 40.0 + 44.0 * sin(clock * 9.0))
-			_add("head", 9.0 * sin(clock * 4.5), 0, -6.0)
+		_face("lamp", _euler(0, 0, 6.0 * sin(clock * 2.6)))      # it hangs, whatever the hand does
 	if key == "zoraida":             # the propeller turns as fast as the motor is warm, and flat out when she uses it
 		var full_on := cst_w if cast_slot >= 0 else 0.0
 		spun = wrapf(spun + dt * (1.5 + 15.0 * revs * revs + 26.0 * maxf(full_on, 1.0 if dashing else 0.0)), 0.0, TAU)
 		sk.set_bone_pose_rotation(id.spin, Quaternion(Vector3.UP, spun))
 		if revs >= 1.0 and dead_t < 0.0:                 # it cannot wait
-			_add("prop", 1.6 * sin(clock * 61.0), 0, 1.6 * sin(clock * 53.0))
+			sk.set_bone_pose_rotation(id.prop, sk.get_bone_pose_rotation(id.prop) * _euler(1.6 * sin(clock * 61.0), 0, 1.6 * sin(clock * 53.0)))
 	if key == "casimiro":            # the bubble grows as he breathes out; it bursts when somebody tries to wake him
 		bubble = move_toward(bubble, 1.0 if dreaming else 0.0, dt * (0.8 if dreaming else 12.0))
 		sk.set_bone_pose_scale(id.hair, Vector3.ONE * maxf(0.01, bubble * (0.72 + 0.42 * sin(clock * 1.5))))
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * (0.01 if reaching else 1.0))
-		_add("head", 0, 0, ((-24.0 if from_above else -6.0) + 4.0 * sin(clock * 1.5 + 0.6)) * (1.0 if dead_t < 0.0 else 0.0))      # thrown back, so that the face can be seen from above
 	if key == "eusebio":             # the door is on his arm, or it is in the street
 		door_w = move_toward(door_w, 0.0 if doorless else 1.0, dt * (14.0 if doorless else 4.0))
 		sk.set_bone_pose_scale(id.prop_l, Vector3.ONE * maxf(0.01, door_w))
-	if key == "lorita":              # the crest says what she thinks, and the beak says it aloud
-		var loud := cst_w * _ease(cast_len * 0.6, cast_len, cast_t) * (1.0 - _ease(cast_len + 0.16, cast_len + 0.34, cast_t)) * (1.0 if cast_slot in [0, 3] else 0.0)
-		crest = lerpf(crest, 1.0 if listening or loud > 0.1 or cast_slot == 3 and cst_w > 0.3 else 0.0, 1.0 - exp(-dt * 16.0))
-		_add("hair", 0, 0, -34.0 * crest + 3.0 * sin(clock * 2.3))
-		face.jaw = maxf(face.jaw, (26.0 + (6.0 * sin(clock * 46.0) if cast_slot == 3 else 0.0)) * loud)
-		_add("tail1", sin(clock * 2.1) * 3.0, 0, clampf(-speed * 3.0, -16.0, 0.0) + 14.0 * crest)
-		_add("tail2", sin(clock * 2.1 - 0.7) * 5.0, 0, clampf(-speed * 2.0, -12.0, 0.0))
+	if key == "lorita":              # the beak says it aloud
+		face.jaw = maxf(face.jaw, (26.0 + (6.0 * sin(clock * 46.0) if cast_slot == 3 else 0.0)) * _loud())
 	if key == "bufeo":               # the hat goes up a finger wide, and once, very briefly, a hand wide
 		var tip := cst_w * _ease(0.0, cast_len * 0.8, cast_t) * (1.0 - _ease(cast_len + 0.05, cast_len + 0.26, cast_t)) * (1.0 if cast_slot == 1 else 0.0)
 		var h: int = id.hair

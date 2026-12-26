@@ -30,6 +30,9 @@ vec3 deep(vec3 c) {
 	float mid = c.r + c.g + c.b - hi - min(c.r, min(c.g, c.b)); s *= 1.0 - smoothstep(0.28, 0.60, mid / max(hi, 0.001));      // yellow, straw and wood would turn to mustard
 	return max(mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 1.0 + 0.30 * s), vec3(0.0)) * (1.0 - 0.58 * s * smoothstep(0.12, 0.65, hi));
 }
+// Slats of a shutter, s counts them, `gap` is the dark share of each. Finer than a pixel they become their average: hard stripes jumped as a whole.
+float slats(float s, float gap, float px) { float w = max(px, 0.02); return mix(smoothstep(gap - w, gap + w, abs(fract(s) - 0.5) * 2.0), 1.0 - gap, smoothstep(0.30, 0.75, px)); }
+
 void fragment() {
 	if (near > 0.0) { float gr = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))); if (near * 0.72 > gr) { discard; } }      // washing, lamps and parasols in front of a hero
 	int kind = int(f.x + 0.5); vec3 paint = pow(COLOR.rgb, vec3(1.75)); vec3 c = paint; vec2 u = UV; float rough = 0.88; float metal = 0.0; vec3 e = vec3(0.0); float ao = 1.0; vec3 n = NORMAL; vec3 add = vec3(0.0);
@@ -44,7 +47,7 @@ void fragment() {
 			float frame = step(abs(q.x), hw + 0.055) * step(lo - 0.05, q.y) * step(q.y, hi + 0.06); float hole = step(abs(q.x), hw) * step(lo, q.y) * step(q.y, hi); float leafs = step(abs(abs(q.x) - hw - 0.10), 0.085) * step(lo, q.y) * step(q.y, hi) * (shop ? 0.0 : 1.0);
 			c *= 1.0 - 0.30 * smoothstep(0.30, 0.0, abs(q.x)) * smoothstep(0.0, 0.26, q.y) * step(q.y, lo) * (shop ? 0.0 : 1.0) * nz.g * 1.6;
 			c = mix(c, mix(paint, vec3(0.86, 0.79, 0.65), 0.72), frame); float open = step(0.24, hash(vec2(id, 3.0)));
-			if (leafs > 0.5) { c = wood * (0.72 + 0.45 * smoothstep(0.35, 0.65, abs(fract(q.y * 17.0) - 0.5) * 2.0)); }
+			if (leafs > 0.5) { c = wood * (0.72 + 0.45 * slats(q.y * 17.0, 0.5, fwidth(u.y) * 17.0)); }
 			if (shop && abs(q.x) < hw + 0.04 && q.y > 0.95 && q.y < 1.15 && hash(vec2(id, 11.0)) < 0.62) {      // a painted board with a name nobody can read from up here
 				float k = hash(vec2(id, 12.0)); vec3 board = k < 0.3 ? vec3(0.05, 0.16, 0.10) : (k < 0.55 ? vec3(0.34, 0.045, 0.035) : (k < 0.8 ? vec3(0.05, 0.11, 0.24) : vec3(0.70, 0.62, 0.45))); vec2 l = vec2(q.x * 21.0, (q.y - 1.05) / 0.055); float cell = floor(l.x);
 				float glyph = step(abs(l.y), 0.55 + 0.45 * step(0.6, hash(vec2(cell, id)))) * step(abs(fract(l.x) - 0.5), 0.34) * step(0.22, abs(fract(l.x * (1.0 + step(0.5, hash(vec2(cell, id + 2.0)))) + l.y * 0.2) - 0.5)) * step(0.16, hash(vec2(cell, id + 5.0))) * step(abs(q.x), hw - 0.03);
@@ -66,7 +69,7 @@ void fragment() {
 						float wave = q.y - 0.40 - 0.10 * sin(q.x * 21.0 + id * 40.0) - 0.05 * sin(q.x * 47.0); c = mix(c, ink * 0.55, smoothstep(0.034, 0.022, abs(wave)) * step(w, 0.82) * step(0.45, hash(vec2(id, 2.0)))); c *= mix(0.45, 1.0, step(0.05, q.y));
 					}
 				}
-				else if (open < 0.5) { c = wood * (0.72 + 0.45 * smoothstep(0.35, 0.65, abs(fract(q.y * 17.0) - 0.5) * 2.0)) * step(0.012, abs(q.x)); }
+				else if (open < 0.5) { c = wood * (0.72 + 0.45 * slats(q.y * 17.0, 0.5, fwidth(u.y) * 17.0)) * step(0.012, abs(q.x)); }
 				else { float bar = max(step(abs(q.x), 0.013), step(abs(q.y - 0.72), 0.013)); c = mix(vec3(0.045, 0.060, 0.075), vec3(0.86, 0.82, 0.74), bar); rough = 0.18; float lit = step(hash(vec2(id, 5.0)), mix(0.10, 0.72, dusk)); e = vec3(1.0, 0.62, 0.28) * lit * (1.0 - bar) * mix(0.35, 1.9, dusk) * (0.7 + 0.5 * fine.r); }
 			}
 		}
@@ -116,7 +119,7 @@ void fragment() {
 			float bays = max(1.0, floor(f.z / 1.15)); float bay = f.z / bays; float b = floor(u.x / bay); float lv = floor(u.y / 1.2); vec2 q = vec2((u.x / bay - b - 0.5) * bay, u.y - lv * 1.2); float k = hash(vec2(b + f.y * 17.0, lv + f.y * 23.0)); bool door = lv < 0.5 && k < 0.42;
 			float hw = door ? 0.21 : 0.25; float lo = door ? 0.0 : 0.38; float hi = door ? 0.88 : 0.86; float hole = step(abs(q.x), hw) * step(lo, q.y) * step(q.y, hi); float frame = step(abs(q.x), hw + 0.045) * step(lo - 0.045, q.y) * step(q.y, hi + 0.045);
 			vec3 trim = k < 0.5 ? vec3(0.62, 0.60, 0.50) : (k < 0.75 ? vec3(0.06, 0.24, 0.30) : vec3(0.42, 0.10, 0.05)); c = mix(c, trim * (0.8 + 0.3 * fine.r), frame);
-			if (hole > 0.5) { float slat = step(0.30, abs(fract(q.y * 13.0) - 0.5) * 2.0); float shut = step(hash(vec2(k, 2.0)), 0.40); float side = step(q.x, mix(-hw, hw, shut) * 0.2); c = mix(vec3(0.030, 0.024, 0.020), trim * (0.55 + 0.5 * slat), (1.0 - side) * step(0.3, hash(vec2(k, 9.0)))); float lit = step(hash(vec2(k, 5.0)), mix(0.06, 0.78, dusk)) * side; e = vec3(1.0, 0.60, 0.24) * lit * mix(0.25, 1.7, dusk) * (0.5 + 0.7 * fine.r); }
+			if (hole > 0.5) { float slat = slats(q.y * 13.0, 0.30, fwidth(u.y) * 13.0); float shut = step(hash(vec2(k, 2.0)), 0.40); float side = step(q.x, mix(-hw, hw, shut) * 0.2); c = mix(vec3(0.030, 0.024, 0.020), trim * (0.55 + 0.5 * slat), (1.0 - side) * step(0.3, hash(vec2(k, 9.0)))); float lit = step(hash(vec2(k, 5.0)), mix(0.06, 0.78, dusk)) * side; e = vec3(1.0, 0.60, 0.24) * lit * mix(0.25, 1.7, dusk) * (0.5 + 0.7 * fine.r); }
 		}
 		ao = 0.70 + 0.30 * smoothstep(0.0, 0.8, u.y); rough = 0.92;
 	} else if (kind == 14) {      // a merchant's house: glazed tiles from overseas, an arcade below, tall windows above
@@ -129,7 +132,7 @@ void fragment() {
 			float hw = low ? min(0.40, bay * 0.37) : 0.20; float top = low ? 0.62 : 0.72; float arch = low ? hw : 0.20; float above = q.y - top; float hole = (q.y < top ? step(abs(q.x), hw) : step(length(vec2(q.x, above * (low ? 1.25 : 1.0))), arch)) * step(low ? -1.0 : 0.02, q.y);
 			float rim = (q.y < top ? step(abs(q.x), hw + 0.075) : step(length(vec2(q.x, above * (low ? 1.25 : 1.0))), arch + 0.075)); c = mix(c, stone, max(rim, low ? step(u.y, 0.10) : 0.0));
 			if (hole > 0.5) { vec3 wood = id < 0.5 ? vec3(0.05, 0.20, 0.16) : vec3(0.15, 0.08, 0.04); if (low) { float w = abs(q.x) / hw; c = q.y < 0.70 ? wood * (0.9 + 0.5 * step(0.2, abs(fract(q.y * 3.1) - 0.5))) * step(0.03, w) : vec3(0.03); e = vec3(1.0, 0.60, 0.26) * step(0.70, q.y) * mix(0.10, 1.3, dusk); }
-				else { float slat = 0.6 + 0.5 * step(0.35, abs(fract(q.y * 15.0) - 0.5) * 2.0); float open = step(0.45, id); c = mix(wood * slat * 1.4, vec3(0.05, 0.05, 0.05), open * step(abs(q.x), 0.12)); e = vec3(1.0, 0.62, 0.28) * open * step(abs(q.x), 0.12) * mix(0.10, 1.6, dusk) * step(0.3, hash(vec2(id, 4.0))); } rough = 0.8; }
+				else { float slat = 0.6 + 0.5 * slats(q.y * 15.0, 0.35, fwidth(u.y) * 15.0); float open = step(0.45, id); c = mix(wood * slat * 1.4, vec3(0.05, 0.05, 0.05), open * step(abs(q.x), 0.12)); e = vec3(1.0, 0.62, 0.28) * open * step(abs(q.x), 0.12) * mix(0.10, 1.6, dusk) * step(0.3, hash(vec2(id, 4.0))); } rough = 0.8; }
 		}
 		c = mix(c, stone * 0.95, smoothstep(0.05, 0.03, abs(q.y - 1.22)) * step(0.0, u.y - 0.5)); ao = 0.74 + 0.26 * smoothstep(0.0, 1.0, u.y);
 	}

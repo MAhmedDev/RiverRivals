@@ -1,7 +1,7 @@
 // Runs in the page before the engine starts (tools/build_web.sh puts it there). Saves waiting between the game and the graphics card.
-// The engine is not changed. If a later version of it writes its shaders differently, parts 2 and 3 no longer find anything and simply do nothing.
+// The engine is not changed. If a later version of it writes its shaders differently, parts 2 to 4 no longer find anything and simply do nothing.
 (() => {
-  const P = WebGL2RenderingContext.prototype, stats = window.shaderStats = { unused: 0, unseen: 0, ahead: 0, taken: 0, missed: 0, missing: [] };
+  const P = WebGL2RenderingContext.prototype, stats = window.shaderStats = { unused: 0, unseen: 0, ahead: 0, taken: 0, missed: 0, widened: 0, missing: [] };
   const wrap = (name, f) => { const old = P[name]; P[name] = function (...a) { return f.call(this, old, a); }; };
 
   // 1. Every frame the engine asks which target is bound, whether clipping is on and whether a target is usable. The browser passes such a
@@ -93,8 +93,18 @@
   wrap('detachShader', function () { });
   wrap('bindAttribLocation', function (old, a) { planOf(a[0]).at.push([a[1], a[2]]); });
   wrap('transformFeedbackVaryings', function (old, a) { planOf(a[0]).out = JSON.stringify([a[1], a[2]]); planOf(a[0]).tf = [a[1], a[2]]; });
+  // 4. Things with values of their own ("instance uniform": how far a step is, how high a fire burns) find them in one long list, 16 places each.
+  //    The engine writes 4096 places, but its shaders for browsers say the list has 256, "arbitrary for now": from the 17th thing on they read
+  //    nothing but zeros. Ovens were cold and kitchen hands slid along without moving their legs. The programs that use the list get the whole of it.
+  const LIST = '#define MAX_GLOBAL_SHADER_UNIFORMS 256\n', OWN = /global_shader_uniforms\[[^\]]*instance_offset/; let room = 0;
+  const widen = (gl, i) => {
+    if (!i.v.includes(LIST) || !i.f.includes(LIST) || !(OWN.test(i.v) || OWN.test(i.f))) return false;
+    room = room || Math.min(4096, Math.floor(gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE) / 16));
+    for (const k of ['v', 'f']) i[k] = i[k].replace(LIST, LIST.replace('256', room));
+    stats.widened++; return true;
+  };
   wrap('linkProgram', function (old, a) {
-    const i = planOf(a[0]), general = i.v.includes(HEAD) && i.f.includes(HEAD);
+    const i = planOf(a[0]), wide = widen(this, i), general = i.v.includes(HEAD) && i.f.includes(HEAD);
     if (general) {
       stats.unused++;
       real.set(a[0], make(this, { v: NO.v, f: NO.f, at: [] }));
@@ -108,6 +118,7 @@
     if (j) { ready.delete(k); if (!j.p) j.p = make(this, j); j.taken = true; real.set(a[0], j.p); stats.taken++; return; }
     if (i.f.includes('#define BASE_PASS\n') || i.f.includes('#define RENDER_SHADOWS\n')) { stats.missed++; stats.missing.push((window.inMatch ? 'M ' : 'T ') + (i.f.match(/\bm_\w+/g) || []).slice(0, 3) + ' ' + (i.f.includes('#define USE_INSTANCING\n') ? 'many ' : 'one ') + i.f.slice(16, i.f.indexOf('\n\n')).replace(/#define /g, '').replace(/\n/g, ' ')); }
     const p = raw.createProgram.call(this);
+    if (wide) { raw.shaderSource.call(this, i.vs, i.v); raw.shaderSource.call(this, i.fs, i.f); }
     for (const s of [i.vs, i.fs]) { raw.compileShader.call(this, s); raw.attachShader.call(this, p, s); }
     for (const b of i.at) raw.bindAttribLocation.call(this, p, b[0], b[1]);
     if (i.tf) raw.transformFeedbackVaryings.call(this, p, i.tf[0], i.tf[1]);

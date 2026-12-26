@@ -34,6 +34,7 @@ godot --headless --path build/web_project --export-pack WebLater "$W/later.pck" 
 [ -s "$W/index.wasm" ] && [ -s "$W/index.pck" ] && [ -s "$W/later.pck" ] || { echo "Export failed:"; grep -E 'ERROR|error' build/web.log | head; exit 1; }
 if grep -E 'SCRIPT ERROR|SHADER ERROR|Parse Error' build/web.log; then exit 1; fi
 cp tools/web_head.js "$W/" && sed -i '0,/<head>/s//<head><script src="web_head.js"><\/script>/' "$W/index.html" && grep -q web_head.js "$W/index.html" || { echo "the page script could not be put into the page"; exit 1; }
+grep -aq '#define MAX_GLOBAL_SHADER_UNIFORMS 256' "$W/index.wasm" || echo "This engine writes its shaders differently: look at part 4 of tools/web_head.js. Do the ovens burn and do the kitchen hands move their legs in the browser?"
 rm -rf build/web && mv build/web_new build/web && W=$PWD/build/web || exit 1
 for f in index.wasm index.pck index.js later.pck; do echo "$f $(stat -c %s "$W/$f") $(gzip -6 -c "$W/$f" | wc -c)"; done |
   awk '{printf "%-11s %6.1f MB, %5.1f MB compressed\n", $1, $2/1e6, $3/1e6; if ($1 != "later.pck") s += $3} END{printf "before the title appears: %.1f MB compressed\n", s/1e6}'

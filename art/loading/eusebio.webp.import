@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfpll5wtlxn7x"
-path="res://.godot/imported/eusebio.webp-d5daa04ff2ac34db34726f0e8e2469ac.ctex"
+uid="uid://dc4ddq2v1mbsm"
+path.bptc="res://.godot/imported/eusebio.webp-0aa3095b8c4ab92932cc991b5c59acc6.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://art/cast/eusebio.webp"
-dest_files=["res://.godot/imported/eusebio.webp-d5daa04ff2ac34db34726f0e8e2469ac.ctex"]
+source_file="res://art/loading/eusebio.webp"
+dest_files=["res://.godot/imported/eusebio.webp-0aa3095b8c4ab92932cc991b5c59acc6.bptc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=true
-compress/lossy_quality=0.95
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

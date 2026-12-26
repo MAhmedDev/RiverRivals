@@ -28,6 +28,7 @@ func _init() -> void:
 	_puddle()
 	_rumour()
 	_parrot()
+	_house()
 	_steps()
 	_taxi()
 	_wade()
@@ -747,4 +748,77 @@ func _parrot() -> void:
 	me.atk_ready = w.t + 5.0
 	w._fire(me, 2, spot - Vector2(3, 0), null)
 	ok("up on the awning: the next attack is ready at once", me.atk_ready <= w.t and me.dash_left > 0.0)
+	w.dispose()
+
+## Don Eusebio: bolts that tighten, a door that shots stop at, a charge that takes somebody along, and a house to be a guest in.
+func _house() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("eusebio", 0)
+	var pal := w.add_hero("mimi", 0)
+	var foe := w.add_hero("gaetano", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	for u: Unit in [me, pal, foe]:
+		for i in 4:
+			u.ranks[i] = 1
+		u.mana = u.max_mana
+	me.pos = spot
+	foe.pos = w.map.settle(spot + Vector2(6, 0))
+	var bare := 100.0 / w.mitigation(foe, me, "phys") - 100.0
+	for i in 8:
+		w.damage(foe, me, 1.0, "phys", {})
+	var tight := 100.0 / w.mitigation(foe, me, "phys") - 100.0
+	w.t += 4.1
+	var loose := 100.0 / w.mitigation(foe, me, "phys") - 100.0
+	ok("every hit tightens a bolt, six at most, for 4s", absf(tight - bare - 24.0) < 0.1 and absf(loose - bare) < 0.1, "%.0f, %.0f, %.0f armor" % [bare, tight, loose])
+	pal.pos = spot - Vector2(2, 0)
+	var fly := func(slot: int) -> float:
+		pal.hp = pal.max_hp
+		me.pos = w.map.settle(spot + Vector2(0, 3))
+		if slot >= 0:
+			w._fire(foe, slot, pal.pos, null)
+		else:
+			w._start_attack(foe, pal)
+			foe.windup_target = null
+			var s := Shot.new()
+			s.src = foe
+			s.team = 1
+			s.pos = foe.pos
+			s.homing = pal
+			s.damage = 40.0
+			w.shots.append(s)
+		for i in 60:
+			w._update_shots()
+			w.t += World.DT
+		return pal.max_hp - pal.hp
+	var open: Array = [fly.call(1), fly.call(-1)]
+	me.pos = spot
+	w._fire(me, 1, spot + Vector2(2, 0), null)
+	var shut: Array = [fly.call(1)]
+	w.doors.clear()
+	me.pos = spot
+	w._fire(me, 1, spot + Vector2(2, 0), null)
+	shut.append(fly.call(-1))
+	ok("shots stop at the front door, thrown and aimed ones", open[0] > 0.0 and open[1] > 0.0 and shut[0] == 0.0 and shut[1] == 0.0, str(open) + str(shut))
+	w.t += 3.1
+	ok("after 3s the door is gone", fly.call(-1) > 0.0)
+	me.pos = spot
+	foe.pos = w.map.settle(spot + Vector2(2.5, 0))
+	pal.pos = w.map.settle(spot - Vector2(12, 0))
+	w._fire(me, 2, spot + Vector2(5.5, 0), null)
+	for i in 40:
+		if me.dash_left > 0.0:
+			w._step_dash(me)
+		w._step_shoves()
+		w.t += World.DT
+	ok("mind your head: he carries them along", foe.pos.distance_to(spot) > 5.2 and foe.pos.x > me.pos.x, "%.1f m, he %.1f m" % [foe.pos.distance_to(spot), me.pos.distance_to(spot)])
+	pal.pos = me.pos
+	w.zones.clear()
+	var out := w.damage(foe, pal, 100.0, "true", {})
+	w._fire(me, 3, me.pos, null)
+	var safe := w.damage(foe, pal, 100.0, "true", {})
+	pal.pos = me.pos + Vector2(6, 0)
+	var left := w.damage(foe, pal, 100.0, "true", {})
+	ok("guests in the house take a quarter less, outside nobody does", is_equal_approx(safe, out * 0.75) and is_equal_approx(left, out), str([out, safe, left]))
 	w.dispose()

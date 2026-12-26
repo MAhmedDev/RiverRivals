@@ -529,6 +529,11 @@ func _sync_zones() -> void:
 				n.add_child(Fx.disc_mesh(z.radius * z.src.ability(z.slot).core[0], c, 0.10, 0.05))
 			add_child(n)
 			zone_views[z.id] = n
+			if z.src.key == "eusebio" and z.slot == 3:
+				var home := HouseFront.new()
+				home.game = self
+				home.zone = z
+				add_child(home)
 			if Showpiece.fits(z):
 				var show := Showpiece.new()
 				show.game = self
@@ -837,6 +842,15 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"door":
+				var front := HouseFront.new()
+				front.game = self
+				front.door = e.door
+				add_child(front)
+			"knock":
+				if _seen(e.pos):
+					fx.sparks(e.pos, Color(1.0, 0.86, 0.5), 7, 4.0)
+					sfx.at("eusebio_w_hit", e.pos)
 			"blink":
 				if _seen(e.from) or _seen(e.to):
 					fx.pillar(e.from, Color(1.0, 0.95, 0.6), 2.6, 0.4)

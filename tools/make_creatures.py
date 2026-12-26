@@ -856,6 +856,29 @@ def p_word(c=(.99, .97, .90), k=(.70, .05, .08), glow=.22):
     s = Creature({}, floor=-9); b, i = s.mat(c, LEATHER, rough=.45, glow=glow), s.mat(k, LEATHER, rough=.5, glow=.1); s.ball(V(.04, 0, 0), V(.46, .15, .50), b, "root", .05); s.limb(V(-.26, 0, .12), V(-.66, 0, .36), .13, .02, b, "root", .06, flat=(1, .7, 1))
     for y in (1, -1): s.limb(V(.32, .115 * y, 0), V(-.06, .150 * y, 0), .105, .055, i, "root", .008, flat=(1, .5, 1)); s.ball(V(-.24, .125 * y, 0), V(.078, .040, .078), i, "root", .004)
     return s, dict(voxel=.012, faces=1500)
+def _plates(s, wide, high, x=0.0, seed=1, gap=None):
+    """A wall of painted iron plates with rivets, standing on 0 and looking along +X. gap: (from, to) along it is left open."""
+    r = np.random.default_rng(seed); tones = [s.mat(c, METAL, rough=.45, metal=.25) for c in ((.36, .43, .53), (.32, .39, .49), (.41, .48, .58), (.40, .24, .14))]; b = s.mat((.60, .65, .74), METAL, rough=.3, metal=.5); n = max(1, round(wide / .75))
+    for i in range(n):
+        z0, z1 = -wide / 2 + wide * i / n, -wide / 2 + wide * (i + 1) / n
+        if gap and z0 < gap[1] - .01 and z1 > gap[0] + .01: continue
+        for j in range(2):
+            c = V(x, high * (j + .5) / 2, (z0 + z1) / 2); h = V(.035, high / 4 - .008, (z1 - z0) / 2 - .008); s.slab(c, h, tones[3 if r.random() < .16 else r.integers(3)], "root", R=rot(X, r.uniform(-.8, .8)), bevel=.012)
+            [s.ball(c + V(.040, a * (h[1] - .07), q * (h[2] - .07)), V(.022, .026, .026), b, "root", 0) for a in (1, -1) for q in (1, -1)]
+def p_front():
+    """The front of the iron house, 4.5 m wide, with its green door in the middle, a lamp over it and a mat before it. Stands on 0, looks along +X."""
+    s = Creature({}, floor=-9); g, l, w, k, y, m = s.mat((.05, .33, .22), WOOD, rough=.5), s.mat((.09, .47, .32), WOOD, rough=.45), s.mat((.90, .87, .82), STONE, rough=.4), s.mat((.03, .04, .10), STONE, rough=.5), s.mat((1.0, .76, .30), GLOW, rough=.4, glow=.9), s.mat((.45, .24, .10), CLOTH, rough=.9); d = s.mat((.085, .11, .18), METAL, rough=.4, metal=.35); o = s.mat((.66, .27, .10), STONE, rough=.75)
+    _plates(s, 4.5, 1.75, 0, 3, gap=(-.74, .74)); s.slab(V(0, 1.02, 0), V(.045, 1.02, .52), g, "root", bevel=.01)
+    [s.slab(V(.05, y0, 0), V(.022, h, .38), l, "root", bevel=.014) for y0, h in ((1.48, .40), (.50, .38))]; s.ball(V(.075, 1.52, 0), V(.022, .17, .17), w, "root", 0); s.slab(V(.098, 1.52, 0), V(.008, .11, .022), k, "root", bevel=.003); s.slab(V(.098, 1.42, 0), V(.008, .018, .06), k, "root", bevel=.003); s.slab(V(.098, 1.60, .024), V(.008, .018, .036), k, "root", bevel=.003); s.ball(V(.10, .98, .40), V(.05, .05, .05), y, "root", 0)
+    [s.slab(V(0, 1.06, .63 * z), V(.075, 1.10, .11), d, "root", bevel=.012) for z in (1, -1)]; s.slab(V(.03, 2.16, 0), V(.12, .07, .86), d, "root", bevel=.012); [s.slab(V(.05, 2.40, .43 * z), V(.20, .035, .50), o, "root", R=rot(X, 27 * z), bevel=.01) for z in (1, -1)]; s.ball(V(.16, 2.06, 0), V(.07, .08, .07), y, "root", 0)
+    s.slab(V(.42, .015, 0), V(.26, .015, .46), m, "root", bevel=.006); s.slab(V(0, 1.80, 1.50), V(.07, .035, .76), d, "root", bevel=.008); s.slab(V(0, 1.80, -1.50), V(.07, .035, .76), d, "root", bevel=.008); return s, dict(voxel=.017, faces=6500)
+def p_wall(window=False):
+    """A length of the iron house, 1.9 m wide and 1 m high, a flower box on top; with or without a lit window."""
+    s = Creature({}, floor=-9); d, y, g, t, r, w = s.mat((.085, .11, .18), METAL, rough=.4, metal=.35), s.mat((1.0, .72, .28), GLOW, rough=.4, glow=.9), s.mat((.07, .40, .27), WOOD, rough=.5), s.mat((.50, .17, .07), STONE, rough=.8), s.mat((.90, .13, .22), CLOTH, rough=.7), s.mat((.10, .30, .06), CLOTH, rough=.8); _plates(s, 1.9, 1.0, 0, 5 + window); s.slab(V(0, 1.02, 0), V(.06, .03, .97), d, "root", bevel=.008)
+    if window: s.slab(V(.05, .58, 0), V(.02, .24, .28), y, "root", bevel=.004); [s.slab(V(.07, .58, z), V(.018, .27, .02), d, "root", bevel=.004) for z in (-.29, 0, .29)]; [s.slab(V(.07, q, 0), V(.018, .02, .31), d, "root", bevel=.004) for q in (.33, .58, .83)]; [s.slab(V(.09, .58, .44 * z), V(.018, .26, .13), g, "root", R=rot(Y, 16 * z), bevel=.006) for z in (1, -1)]
+    else: s.slab(V(.06, 1.09, 0), V(.09, .07, .55), t, "root", bevel=.012); [s.ball(V(.06, 1.20 + .02 * (i % 2), -.44 + .22 * i), V(.10, .07, .12), w if i % 2 else r, "root", .01) for i in range(5)]
+    return s, dict(voxel=.016, faces=2200)
+ALL.update(p_front=(p_front, None), p_wall=(p_wall, None), p_wall_w=(lambda: p_wall(True), None))
 ALL.update(p_word=(p_word, None), p_word_y=(lambda: p_word((1.0, .78, .14), (.45, .04, .10)), None), p_word_r=(lambda: p_word((.92, .16, .12), (1.0, .96, .86)), None))
 ALL.update({f.__name__: (f, None) for f in (lights, zebra, glove, p_whistle, p_wave, p_parcel, p_paw, p_reach, p_rose, p_heart, p_spout, p_lick, p_tongue, p_news, p_coat)}); ALL.update({"lamp_" + c: (lambda i=i: lamp(i), None) for i, c in enumerate("rag")})
 ALL.update({"kid_" + w: (lambda w=w: kid(w), None) for w in "ab"})

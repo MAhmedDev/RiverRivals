@@ -1,14 +1,4 @@
 {
-"eusebio": {"name": "Don Eusebio", "city": "iquitos", "color": "ffc46a", "title": "Keeper of the Iron House", "role": "steps", "style": "tank",
- "blurb": "The house came from across the ocean in numbered pieces, and somebody lost the drawing. He has carried it ever since, putting it up wherever he stops. Piece 214 is still missing.",
- "hp": [670, 106], "mana": [290, 38], "ad": [65, 3.5], "armor": [38, 4.8], "mr": [31, 1.8], "aspd": [0.64, 0.020], "ms": 3.35, "range": 1.9, "hreg": 1.8, "mreg": 1.6,
- "trick": "Put the front door between your carry and the shot, not between you and it.",
- "passive": {"id": "bolted", "name": "Every Piece Numbered", "desc": "Every hit from a hero tightens a bolt: 4 armor and 4 magic resist for 4s, up to 6 times.", "new": true},
- "abilities": [
-  {"name": "Number Twelve", "kind": "cone", "desc": "Swing the long spanner. Whoever stands at its far end is slowed twice as much.", "range": 4.4, "angle": 75, "cast": 0.3, "cd": [8, -0.6], "mana": [40, 3], "dmg": [80, 45], "hp": 0.03, "ad": 0.6, "type": "phys", "slow": [0.25, 1.5]},
-  {"name": "Front Door", "kind": "wall", "desc": "Set down the front door for 3s. Enemy shots stop at it. Allies walk through; the key is under the mat.", "range": 4, "width": 4.5, "dur": 3.0, "cast": 0.2, "cd": [18, -1.5], "mana": [60, 0], "new": "a short wall that only stops projectiles"},
-  {"name": "Mind Your Head", "kind": "dash", "desc": "Charge roof first and carry the first hero he meets along.", "range": 5.5, "speed": 13, "width": 0.9, "cd": [15, -1.0], "mana": [55, 0], "dmg": [60, 35], "hp": 0.02, "ad": 0.4, "type": "phys", "push": [1.6, 0.3], "stop": true},
-  {"name": "House-Warming", "kind": "zone", "desc": "Put up the whole house around him. Allies inside take less damage, enemies inside are slowed until they find the door.", "self": true, "range": 0, "radius": 4.5, "dur": 5.0, "cast": 0.4, "cd": [110, -15], "mana": [100, 0], "dps": [50, 30], "hp": 0.01, "type": "magic", "slow": [0.4, 0.6], "new": "25% less damage for allies in a zone"}]},
 "zoraida": {"name": "Zoraida", "city": "iquitos", "color": "ff8a3a", "title": "Full Throttle", "role": "steps", "style": "fighter",
  "blurb": "Fastest river taxi between the market and anywhere. The boat gave up in August. The motor did not, so she took it along.",
  "hp": [620, 102], "mana": [280, 36], "ad": [67, 3.8], "armor": [32, 4.2], "mr": [32, 1.8], "aspd": [0.70, 0.030], "ms": 3.5, "range": 1.9, "hreg": 1.6, "mreg": 1.5,

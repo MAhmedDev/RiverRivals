@@ -108,7 +108,22 @@ def up_she_goes(): return mix((0, flutter()), (.05, squawk(.12, 980, 1200, 80) *
 def whole_market(): r = np.random.default_rng(11); return mix((0, noise(.5, 200, 1500, .3) * .3), *[(.02 + .085 * i, squawk(float(r.uniform(.12, .26)), float(r.uniform(620, 1350)), float(r.uniform(480, 1000)), float(r.uniform(58, 92)), i) * float(r.uniform(.5, .85))) for i in range(10)])
 def all_heard(): return mix((0, thump(64, .4, .10) * 1.2), (0, noise(.24, 300, 3200, .06) * .7), *[(.03 + .09 * i, squawk(.16, 1100 - 130 * i, 700 - 70 * i, 70, i) * (.5 - .1 * i)) for i in range(4)])
 
-ALL = {f"atk_lorita_{i + 1}": fanned(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_lorita_{i + 1}": heard(k) for i, k in enumerate((1.0, .90, 1.11))} | {
+# ---------------------------------------------------------------- Don Eusebio: sheet iron, rivets, hinges, a door bell
+def sheet(f=92, d=.5, k=.09): return mix((0, iron(f, d, .0016, k, 16) * .8), (0, iron(f * 2.7, d * .6, .0010, k * .6, 12) * .35), (0, thump(74, .16, .04) * .7))
+def clank(k): return lambda: mix((0, noise(.10, 400 * k, 2200 * k, .045) * .45), (.03, iron(520 * k, .22, .0006, .05, 11) * .45))
+def clout(k): return lambda: mix((0, noise(.04, 800 * k, 5200, .008) * .7), (0, thump(118 * k, .16, .035)), (.004, iron(410 * k, .30, .0007, .07, 12) * .6))
+def hinge(d=.30, f=420): x = t(d); return bp(2 * ((np.cumsum(f * (1 + .35 * x / d + .06 * np.sin(2 * np.pi * 9 * x))) / SR) % 1) - 1, 700, 3200) * np.sin(np.pi * x / d) ** .6 * .4
+def long_swing(): return mix((0, noise(.30, 260, 1500, .16) * .6), (.10, iron(300, .4, .0009, .10, 10) * .3))
+def long_end(): return mix((0, thump(84, .26, .06) * 1.2), (0, noise(.06, 600, 4200, .012) * .8), (.004, sheet(150, .5, .10) * .6))
+def set_down(): return mix((0, hinge(.16) * .5), (.12, thump(58, .4, .09) * 1.3), (.12, sheet(84, .6, .13)), (.30, iron(1250, .5, .0003, .16, 5) * .25))
+def knock(): return mix((0, wood(230, .14)), (0, thump(120, .10, .025) * .8), (.004, sheet(170, .3, .06) * .35))
+def rumble(): return mix((0, noise(.34, 90, 700, .18) * .6), (0, sheet(70, .4, .12) * .45), (.08, sheet(88, .3, .08) * .4))
+def roof_first(): return mix((0, thump(60, .34, .08) * 1.3), (0, sheet(120, .5, .10) * .7), (.05, noise(.2, 900, 5200, .05) * .4), (.09, wood(190, .12) * .5))
+def moving_in(): return mix(*[(.045 * i, sheet(96 + 17 * i, .28, .05) * (.35 + .05 * i)) for i in range(8)], (.34, hinge(.2, 380) * .4))
+def housewarming(): return mix((0, thump(50, .6, .14) * 1.4), (0, sheet(66, .9, .20) * .8), (.10, iron(1320, .8, .0003, .24, 5) * .30), (.28, iron(1050, .8, .0003, .26, 5) * .30))
+
+ALL = {f"atk_eusebio_{i + 1}": clank(k) for i, k in enumerate((1.0, .91, 1.10))} | {f"hit_eusebio_{i + 1}": clout(k) for i, k in enumerate((1.0, .89, 1.12))} | {
+    "eusebio_q": long_swing, "eusebio_q_hit": long_end, "eusebio_w": set_down, "eusebio_w_hit": knock, "eusebio_e": rumble, "eusebio_e_hit": roof_first, "eusebio_r": moving_in, "eusebio_r_hit": housewarming} | {f"atk_lorita_{i + 1}": fanned(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_lorita_{i + 1}": heard(k) for i, k in enumerate((1.0, .90, 1.11))} | {
     "lorita_q": insulted, "lorita_q_hit": ruffled, "lorita_w": pardon, "lorita_w_hit": said_back, "lorita_e": up_she_goes, "lorita_r": whole_market, "lorita_r_hit": all_heard} | {f"atk_kapi_{i + 1}": swat(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_kapi_{i + 1}": smack(k) for i, k in enumerate((1.0, .90, 1.10))} | {
     "kapi_q": hooves, "kapi_q_hit": kicked, "kapi_w": lick, "kapi_w_hit": stuck, "kapi_e": unfold, "kapi_e_hit": rumour, "kapi_r": coat_off, "kapi_r_hit": dizzy} | {f"atk_bufeo_{i + 1}": petal(k) for i, k in enumerate((1.0, .93, 1.08))} | {f"hit_bufeo_{i + 1}": drip(k) for i, k in enumerate((1.0, .90, 1.11))} | {
     "bufeo_q": rose, "bufeo_q_hit": thorn, "bufeo_w": hat, "bufeo_w_hit": fountain, "bufeo_e": invite, "bufeo_e_hit": charmed, "bufeo_r": five, "bufeo_r_hit": collected} | {f"atk_pelejo_{i + 1}": lob(k) for i, k in enumerate((1.0, .93, 1.08))} | {f"hit_pelejo_{i + 1}": parcel(k) for i, k in enumerate((1.0, .91, 1.10))} | {

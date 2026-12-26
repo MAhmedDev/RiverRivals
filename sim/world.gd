@@ -110,6 +110,7 @@ var structures: Array[Unit] = []
 var monsters: Array[Unit] = []
 var shots: Array[Shot] = []
 var zones: Array[Zone] = []
+var doors: Array[Door] = []
 var cores: Array[Unit] = [null, null]
 var by_id: Dictionary = {}
 var lane_minions: Array = [[[], []], [[], []], [[], []]]   # [lane][team]
@@ -196,6 +197,7 @@ func dispose() -> void:
 	_fresh.clear()
 	shoved.clear()
 	zones.clear()
+	doors.clear()
 	camps.clear()
 	by_id.clear()
 
@@ -1359,6 +1361,9 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 						mult *= a.from_dash
 						_trick(u, v, "Running swing")
 					_ability_hit(u, slot, v, _ability_power(u, slot, "dmg") * mult)
+					if a.has("far_slow") and v.alive and v.pos.distance_to(u.pos) >= a.range * a.far_slow[0]:
+						add_effect(v, Unit.Fx.SLOW, a.slow[1], a.far_slow[1], u)
+						_trick(u, v, "The long end")
 		"dash":
 			if u.rooted(t):
 				return       # caught during the wind-up
@@ -1417,6 +1422,17 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			var zp := u.pos if a.get("self", false) else aim
 			var z := _add_zone(u, slot, zp, a.radius, t + float(a.dur), false, a.get("follow", false))
 			z.next_tick = t
+		"wall":
+			var d := Door.new()
+			d.src = u
+			d.team = u.team
+			d.way = dir
+			d.pos = u.pos + dir * clampf(aim.distance_to(u.pos), 1.3, float(a.range))
+			d.half = float(a.width) * 0.5
+			d.born = t
+			d.until = t + float(a.dur)
+			doors.append(d)
+			emit({"t": "door", "u": u, "door": d})
 		"blink":
 			var from := u.pos
 			u.pos = map.landing(u.pos, dir, minf(a.range, aim.distance_to(u.pos)))
@@ -1694,8 +1710,12 @@ func _step_dash(u: Unit) -> void:
 		for v in struck:
 			if u.dash_hit.has(v.id) or v.pos.distance_to(Geometry2D.get_closest_point_to_segment(v.pos, from, u.pos)) >= w + v.radius:
 				continue
+			var met := a.has("carry") and v.kind == Unit.Kind.HERO and not u.dash_hit.any(func(id: int) -> bool: return id < 0)
 			u.dash_hit.append(v.id)
 			_ability_hit(u, u.dash_slot, v, _ability_power(u, u.dash_slot, "dmg"))
+			if met and v.alive:                   # the first one comes along on the roof; -1 says that it is taken
+				u.dash_hit.append(-1)
+				shove(v, u.dash_dir * (u.dash_left + float(a.carry)) * (0.5 if v.passive() == "sturdy" else 1.0), u.dash_left / float(a.speed) + 0.18)
 			if a.get("stop", false) and v.kind == Unit.Kind.HERO:
 				u.dash_left = 0.0
 				break
@@ -1748,6 +1768,8 @@ func _update_shots() -> void:
 	if not _fresh.is_empty():
 		shots.append_array(_fresh)
 		_fresh.clear()
+	if not doors.is_empty():
+		doors = doors.filter(func(x: Door) -> bool: return t < x.until)
 	for s in shots:
 		var step := s.speed * DT
 		if s.homing != null:
@@ -1756,6 +1778,9 @@ func _update_shots() -> void:
 				any_dead = true
 				continue
 			var d := s.homing.pos - s.pos
+			if not doors.is_empty() and _at_the_door(s, s.pos, s.pos + d.limit_length(step + maxf(0.2, s.homing.radius * 0.6))):
+				any_dead = true
+				continue
 			if d.length() <= step + maxf(0.2, s.homing.radius * 0.6):      # bursts on the surface, not in the middle
 				s.dead = true
 				any_dead = true
@@ -1767,6 +1792,9 @@ func _update_shots() -> void:
 		step = minf(step, s.left)      # stops exactly at its range
 		var a := s.pos
 		var b := s.pos + s.dir * step
+		if not doors.is_empty() and _at_the_door(s, a, b):
+			any_dead = true
+			continue
 		s.pos = b
 		s.left -= step
 		_refract(s, a, b)
@@ -1796,6 +1824,25 @@ func _update_shots() -> void:
 		any_dead = any_dead or s.dead
 	if any_dead:
 		shots = shots.filter(func(x: Shot) -> bool: return not x.dead)
+
+## Does this step of a shot end at somebody's front door? The ovens throw too hard for it.
+func _at_the_door(s: Shot, a: Vector2, b: Vector2) -> bool:
+	if s.src.kind == Unit.Kind.TOWER or s.src.kind == Unit.Kind.CORE:
+		return false
+	for d in doors:
+		if d.team == s.team or t >= d.until:
+			continue
+		var e := d.ends(s.width * 0.5 if s.homing == null else 0.0)
+		var at: Variant = Geometry2D.segment_intersects_segment(a, b, e[0], e[1])
+		if at != null:
+			s.pos = at
+			s.dead = true
+			d.knocks += 1
+			emit({"t": "knock", "pos": at, "u": d.src, "door": d})
+			if s.src.kind == Unit.Kind.HERO and s.slot >= 0:
+				_trick(d.src, s.src, "Nobody home")
+			return true
+	return false
 
 func _shot_hit(s: Shot, v: Unit) -> void:
 	s.hit.append(v.id)
@@ -1856,6 +1903,23 @@ func _update_zones() -> void:
 
 # ---------------------------------------------------------------- damage, death, rewards
 
+const BOLT := 4.0                  # Don Eusebio: armor and magic resist for each bolt
+const BOLTS := 6
+
+## Every hit makes the iron house sit tighter.
+func _tighten(v: Unit) -> void:
+	v.bolts = mini(BOLTS, v.bolts + 1) if t < v.bolt_until else 1
+	v.bolt_until = t + 4.0
+
+## Who is a guest in the iron house, and how much less it hurts there.
+func _sheltered(v: Unit) -> float:
+	for z in zones:
+		if z.team == v.team and not z.burst and not z.dead and z.pos.distance_to(v.pos) < z.radius:
+			var less: float = z.src.ability(z.slot).get("shelter", 0.0)
+			if less > 0.0:
+				return 1.0 - less
+	return 1.0
+
 func mitigation(src: Unit, dst: Unit, type: String) -> float:
 	if type == "true":
 		return 1.0
@@ -1865,6 +1929,8 @@ func mitigation(src: Unit, dst: Unit, type: String) -> float:
 			if h.alive and h.team == dst.team and h.passive() == "aura" and h.pos.distance_to(dst.pos) < 7.0:
 				r += 9.0
 				break
+	if dst.kind == Unit.Kind.HERO and t < dst.bolt_until:
+		r += BOLT * dst.bolts
 	if src != null:
 		r *= 1.0 - (src.apen if type == "phys" else src.mpen)
 	return 100.0 / (100.0 + maxf(0.0, r))
@@ -1903,7 +1969,11 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				amount = dst.max_hp * {"melee": 0.45, "ranged": 0.7, "siege": 0.14}[dst.key]
 			elif dst.kind == Unit.Kind.HERO:
 				amount *= 1.0 + 0.4 * clampf(src.heat - 1, 0, 3)      # the shot landing now has already been counted
+	if dst.kind == Unit.Kind.HERO and not zones.is_empty():
+		amount *= _sheltered(dst)
 	if dst.kind == Unit.Kind.HERO and src != null and src.kind == Unit.Kind.HERO:
+		if dst.passive() == "bolted" and not info.has("dot"):
+			_tighten(dst)
 		if info.get("slot", -1) >= 0 and dst.has_unique("sheet") and t >= dst.sheet_ready:
 			dst.sheet_ready = t + 20.0
 			amount *= 0.5

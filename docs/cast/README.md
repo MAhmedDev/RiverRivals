@@ -1,30 +1,12 @@
-# Nine heroes to come
+# Eight heroes to come
 
-Drawings and abilities only, no models yet. Six of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), and Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`). Together with the twenty-one there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Seven of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), and Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`). Together with the twenty-two there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
 ## Iquitos, on the Amazon
 
 ![Iquitos, on the Amazon](iquitos.jpg)
-
-### Don Eusebio, Keeper of the Iron House
-
-<img src="eusebio.jpg" width="260" align="right" alt="Don Eusebio">
-
-*Top, tank*
-
-The house came from across the ocean in numbered pieces, and somebody lost the drawing. He has carried it ever since, putting it up wherever he stops. Piece 214 is still missing.
-
-- **Every Piece Numbered** (always): Every hit from a hero tightens a bolt: 4 armor and 4 magic resist for 4s, up to 6 times. **New.**
-- **Q, Number Twelve**: Swing the long spanner. Whoever stands at its far end is slowed twice as much. *damage 80/125/170/215/260, ready after 8/7.4/6.8/6.2/5.6 s.*
-- **W, Front Door**: Set down the front door for 3s. Enemy shots stop at it. Allies walk through; the key is under the mat. *ready after 18/16.5/15/13.5/12 s.* **New:** a short wall that only stops projectiles.
-- **E, Mind Your Head**: Charge roof first and carry the first hero he meets along. *damage 60/95/130/165/200, ready after 15/14/13/12/11 s.*
-- **R, House-Warming**: Put up the whole house around him. Allies inside take less damage, enemies inside are slowed until they find the door. *damage per second 50/80/110, ready after 110/95/80 s.* **New:** 25% less damage for allies in a zone.
-
-Worth knowing: Put the front door between your carry and the shot, not between you and it.
-
-<br clear="right">
 
 ### Zoraida, Full Throttle
 

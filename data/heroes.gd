@@ -322,6 +322,20 @@ const DB := {
 			{"name": "Up on the Awning", "kind": "dash", "desc": "A short flutter, backwards or anywhere else. The next attack is ready at once.", "range": 4.5, "speed": 15, "width": 0.0, "cd": [15, -1.2], "mana": [45, 0], "reset": true},
 			{"name": "The Whole Market at Once", "kind": "cone", "desc": "Everything she has ever heard, in one breath. Whoever hears it is slowed.", "range": 9.0, "angle": 45, "cast": 0.5, "cd": [95, -12], "mana": [100, 0], "dmg": [190, 115], "ad": 1.1, "type": "phys", "slow": [0.45, 2.0]},
 		]},
+	"eusebio": {
+		"name": "Don Eusebio", "city": "iquitos", "title": "Keeper of the Iron House", "role": "steps", "style": "tank",
+		"blurb": "The house came from across the ocean in numbered pieces, and somebody lost the drawing. He has carried it ever since, putting it up wherever he stops. Piece 214 is still missing.",
+		"color": Color(1.0, 0.77, 0.42), "accent": Color(0.45, 0.62, 0.72),
+		"hp": [690, 110], "mana": [290, 38], "ad": [67, 3.6], "armor": [38, 4.8], "mr": [31, 1.8], "aspd": [0.64, 0.020],
+		"ms": 3.35, "range": 1.9, "hreg": 1.8, "mreg": 1.6,
+		"trick": "Put the front door between your carry and the shot, not between you and it.",
+		"passive": {"id": "bolted", "name": "Every Piece Numbered", "desc": "Every hit from a hero tightens a bolt: 4 armor and 4 magic resist for 4s, up to 6 times."},
+		"abilities": [
+			{"name": "Number Twelve", "kind": "cone", "desc": "Swing the long spanner. Whoever stands at its far end is slowed twice as much.", "range": 4.4, "angle": 75, "cast": 0.3, "cd": [7.5, -0.6], "mana": [40, 3], "dmg": [85, 48], "hp": 0.035, "ad": 0.6, "type": "phys", "slow": [0.25, 1.5], "far_slow": [0.68, 0.50]},
+			{"name": "Front Door", "kind": "wall", "desc": "Set down the front of the house for 3s. Enemy shots stop at it, except those of the ovens. Everybody may walk through; the key is under the mat.", "range": 4.0, "width": 4.5, "dur": 3.0, "cast": 0.2, "cd": [18, -1.5], "mana": [60, 0]},
+			{"name": "Mind Your Head", "kind": "dash", "desc": "Charge roof first and carry the first hero he meets along.", "range": 5.5, "speed": 13, "width": 0.9, "cd": [15, -1.0], "mana": [55, 0], "dmg": [60, 35], "hp": 0.02, "ad": 0.4, "type": "phys", "carry": 1.2},
+			{"name": "House-Warming", "kind": "zone", "desc": "Put up the whole house around him for 5s. Friends inside take 25% less damage, enemies inside are slowed until they find the door.", "self": true, "range": 0, "radius": 4.5, "dur": 5.0, "cast": 0.4, "cd": [110, -15], "mana": [100, 0], "dps": [50, 30], "hp": 0.01, "type": "magic", "slow": [0.4, 0.6], "shelter": 0.25},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

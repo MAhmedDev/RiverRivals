@@ -16,7 +16,7 @@ const LEVELS := {
 const SKILL_ORDER := {
 	"gennaro": [0, 1, 2], "concetta": [0, 1, 2], "nunzia": [0, 2, 1], "ciuccio": [0, 1, 2], "fiammetta": [0, 1, 2],
 	"pasquale": [0, 1, 2], "carmela": [0, 1, 2], "gaetano": [0, 2, 1], "rosaria": [1, 2, 0], "pulcinella": [0, 1, 2],
-	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1]}
+	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1]}
 
 var brain: TeamBrain
 var world: World
@@ -477,6 +477,10 @@ func _use_abilities(target: Unit, d: float) -> bool:
 						return world.cast(me, slot, _predict(target, a.cast + 0.1))
 				elif d < a.radius * 0.8:
 					return world.cast(me, slot, me.pos)
+			"wall":                              # between a friend and whoever shoots
+				for f in foes:
+					if f.atk_range > 4.0 and f.pos.distance_to(me.pos) < f.atk_range + 2.5 and (f.casting() or f.windup_target != null):
+						return world.cast(me, slot, me.pos + (f.pos - me.pos).normalized() * minf(a.range, f.pos.distance_to(me.pos) * 0.5))
 			"buff":
 				if a.has("aspd") and d <= world.attack_reach(me, target) + 0.5:
 					world.cast(me, slot, me.pos)
@@ -870,6 +874,8 @@ func _retreat() -> void:
 					return
 			elif a.kind == "buff" and (a.has("haste") or a.has("shield")):
 				world.cast(me, slot, me.pos)
+			elif a.kind == "wall" and chaser.atk_range > 4.0:
+				world.cast(me, slot, chaser.pos)
 			elif a.kind in ["line", "blast"] and slot != 3 and cd > 2.5 and (a.has("slow") or a.has("stun") or a.has("root")):
 				if _try_skillshot(slot, chaser, 0.5):
 					return

@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -220,6 +220,38 @@ def _(s):
 @view("lorita", "fan")
 def _(s):
     m = s.put(smooth((50, 18), (74, 30), (80, 56), (62, 74), (50, 78), (38, 74), (20, 56), (26, 30)), "e8c878", fat=6, low="b08a3a"); [s.flat(tape(pts((x, 10), (x + 26 * d, 84)), 1.5), "c09a48", .75, m) for x in range(0, 101, 8) for d in (1, -1)]; s.put(limb((50, 74), (50, 104), w=(7, 6.4)), "a87a3a", fat=2.6); s.put([box(45, 78, 55, 81.6, 1), box(45, 84, 55, 87.6, 1)], "d8342e", fat=1.6, ink=1)
+
+# ---------------------------------------------------------------- Don Eusebio: a man who wears his house. Iron walls for a body, a balcony for a belt, the roof on four posts over his head
+IRON, IRLO, RUSTY, SHUT, SHLO, TILE, TILO, BOOT, BOLO, RAIL, ESK, ESLO, STEEL = "aab8c8", "66748e", "d0713a", "3f9a7a", "1f6a5a", "e2733a", "a03c22", "e8b22a", "b0741a", "4a5672", "c4825a", "9a5a3c", "d4dcec"
+def rivets(s, P): [s.put(oval(x, y, .95), "e4ecf4", fat=1, ink=.35, drop=False) for x, y in P]
+def boot(s, x, side=False):
+    s.put(limb((x, 90), (x, 104), w=(9, 8)), "4a5a86", fat=4); s.put(smooth((x - 6, 100), (x + 6, 100), (x + 6.4, 107), (x + 13, 110), (x + 13.6, 116), (x - 6.4, 116), (x - 6.6, 108)) if side else smooth((x - 6, 100), (x + 6, 100), (x + 7, 109), (x + 7.4, 116), (x - 7.4, 116), (x - 7, 109)), BOOT, fat=6, low=BOLO, shine=.7)
+def balcony(s, x0, x1, pots):
+    s.put(box(x0, 82, x1, 85.4, 1), RAIL, fat=2, ink=1.2); [s.put(tape(f"M {x} 84 C {x - 1.6} 88 {x + 1.6} 89 {x} 94", 1.5), RAIL, fat=1, ink=.8, drop=False) for x in np.arange(x0 + 3, x1 - 1, 5.6)]; s.put(box(x0 - 1, 93, x1 + 1, 96.4, 1), RAIL, fat=2, ink=1.2); [s.put(oval(x, 81, 3.3, 2.7), c, fat=2, ink=.9) for x, c in pots]
+def sleeve(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(78), 55), (X(89), 64), (X(92), 78), w=(13, 12, 9.4)), IRON, fat=5, low=IRLO); rivets(s, [(X(x), y) for x, y in ((81.4, 57.4), (88.4, 64.4), (91, 72))]); s.put(limb((X(92), 80), (X(92.6), 87), w=(9, 7)), ESK, fat=4, low=ESLO); s.put(limb((X(89), 82), (X(87.6), 87), w=(4, 3.2)), ESK, fat=2, ink=1.1, low=ESLO)
+def posts(s, X): [s.put(tape(pts((x, 22), (x, 50)), 2.6), RAIL, fat=1.4, ink=1.1) for x in X]
+@view("eusebio", "front")
+def _(s):
+    [boot(s, x) for x in (39, 61)]; posts(s, (25, 75)); [sleeve(s, k) for k in (-1, 1)]; s.put(pts((21, 48), (79, 48), (81, 92), (19, 92)), IRON, fat=4, low=IRLO, shine=.5); [s.flat(tape(pts(a, b), 1), "3c4660", .8) for a, b in (((20.4, 60), (79.6, 60)), ((19.8, 77), (80.2, 77)), ((37, 48), (36, 92)), ((63, 48), (64, 92)))]; rivets(s, [(x, y) for y in (51, 57, 63, 74, 80) for x in (24, 34, 40, 60, 66, 76)]); s.flat([smooth((21, 82), (29, 80), (32, 87), (26, 91), (20, 91)), smooth((68, 49), (77, 49), (78, 56), (72, 59))], RUSTY, .55)
+    s.put(box(39, 61.5, 61, 79, 1), "2a3452", ink=1.2, fat=2, drop=False); s.flat(box(41.4, 64, 58.6, 77, .5), "ffe08a"); s.flat([box(49.3, 64, 50.7, 77, 0), box(41, 69.6, 59, 71, 0)], "2a3452"); [s.put(q, SHUT, fat=2, ink=1.1, low=SHLO) for q in (pts((30, 60.4), (38.6, 61.8), (38.6, 79), (29.4, 80.4)), pts((70, 60.4), (61.4, 61.8), (61.4, 79), (70.6, 80.4)))]; [s.flat(tape(pts((q, y), (b, y)), .8), "1a5046", .9) for q, b in ((31, 37), (63, 69)) for y in (65, 68.4, 71.8, 75.2)]; balcony(s, 17, 83, ((24, "ff6a8a"), (30, "ffd24a"), (71, "ff6a8a"), (77, "ffffff")))
+    s.put(smooth((37, 32), (38, 22), (50, 17), (62, 22), (63, 33), (60, 46), (50, 51), (40, 46)), ESK, fat=9, low=ESLO); [s.put(oval(x, 33, 3.2, 4.6), ESK, fat=2, ink=1.2) for x in (35.6, 64.4)]; [lids(s, eye(s, x, 30.4, 3.2, (0, .1)), x, 30.4, 3.2, "b0704a", .28, .12, t) for x, t in ((44.2, 8), (55.8, -8))]; [s.put(limb((50 + k * 2.6, 25.6), (50 + k * 6.4, 23.6), (50 + k * 11, 26), w=(1.8, 3.2, 1.8)), "f4f0ea", fat=1.4, ink=.8, drop=False) for k in (-1, 1)]; s.put(smooth((47.4, 29), (52.6, 29), (55, 36), (50, 38.6), (45, 36)), "d08a62", fat=3, ink=.9, drop=False)
+    s.put(smooth((50, 37), (57, 36.6), (65, 42), (68, 48.6), (59, 46.4), (50, 42.4), (41, 46.4), (32, 48.6), (35, 42), (43, 36.6)), "fdf8f0", fat=4, ink=1.2, low="d4ccd4")
+    s.put(pts((50, 2), (87, 22), (83.4, 27), (50, 10), (16.6, 27), (13, 22)), TILE, fat=4, low=TILO, shine=.5); [s.flat(tape(pts((50 + k * x, 3.6 + .54 * x), (50 + k * x, 9.2 + .50 * x)), .9), "7a2a1a", .8) for x in (6, 12, 18, 24, 30) for k in (-1, 1)]; s.put(box(63, 1, 70, 14, .6), "c05a3a", fat=2, ink=1.2); s.put(box(61.6, -1, 71.4, 3, .6), "e8ecf4", fat=1.4, ink=1)
+@view("eusebio", "side")
+def _(s):
+    boot(s, 48, True); posts(s, (31, 69)); s.put(pts((29, 48), (71, 48), (73, 92), (27, 92)), IRON, fat=4, low=IRLO, shine=.5); [s.flat(tape(pts(a, b), 1), "3c4660", .8) for a, b in (((28.4, 60), (71.6, 60)), ((27.6, 77), (72.4, 77)))]; rivets(s, [(x, y) for y in (51, 57, 63, 74, 80) for x in (32, 68)]); s.flat(smooth((28, 82), (36, 80), (39, 88), (32, 91), (27, 91)), RUSTY, .55); balcony(s, 25, 77, ((31, "ffd24a"), (71, "ff6a8a")))
+    s.put(smooth((37, 34), (38, 22), (49, 17), (60, 21), (63, 32), (61, 44), (52, 51), (41, 47)), ESK, fat=9, low=ESLO); s.put(oval(46.6, 34, 3.4, 4.8), ESK, fat=2, ink=1.2, low=ESLO); lids(s, eye(s, 57.6, 30.4, 3.0, (.5, .1)), 57.6, 30.4, 3.0, "b0704a", .28, .12, -6); s.put(limb((54, 25), (58, 23.4), (62.4, 25.6), w=(1.8, 3.2, 1.8)), "f4f0ea", fat=1.4, ink=.8, drop=False); s.put(smooth((61, 29), (65, 31), (68.6, 35.6), (66, 38.6), (61, 37.6)), "d08a62", fat=3, ink=.9); s.put(smooth((66, 38), (70, 41), (69, 46.6), (60, 47), (52, 49.4), (54, 42), (60, 38)), "fdf8f0", fat=4, ink=1.2, low="d4ccd4")
+    s.put(limb((48, 55), (47, 66), (50, 79), w=(13, 12, 9.4)), IRON, fat=5, low=IRLO); rivets(s, ((48, 57), (47, 66), (49, 74))); s.put(limb((50, 81), (51, 88), w=(9, 7)), ESK, fat=4, low=ESLO); s.put(limb((53.6, 82), (55, 87), w=(4, 3.2)), ESK, fat=2, ink=1.1, low=ESLO)
+    s.put(box(46, 1, 53, 14, .6), "c05a3a", fat=2, ink=1.2); s.put(box(44.6, -1, 54.4, 3, .6), "e8ecf4", fat=1.4, ink=1); s.put(pts((24, 3), (76, 3), (78, 26), (22, 26)), TILE, fat=4, low=TILO, shine=.5); [s.flat(tape(f"M 23 {y} L 77 {y}", .9), "7a2a1a", .8) for y in (9, 15, 21)]
+@view("eusebio", "back")
+def _(s):
+    [boot(s, x) for x in (39, 61)]; posts(s, (25, 75)); s.put(smooth((37, 32), (38, 22), (50, 17), (62, 22), (63, 33), (60, 46), (50, 51), (40, 46)), ESK, fat=9, low=ESLO); [s.put(oval(x, 33, 3.2, 4.6), ESK, fat=2, ink=1.2) for x in (35.6, 64.4)]; s.put(limb((38, 41), (50, 45), (62, 41), w=(4, 5, 4)), "f4f0ea", fat=2, ink=1); [sleeve(s, k) for k in (-1, 1)]
+    s.put(pts((21, 48), (79, 48), (81, 92), (19, 92)), IRON, fat=4, low=IRLO, shine=.5); [s.flat(tape(pts(a, b), 1), "3c4660", .8) for a, b in (((20.4, 60), (79.6, 60)), ((19.8, 77), (80.2, 77)), ((37, 48), (36, 92)), ((63, 48), (64, 92)))]; rivets(s, [(x, y) for y in (51, 57, 63, 74, 80) for x in (24, 34, 40, 60, 66, 76)]); s.put(box(40, 62, 60, 92, .6), "2a3452", fat=2, ink=1.3); balcony(s, 17, 83, ((24, "ffffff"), (76, "ff6a8a")))
+    s.put(pts((50, 2), (87, 22), (83.4, 27), (50, 10), (16.6, 27), (13, 22)), TILE, fat=4, low=TILO, shine=.5); [s.flat(tape(pts((50 + k * x, 3.6 + .54 * x), (50 + k * x, 9.2 + .50 * x)), .9), "7a2a1a", .8) for x in (6, 12, 18, 24, 30) for k in (-1, 1)]; s.put(box(30, 1, 37, 14, .6), "c05a3a", fat=2, ink=1.2); s.put(box(28.6, -1, 38.4, 3, .6), "e8ecf4", fat=1.4, ink=1)
+@view("eusebio", "door")
+def _(s): s.put(box(28, 14, 72, 108, 1), SHUT, fat=5, low=SHLO); [s.put(box(34, y0, 66, y1, 1), "38b48e", fat=2.4, ink=1) for y0, y1 in ((20, 56), (64, 102))]; s.put(oval(50, 38, 11), "fffaf0", fat=3, ink=1); s.flat(pts((46, 35), (50.4, 30.4), (53, 30.4), (53, 44), (55.6, 44), (55.6, 46.6), (46, 46.6), (46, 44), (49, 44), (49, 36), (46.6, 37.6)), "1c2a4a"); s.put(oval(33, 60, 3), GOLD, fat=2.4, ink=1)
+@view("eusebio", "spanner")
+def _(s): s.put(limb((50, 116), (50, 70), (50, 34), w=(8, 7, 7.4)), STEEL, fat=3.4, low="8896b4"); s.put(smooth((36, 32), (31, 18), (37, 6), (41.6, 9), (40, 19), (46, 24), (54, 24), (60, 19), (58.4, 9), (63, 6), (69, 18), (64, 32), (50, 39)), STEEL, fat=5, low="8896b4", shine=.8)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

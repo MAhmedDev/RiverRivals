@@ -141,6 +141,8 @@ var end_w := 0.0
 var reading := false            # Kapi behind his newspaper
 var bare := false               # and without his coat
 var stripped := 0.0
+var doorless := false           # Don Eusebio has set his front door down
+var door_w := 1.0
 var listening := false          # Lorita waits for them to say it
 var crest := 0.0
 var flap := 0.0
@@ -1587,6 +1589,9 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * maxf(0.01, 1.0 - read_w))
 		var leg := maxf(0.0, -_mule_foot().x) / 0.62       # for the blink of the kick the leg is as long as the ability reaches
 		sk.set_bone_pose_scale(id.leg_r, Vector3(1.0 + 0.55 * leg, 1.0 + 1.5 * leg, 1.0 + 0.55 * leg))
+	if key == "eusebio":             # the door is on his arm, or it is in the street
+		door_w = move_toward(door_w, 0.0 if doorless else 1.0, dt * (14.0 if doorless else 4.0))
+		sk.set_bone_pose_scale(id.prop_l, Vector3.ONE * maxf(0.01, door_w))
 	if key == "lorita":              # the crest says what she thinks, and the beak says it aloud
 		var loud := cst_w * _ease(cast_len * 0.6, cast_len, cast_t) * (1.0 - _ease(cast_len + 0.16, cast_len + 0.34, cast_t)) * (1.0 if cast_slot in [0, 3] else 0.0)
 		crest = lerpf(crest, 1.0 if listening or loud > 0.1 or cast_slot == 3 and cst_w > 0.3 else 0.0, 1.0 - exp(-dt * 16.0))

@@ -35,6 +35,7 @@ func _init() -> void:
 	_rain()
 	_sunday()
 	_three_colours()
+	_caps()
 	_touches()
 	_registered()
 	_steps()
@@ -1153,4 +1154,45 @@ func _three_colours() -> void:
 	ok("his entrance: further, and on to the next one", is_equal_approx(w.attack_reach(me, foe), reach + 1.0) and other.hp < had, str([reach, had - other.hp]))
 	w._fire(me, 1, me.pos + Vector2(0, 3), null)
 	ok("nobody touches the trousers while he turns", w.t < me.paper and me.paper < w.t + 0.4 and me.atk_ready <= w.t, str(me.paper - w.t))
+	w.dispose()
+
+## Merveille: every third shot leaves a cap, she picks up her own, and the jar lid comes back to wherever she is.
+func _caps() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("merveille", 0)
+	var foe := w.add_hero("gaetano", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	var ahead := (w.map.lane_point(1, 44.0) - spot).normalized()
+	for i in 4:
+		me.ranks[i] = 1
+	foe.max_hp = 9999.0
+	foe.hp = 9999.0
+	me.pos = spot
+	foe.pos = w.map.settle(spot + ahead * 5.0)
+	for i in 6:
+		w._attack_hit(me, foe, 10.0, false, 0.0)
+	var lying := w.caps.size()
+	var gold := me.gold
+	me.pos = w.caps[0].pos
+	w._collect(me)
+	ok("every third shot leaves a cap, and she wants it back", lying == 2 and w.caps.size() < 2 and me.found >= 1 and me.gold > gold, str([lying, w.caps.size(), me.found]))
+	me.pos = spot
+	w._fire(me, 1, foe.pos, null)
+	var had := foe.hp
+	var blows := 0
+	var n := 0
+	while not w.shots.is_empty() and n < 400:
+		w._update_shots()
+		if n == 25:
+			me.pos = w.map.settle(spot - ahead * 2.0)
+		if foe.hp < had:
+			blows += 1
+			had = foe.hp
+		w.t += World.DT
+		n += 1
+	ok("the jar lid hits on the way there and on the way back", blows == 2 and n < 200, str([blows, n]))
+	w._fire(me, 3, me.pos, null)
+	ok("carnival leaves five of them within reach", w.caps.filter(func(c: Cap) -> bool: return c.pos.distance_to(me.pos) < 4.5).size() >= 4, str(w.caps.size()))
 	w.dispose()

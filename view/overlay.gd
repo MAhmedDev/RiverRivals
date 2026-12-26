@@ -169,6 +169,7 @@ func _bars() -> void:
 			elif u.recall_end > 0.0: note = "returning"
 			elif u.turned > hud.game.world.t: note = "WRONG WAY"
 			elif u.toss_until > hud.game.world.t: note = "UPSIDE DOWN"
+			elif u.found > 0 and u.found_until > hud.game.world.t: note = "%d CAP%s" % [u.found, "" if u.found == 1 else "S"]
 			elif u.sharp > 0: note = "THREE COLOURS " + "I".repeat(u.sharp)
 			elif u.dared > hud.game.world.t: note = "CHALLENGED"
 			elif u.drenched > hud.game.world.t: note = "SOAKED"

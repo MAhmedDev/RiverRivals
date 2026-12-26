@@ -1240,6 +1240,12 @@ func _arms(dt: float, p: float, breathe: float) -> void:
 			re = lerpf(60.0, 26.0, go)
 			l = Vector3(lerpf(8.0, -14.0, go), 0, lerpf(20.0, -14.0, go) - breathe * 2.0)
 			le = lerpf(64.0, 20.0, go)
+		"barrel":                                        # there is a costume in the way: the arms stay out over it
+			r = Vector3(lerpf(46.0, 50.0, go), 0, lerpf(34.0, 26.0, go) - swing * 0.30)
+			re = lerpf(56.0, 62.0, go)
+			l = Vector3(lerpf(48.0, 52.0, go), 0, lerpf(26.0, 18.0, go) + swing * 0.45)
+			le = lerpf(50.0, 58.0, go)
+			_add("hair", sin(clock * 2.3) * 3.0 + swing * 0.10, 0, sin(clock * 1.7) * 3.0 - 5.0 * go)
 		"free":                                          # loose arms, out for balance
 			r.x = lerpf(20.0, -6.0, go)
 			l.x = lerpf(20.0, -6.0, go)
@@ -1470,7 +1476,7 @@ func _weapon(dt: float) -> void:
 		"shoulder": e = Vector3(0, lerpf(-12.0, -6.0, go), lerpf(58.0, 142.0, go) + sway)
 		"pendulum": e = Vector3(0, -14.0, lerpf(40.0, -24.0, go) + sway * 1.5 - cos(phase * TAU) * 22.0 * go)
 		"swept": e = Vector3(0, 0, lerpf(14.0, -150.0, go) + sway)
-		"cane": e = Vector3(sway * 0.6, 0, -4.0 + sin(phase * TAU) * 14.0 * go + sway * 0.5)
+		"cane", "barrel": e = Vector3(sway * 0.6, 0, -4.0 + sin(phase * TAU) * 14.0 * go + sway * 0.5)
 		"lamp": e = Vector3(sway * 0.6, 0, lerpf(-4.0, -16.0, go) + sway)
 		"trail": e = Vector3(0, 0, lerpf(-8.0, 60.0, go) + sway)
 		"tray": e = Vector3(15.0 + sway * 0.5, 0, sin(phase * TAU) * 7.0 * go + sway * 0.4 + 5.0 * go)      # full to the brim: level, and away from her
@@ -1606,6 +1612,12 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.lead2, Vector3.ONE * maxf(0.01, cloud_w))
 		_add("hair", 1.6 * sin(clock * 1.9), 0, 1.6 * sin(clock * 2.3) + 3.0 * moving * sin(clock * 9.0))
 		_add("head", 0, 0, -19.0 if from_above and dead_t < 0.0 else 0.0)
+	if key in ["merveille", "bea", "dieudonne"] and from_above and dead_t < 0.0:
+		_add("head", 0, 0, -16.0 if key == "dieudonne" else -20.0)
+	if key == "merveille":           # five wires nod on their own, and all of it rattles when she shakes
+		var rattle := cst_w if cast_slot == 2 else 0.0
+		_add("hair", 2.4 * sin(clock * 5.3) * (1.0 + moving) + rattle * 14.0 * sin(clock * 47.0), 0, 2.0 * sin(clock * 4.1) + rattle * 10.0 * sin(clock * 53.0))
+		_add("chest", 0, rattle * 7.0 * sin(clock * 38.0), 0)
 	if key == "shapi":               # ears that turn by themselves, and a lamp that swings
 		_add("head", 0, 0, -20.0 if from_above and dead_t < 0.0 and not dashing else 0.0)      # his chin up, so that the grin can be seen from above
 		sk.set_bone_pose_scale(id.lamp, Vector3.ONE * 1.45)

@@ -446,7 +446,31 @@ func _aloft(u: Unit) -> float:
 		return 9.0 * up * up
 	return 9.0 * (1.0 - pow(1.0 - maxf(down, 0.0), 2.0)) if down < 1.0 else GONE
 
+var cap_views := {}
+
+## Bottle caps in the street: each one lands with a hop, lies there and glints, and is gone when she has it.
+func _sync_caps() -> void:
+	var live := {}
+	for c in world.caps:
+		live[c.id] = true
+		var n: Node3D = cap_views.get(c.id)
+		if n == null:
+			n = Creatures.spawn(CAP_LOOK[c.id % 4], true)
+			n.scale = Vector3.ONE * 1.5
+			add_child(n)
+			cap_views[c.id] = n
+		var age := 9.0 - (c.until - world.t)
+		var up := 0.9 * absf(sin(minf(age / 0.45, 1.0) * PI)) + 0.22 * absf(sin(clampf((age - 0.45) / 0.25, 0.0, 1.0) * PI))
+		n.position = Vector3(c.pos.x, scenery.foot_y(c.pos) + 0.10 + up, c.pos.y)
+		n.rotation = Vector3(0, age * 1.6 + c.id, PI * 0.5 + minf(age / 0.7, 1.0) * TAU - 0.16)
+		n.visible = (me == null or c.src.team == my_team or fog_at_point(c.pos) > 0.4) and (c.until - world.t > 1.5 or fmod(world.t, 0.3) < 0.2)
+	for id: int in cap_views.keys():
+		if not live.has(id):
+			cap_views[id].queue_free()
+			cap_views.erase(id)
+
 func _sync_shots(alpha: float) -> void:
+	_sync_caps()
 	var live := {}
 	for s in world.shots:
 		live[s.id] = true
@@ -464,6 +488,8 @@ func _sync_shots(alpha: float) -> void:
 			var thing := n.get_node_or_null("thing")
 			if thing:
 				thing.rotation = Vector3(0, 0, -world.t * s.speed / maxf(0.4, s.width)) if s.src.key == "concetta" or s.slot == 6 else Vector3(world.t * 9.0, 0, 0)
+		if s.src.key == "merveille" and s.slot == 1 and n.has_node("thing"):       # a jar lid, spinning flat
+			(n.get_node("thing") as Node3D).rotation = Vector3(0.10, -world.t * 21.0, 0)
 		n.rotation.y = -s.dir.angle()
 		n.visible = me == null or s.team == my_team or fog_at_point(p) > 0.4
 	for id: int in shot_views.keys():
@@ -473,7 +499,9 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop", "dieudonne": "p_tchalk"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop", "dieudonne": "p_tchalk", "merveille": "p_cap"}
+
+const CAP_LOOK := ["p_cap", "p_cap_y", "p_cap_b", "p_cap_g"]
 
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
@@ -493,6 +521,8 @@ func _make_shot(s: Shot) -> Node3D:
 		var look: String = SHOT_LOOK.get(s.src.key, "")
 		if s.slot == 6:
 			look = "brick"
+		elif s.src.key == "merveille":
+			look = "p_lid" if s.slot == 1 else CAP_LOOK[s.id % 4]
 		elif s.src.key == "dieudonne":
 			look = "p_glove"
 		elif s.src.key == "bufeo" and s.slot == 2:
@@ -887,6 +917,10 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"found":
+				if shown(e.u):
+					fx.sparks(e.pos, Color(1.0, 0.85, 0.35), 7, 3.5)
+					sfx.at("merveille_e_hit", e.pos, 1.0, 0.9 + 0.06 * e.u.found)
 			"dressed":
 				if shown(e.u):
 					for i in 3:            # one, two, three, and not a fourth

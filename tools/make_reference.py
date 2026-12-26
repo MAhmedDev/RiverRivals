@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", dieudonne="5cb8a0", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", dieudonne="5cb8a0", merveille="e8a8b0", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -450,6 +450,43 @@ def _(s):
 def _(s): s.put(limb((50, 22), (50, 70), (50, 116), w=(4.4, 3.8, 3.2)), DVIO, fat=1.8, low=DVLO, ink=1.2, shine=.8); s.put(oval(50, 15, 6.4), DWH, fat=4, low=DWLO, shine=1); s.put(box(46.6, 20.6, 53.4, 25, 1), DSUIT, fat=1.6, ink=1, low=DSLO, shine=1); s.put(box(48, 111, 52, 117.4, 1), DSUIT, fat=1.2, ink=.9, low=DSLO)
 @view("dieudonne", "glove")
 def _(s): s.put([limb((50, 78), (50, 104), w=(22, 25)), smooth((36, 56), (64, 56), (65, 80), (36, 80))] + [limb((x, 60), (x + d, 26 + abs(x - 48) * .5), w=(8.4, 7)) for x, d in ((40, -6), (47.4, -1.4), (54.8, 3), (61.6, 9))] + [limb((38, 76), (24, 58), w=(9.4, 7.4))], DWH, fat=6, low=DWLO, shine=.7); s.put(box(37, 98, 63, 106, 2), DVIO, fat=2, low=DVLO, ink=1.1)
+
+# ---------------------------------------------------------------- Merveille: a costume of bottle caps that weighs more than she does, a hood with five wires, one tooth missing and no wish to have it back
+MSK, MLO, MUND, MUNL, MBOOT, MBLO = "8e5838", "5a3426", "4a2c6a", "22123e", "f2f2ff", "a8acd8"; MCAPS = (("ff3a2e", "a81428"), ("3a7cf0", "163a9a"), ("ffd22e", "c07818"), ("2cb86a", "0e6a48"), ("f6f6ff", "9aa0d0"), ("ff8a1e", "b8441a"))
+def m_cap(s, x, y, r, i, sx=1.0): c, l = MCAPS[i % 6]; q = star(0, 0, r, r * .87, 12); s.put(np.stack([x + q[:, 0] * sx, y + q[:, 1]], 1), c, fat=2.6, low=l, ink=.9, shine=.9)
+def m_caps(s, half, y0, y1, seed, mid=lambda y: 50.0, r=5.1):
+    n = 0
+    for k, y in enumerate(np.arange(y0, y1 + .1, 8.2)):
+        w, c = half(y), mid(y)
+        for t in np.radians(np.arange(-90 + (k % 2) * 11, 91, 22)): x = np.sin(t) * w; sx = max(.42, np.cos(t)); m_cap(s, c + x * .97, y, r, seed + n * 5 + k * 2 + n // 4, sx); n += 1
+def m_boot(s, x, side=False):
+    s.put(smooth((x - 8, 101), (x + 6, 101), (x + 8, 107), (x + 15, 111), (x + 15, 116.4), (x - 9, 116.4)) if side else smooth((x - 8, 101), (x + 8, 101), (x + 9.4, 110), (x + 9, 116.4), (x - 9, 116.4), (x - 9.4, 110)), MBOOT, fat=6, low=MBLO, shine=.7); s.flat(tape(pts((x - 9 if not side else x - 9, 112.6), (x + 9 if not side else x + 15, 112.6)), 1.4), "ff3a2e", 1, s.last)
+def m_arm(s, k):
+    X = lambda x: 50 + k * (x - 50); s.put(limb((X(64), 53), (X(76), 62), (X(84.6), 72), w=(13, 12, 10)), MUND, fat=6, low=MUNL); [m_cap(s, X(x), y, 4.6, i + (k > 0) * 2) for i, (x, y) in enumerate(((68, 53.6), (75, 57.6), (72, 63.4), (81, 63.4), (79, 70.4), (87.6, 69.6)))]
+    s.put(limb((X(86.4), 75), (X(89), 82.6), w=(9, 7)), MSK, fat=4.6, low=MLO); s.put(limb((X(83), 76), (X(82), 81), w=(4, 3)), MSK, fat=2.2, ink=1.1, low=MLO)
+def m_wires(s, L): [(s.put(limb((x0, y0), (x1, y1), w=(1.9, 1.6)), "c8d0e8", fat=1, ink=.9), m_cap(s, x1, y1, 4.7, i, sx)) for x0, y0, x1, y1, i, sx in L]
+def m_barrel(y): return float(np.interp(y, [46, 50, 58, 68, 78, 88, 96, 102], [13, 17, 23.6, 27.4, 28, 25.6, 21, 16]))
+def m_body(s, f): Ys = np.linspace(46, 102, 15); s.put(np.concatenate([np.stack([50 + f[1](Ys), Ys], 1), np.stack([50 - f[0](Ys[::-1]), Ys[::-1]], 1)]), MUND, fat=16, low=MUNL)
+mb = np.vectorize(m_barrel)
+@view("merveille", "front")
+def _(s):
+    [m_boot(s, x) for x in (39, 61)]; [m_arm(s, k) for k in (-1, 1)]; m_body(s, (mb, mb)); m_caps(s, m_barrel, 55, 100, 0); m_wires(s, ((38, 17, 27, 11, 1, 1), (43, 13, 37.6, 2.4, 2, 1), (50, 11, 50, -1.4, 5, 1), (57, 13, 62.4, 2.4, 0, 1), (62, 17, 73, 11, 3, 1)))
+    s.put(limb((50, 50), (50, 44), w=(12, 11)), MUND, fat=5, low=MUNL); s.put(smooth((35, 29), (38, 16), (50, 10), (62, 16), (65, 29), (62, 38), (50, 46), (38, 38)), MUND, fat=9, low=MUNL); s.put(smooth((38.6, 29), (41, 21.4), (50, 19), (59, 21.4), (61.4, 29), (59.4, 37.6), (50, 44.4), (40.6, 37.6)), MSK, fat=9, low=MLO, drop=False)
+    [m_cap(s, x, y, 4.3, i) for x, y, i in ((37.4, 27, 0), (40.4, 19.4, 4), (46.6, 15.4, 1), (53.4, 15.4, 5), (59.6, 19.4, 2), (62.6, 27, 3))]
+    [eye(s, x, 28.6, 3.5, (0, .02), iris="3a2018") for x in (44.4, 55.6)]; [s.put(tape(d, .8, 1.7, .7), "1c1016", fat=.6, ink=.3, drop=False) for d in ("M 40.6 24.2 C 42.6 22.4 45.6 22.4 47.6 23.6", "M 52.4 23.6 C 54.4 22.4 57.4 22.4 59.4 24.2")]; s.put(smooth((48.2, 29.4), (51.8, 29.4), (53.2, 33.6), (50, 35), (46.8, 33.6)), "9a6444", fat=3, ink=.8, drop=False)
+    grin(s, smooth((43.4, 36), (50, 37.2), (56.6, 36), (54.4, 40.6), (50, 41.8), (45.6, 40.6)), smooth((43.8, 36.2), (50, 37.2), (56.2, 36.2), (54.4, 38.6), (50, 39.2), (45.6, 38.6))); s.flat(box(50.6, 36.8, 52.8, 39.6, .4), "5a1020"); [s.flat(oval(x, y, .95), "ffd22e") for x, y in ((41.4, 33), (42.6, 35), (58.6, 33), (57.4, 35))]
+@view("merveille", "side")
+def _(s):
+    m_boot(s, 49, True); m_body(s, (lambda y: mb(y) * .82, lambda y: mb(y) * .86)); m_caps(s, lambda y: m_barrel(y) * .84, 55, 100, 3, lambda y: 50.6); m_wires(s, ((47, 14, 42, 6, 1, .8), (50, 13, 49, .6, 2, .8), (51, 12, 51.4, -1.4, 5, .8)))
+    s.put(limb((49, 50), (50, 44), w=(12, 11)), MUND, fat=5, low=MUNL); s.put(smooth((35.4, 28), (39, 16), (50, 10), (59.4, 15), (62, 22), (59, 32), (57, 42), (48, 45), (40, 40)), MUND, fat=9, low=MUNL); s.put(smooth((55.4, 21), (61.4, 20.4), (63.6, 29), (62.6, 37), (59, 43.4), (54, 42.6), (52.4, 32)), MSK, fat=7, low=MLO, drop=False)
+    [m_cap(s, x, y, 4.3, i, sx) for x, y, i, sx in ((52, 28, 3, 1), (52.6, 19.4, 2, 1), (58, 15, 5, .7), (43.6, 22, 1, 1), (43.4, 32, 0, 1))]; eye(s, 59.4, 28.6, 2.9, (.5, .02), iris="3a2018"); s.put(tape("M 62.4 23.6 C 60.6 22 58.4 22.2 56.8 23.8", .8, 1.6, .7), "1c1016", fat=.6, ink=.3, drop=False); s.put(smooth((62.6, 29), (65.4, 31.6), (66.6, 33.8), (62, 34.8)), "9a6444", fat=2.4, ink=.8); s.put(tape("M 62.8 36.8 C 60.6 39.6 58.4 39.6 56.6 37", 1.4), "fffaf0", fat=.6, ink=.7, drop=False); [s.flat(oval(x, y, .95), "ffd22e") for x, y in ((56, 33), (57, 35))]
+    s.put(limb((48.6, 53), (47, 63), (49.6, 72), w=(13, 12, 10)), MUND, fat=6, low=MUNL); [m_cap(s, x, y, 4.6, i) for i, (x, y) in enumerate(((45.6, 53), (52.4, 56), (44, 60.6), (50.6, 63.8), (46, 69), (53, 71)))]; s.put(limb((50.4, 75), (52, 82.6), w=(9, 7)), MSK, fat=4.6, low=MLO); s.put(limb((54.4, 76), (55.4, 81), w=(4, 3)), MSK, fat=2.2, ink=1.1, low=MLO)
+@view("merveille", "back")
+def _(s):
+    [m_boot(s, x) for x in (39, 61)]; [m_arm(s, k) for k in (-1, 1)]; m_body(s, (mb, mb)); m_caps(s, m_barrel, 55, 100, 2); m_wires(s, ((38, 17, 27, 11, 3, 1), (43, 13, 37.6, 2.4, 0, 1), (50, 11, 50, -1.4, 5, 1), (57, 13, 62.4, 2.4, 2, 1), (62, 17, 73, 11, 1, 1)))
+    s.put(limb((50, 50), (50, 44), w=(12, 11)), MUND, fat=5, low=MUNL); s.put(smooth((35, 29), (38, 16), (50, 10), (62, 16), (65, 29), (62, 38), (50, 45), (38, 38)), MUND, fat=9, low=MUNL); [m_cap(s, x, y, 4.3, i) for x, y, i in ((40, 24, 0), (46.6, 17, 4), (53.4, 17, 1), (60, 24, 2), (50, 25.6, 5), (44, 32.6, 3), (56, 32.6, 0))]
+@view("merveille", "slingshot")
+def _(s): s.put([limb((50, 112), (50, 66), w=(11, 10)), limb((50, 68), (34, 48), (30, 22), w=(10, 9, 9)), limb((50, 68), (66, 48), (70, 22), w=(10, 9, 9))], "a8683a", fat=5, low="5e3420", shine=.6); [s.put(box(x - 6, 24, x + 6, 32, 2), MUNL, fat=2, ink=1.1) for x in (30.4, 69.6)]; s.put(limb((31, 28), (50, 46), (69, 28), w=(3.2, 3, 3.2)), "2a2030", fat=1.4, ink=1); s.put(box(43, 41, 57, 50, 2), "7a3a22", fat=2, ink=1.1); m_cap(s, 50, 92, 6.4, 0)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

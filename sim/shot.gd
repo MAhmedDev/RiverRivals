@@ -1,4 +1,5 @@
 class_name Shot extends RefCounted
+var homeward := false          # a jar lid on its way back to her
 ## A projectile. Homing shots follow a target (attacks); the rest fly straight (abilities).
 var id := 0
 var src: Unit

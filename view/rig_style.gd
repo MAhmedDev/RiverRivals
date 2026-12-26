@@ -25,6 +25,7 @@ const STYLE := {
 	"pelejo": {"hold": "staff", "carry": "parcel", "stride": 1.90, "duty": 0.56, "bounce": 0.030, "sway": 0.075, "lean": 9.0, "twist": 9.0, "lift": 0.12, "wide": 1.10, "toe": 20.0, "front": 0.06, "back": -0.05, "crouch": 0.01, "fall": "sit", "dash": "charge"},
 	"kapi": {"hold": "staff", "carry": "parcel", "stride": 1.80, "duty": 0.44, "bounce": 0.050, "sway": 0.030, "lean": 13.0, "twist": 8.0, "lift": 0.30, "wide": 0.92, "toe": 8.0, "front": 0.10, "back": -0.08, "crouch": 0.02, "fall": "sit", "dash": "pounce"},      # on tiptoe
 	"eusebio": {"hold": "staff", "carry": "cane", "stride": 1.55, "duty": 0.56, "bounce": 0.030, "sway": 0.060, "lean": 3.0, "twist": 5.0, "lift": 0.16, "wide": 1.10, "toe": 12.0, "front": 0.05, "back": -0.05, "crouch": 0.0, "fall": "plank", "dash": "charge"},      # a house on the move
+	"merveille": {"hold": "staff", "carry": "barrel", "stride": 1.45, "duty": 0.50, "bounce": 0.050, "sway": 0.120, "lean": 2.0, "twist": 9.0, "lift": 0.13, "wide": 1.15, "toe": 16.0, "front": 0.05, "back": -0.05, "crouch": 0.0, "fall": "sit", "dash": "glide"},      # the costume walks, she comes along
 	"dieudonne": {"hold": "staff", "carry": "cane", "stride": 2.05, "duty": 0.45, "bounce": 0.046, "sway": 0.050, "lean": -3.0, "twist": 13.0, "lift": 0.27, "wide": 0.72, "toe": 26.0, "front": 0.10, "back": -0.07, "crouch": 0.0, "fall": "kneel", "dash": "glide"},      # every street has two sides to be seen from
 	"bea": {"hold": "knives", "carry": "free", "stride": 2.15, "duty": 0.46, "bounce": 0.045, "sway": 0.070, "lean": 9.0, "twist": 14.0, "lift": 0.24, "wide": 1.25, "toe": 16.0, "front": 0.12, "back": -0.12, "crouch": 0.02, "fall": "back", "dash": "charge"},      # the ring is wherever she is
 	"aurelia": {"hold": "staff", "carry": "tray", "stride": 2.00, "duty": 0.46, "bounce": 0.045, "sway": 0.040, "lean": 4.0, "twist": 8.0, "lift": 0.24, "wide": 1.05, "toe": 12.0, "front": 0.08, "back": -0.07, "crouch": 0.0, "fall": "sink", "dash": "glide"},      # rubber boots, and looking for puddles
@@ -55,6 +56,7 @@ const IDLE := {
 	"ngubu": {"l": ["chest", Vector3(0.62, -0.10, -0.40), Vector3(-0.2, -0.3, -1.0), Vector3(0, 0, 0)], "wag": Vector3(0.0, 0.03, 0.0), "beat": 3.0, "rest": 0.6, "tw": 0.0, "fold": -4.0, "nod": 4.0, "tilt": 0.0, "hip": 0.03},
 	"pelejo": {"l": ["chest", Vector3(0.28, 0.03, -0.33), Vector3(-0.2, -0.8, -1.0), Vector3(0, 0, 20)], "tw": -5.0, "fold": 3.0, "side": 2.0, "nod": 3.0, "tilt": 6.0, "hip": 0.03},      # a claw behind the strap
 	"kapi": {"l": ["chest", Vector3(0.30, -0.05, -0.04), Vector3(-0.2, -0.5, -1.0), Vector3(0, 0, 0)], "tw": 14.0, "fold": 3.0, "side": 0.0, "nod": 5.0, "tilt": -4.0, "hip": -0.03},      # one hand inside the coat, looking over his shoulder
+	"merveille": {"l": ["chest", Vector3(0.40, 0.17, -0.17), Vector3(-0.2, -0.8, -1.0), Vector3(0, 0, 10)], "tw": -8.0, "fold": 0.0, "side": -4.0, "nod": -3.0, "tilt": 9.0, "hip": -0.03},      # a yellow one. She has eleven hundred yellow ones
 	"dieudonne": {"l": ["chest", Vector3(0.20, 0.02, -0.10), Vector3(-0.3, -0.7, -1.0), Vector3(0, 0, 20)], "tw": 11.0, "fold": -6.0, "side": 4.0, "nod": -7.0, "tilt": -5.0, "hip": 0.05},      # one hand on the lapel, and time
 	"bea": {"l": ["hips", Vector3(0.08, 0.10, -0.33), Vector3(-0.4, 0.1, -1.0), Vector3(0, 0, 30)], "r": ["chest", Vector3(0.18, 0.20, 0.42), Vector3(-0.1, -1.0, 0.5), Vector3(0, 0, 0)], "tw": -9.0, "fold": -7.0, "side": -3.0, "nod": -4.0, "tilt": 5.0, "hip": -0.05},      # one fist on the hip, one for the back row
 	"aurelia": {"l": ["chest", Vector3(0.20, -0.16, -0.40), Vector3(-0.4, -0.7, -1.0), Vector3(0, 0, 0)], "r": ["hips", Vector3(0.12, 0.10, 0.52), Vector3(-0.5, -0.1, 1.0), Vector3(0, 0, 0)], "tw": -6.0, "fold": -5.0, "side": 2.0, "nod": -3.0, "tilt": -6.0, "hip": 0.04},      # the umbrella carried like a full tray
@@ -73,12 +75,15 @@ const IDLE := {
 ## px: weight forward. drop: knees. step: how far the leading foot steps in.
 enum {RX, RZ, RE, LX, LZ, LE, PZ, PY, TW, FOLD, SIDE, PX, DROP, STEP, N}
 ## Heroes who carry their things and strike the way another one does.
-const LIKE := {"totonno": "concetta", "munaciello": "nunzia", "assunta": "pasquale", "mimi": "gaetano", "sasa": "rosaria", "signal": "pasquale", "ngubu": "pasquale", "pelejo": "pasquale", "bufeo": "rosaria", "kapi": "pasquale", "lorita": "rosaria", "eusebio": "pasquale", "casimiro": "pasquale", "zoraida": "concetta", "shapi": "nunzia", "aurelia": "rosaria", "bea": "nunzia", "dieudonne": "pasquale"}      # those with STRIKES of their own only share how things are held
+const LIKE := {"totonno": "concetta", "munaciello": "nunzia", "assunta": "pasquale", "mimi": "gaetano", "sasa": "rosaria", "signal": "pasquale", "ngubu": "pasquale", "pelejo": "pasquale", "bufeo": "rosaria", "kapi": "pasquale", "lorita": "rosaria", "eusebio": "pasquale", "casimiro": "pasquale", "zoraida": "concetta", "shapi": "nunzia", "aurelia": "rosaria", "bea": "nunzia", "dieudonne": "pasquale", "merveille": "pasquale"}      # those with STRIKES of their own only share how things are held
 ## Each strike is three poses: drawn back, the moment it lands, and where it swings on to. A hero alternates between its strikes.
 const STRIKES := {
 	"kapi": [        # the rolled newspaper: over the head, then the back of it across the ear
 		[[20, 132, 66, 20, 24, 60, 30, 0, -20, -10, 0, -0.08, 0.0, 0], [6, 62, 10, -14, 0, 50, -58, 0, 22, 18, 0, 0.16, 0.06, 0.20], [2, 40, 14, -18, -8, 50, -74, 0, 28, 20, 0, 0.14, 0.06, 0.20]],
 		[[52, 76, 84, 20, 30, 60, -20, 50, 36, 0, 4, -0.06, 0.02, 0], [-10, 82, 8, 24, 20, 50, -46, 0, -18, 8, -3, 0.14, 0.04, 0.20], [-46, 78, 12, 28, 14, 50, -50, -40, -32, 5, -5, 0.12, 0.03, 0.20]]],
+	"merveille": [        # back to the ear, and let go
+		[[34, 84, 10, 34, 62, 132, 0, 0, 30, -4, 2, -0.05, 0.04, 0], [32, 88, 6, 62, 6, 84, 0, 0, 40, 3, 0, 0.05, 0.02, 0.08], [32, 84, 12, 58, 0, 80, 0, 0, 34, 2, 0, 0.03, 0.02, 0.08]],
+		[[36, 90, 10, 36, 70, 130, 0, 0, 24, -7, -2, -0.05, 0.05, 0], [32, 94, 6, 66, 14, 80, 0, 0, 36, 1, 0, 0.05, 0.02, 0.08], [32, 90, 12, 60, 8, 78, 0, 0, 30, 0, 0, 0.03, 0.02, 0.08]]],
 	"dieudonne": [        # a flick of the cane, and a piece of tailor's chalk is on its way
 		[[26, -16, 116, 18, 26, 90, 0, 0, -26, -6, 3, -0.06, 0.02, 0], [12, 88, 8, 22, 6, 96, 0, 0, 30, 6, -3, 0.10, 0.03, 0.10], [12, 82, 12, 22, 8, 96, 0, 0, 24, 4, -2, 0.07, 0.02, 0.10]],
 		[[-34, 60, 104, 18, 26, 90, 0, 0, 30, -4, -3, -0.05, 0.02, 0], [46, 80, 8, 22, 4, 96, 0, 0, -26, 5, 3, 0.09, 0.03, 0.10], [54, 74, 14, 22, 6, 96, 0, 0, -30, 3, 3, 0.07, 0.02, 0.10]]],
@@ -160,6 +165,12 @@ const STRIKES := {
 ## What a hero does for one ability, by its place on the keys (0 to 3). Those who have nothing here do what CASTS says for that kind of ability.
 ## Gaetano and Mimi keep their hands on the instrument: only the body counts.
 const MOVES := {
+	"merveille": {
+		0: [[36, 86, 8, 40, 70, 128, 0, 0, 30, -8, 3, -0.08, 0.08, 0], [34, 94, 6, 74, 10, 60, 0, 0, 46, 6, 0, 0.08, 0.02, 0.10], [34, 88, 12, 68, 4, 60, 0, 0, 38, 4, 0, 0.05, 0.02, 0.10]],        # a whole handful
+		1: [[40, 20, 60, 60, -20, 80, 0, 0, 50, -4, 6, -0.08, 0.08, 0], [44, 10, 60, 34, 88, 10, 0, 0, -42, 10, -4, 0.12, 0.04, 0.14], [44, 10, 60, 52, 66, 14, 0, 0, -56, 8, -4, 0.09, 0.03, 0.14]],      # flat, from the hip
+		2: [[70, 30, 70, 70, 30, 70, 0, 0, -26, 0, 8, 0.0, 0.08, 0], [78, 20, 60, 78, 20, 60, 0, 0, 28, 0, -8, 0.0, 0.0, 0], [70, 20, 70, 70, 20, 70, 0, 0, -20, 0, 6, 0.0, 0.05, 0]],                  # shake, and shake
+		3: [[44, 40, 100, 44, 40, 100, 0, 0, -40, 20, 0, 0.0, 0.18, 0], [100, 30, 6, 100, 30, 6, 0, 0, 30, -20, 0, 0.0, -0.10, 0], [96, 24, 12, 96, 24, 12, 0, 0, 46, -16, 0, 0.0, -0.04, 0]],          # all of them
+	},
 	"dieudonne": {
 		0: [[12, 10, 60, 64, -30, 104, 0, 0, 36, -8, 0, -0.08, 0.03, 0], [14, -6, 50, 10, 88, 8, 0, 0, -36, 10, 0, 0.14, 0.04, 0.16], [14, -4, 50, 30, 66, 10, 0, 0, -46, 8, 0, 0.11, 0.03, 0.16]],        # thrown, never handed
 		1: [[16, 30, 80, 16, 40, 110, 0, 0, -20, 0, 0, 0.0, 0.06, 0], [30, 20, 60, 14, 46, 118, 0, 0, 10, -4, 0, 0.0, 0.0, 0], [30, 20, 60, 14, 46, 118, 0, 0, 0, -4, 0, 0.0, 0.0, 0]],

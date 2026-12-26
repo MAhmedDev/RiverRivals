@@ -16,7 +16,7 @@ const LEVELS := {
 const SKILL_ORDER := {
 	"gennaro": [0, 1, 2], "concetta": [0, 1, 2], "nunzia": [0, 2, 1], "ciuccio": [0, 1, 2], "fiammetta": [0, 1, 2],
 	"pasquale": [0, 1, 2], "carmela": [0, 1, 2], "gaetano": [0, 2, 1], "rosaria": [1, 2, 0], "pulcinella": [0, 1, 2],
-	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1], "aurelia": [0, 1, 2], "bea": [0, 2, 1], "dieudonne": [0, 2, 1]}
+	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1], "aurelia": [0, 1, 2], "bea": [0, 2, 1], "dieudonne": [0, 2, 1], "merveille": [0, 1, 2]}
 
 var brain: TeamBrain
 var world: World
@@ -1017,6 +1017,19 @@ func _my_hit(m: Unit) -> float:
 			d += e.amount
 	return d * 100.0 / (100.0 + maxf(0.0, m.armor * (1.0 - me.apen)))
 
+## Between two shots there is time to bend down, if nobody is watching.
+func _pick_up() -> bool:
+	if world.caps.is_empty() or me.passive() != "collector" or world.t >= me.atk_ready - 0.05 or me.windup_target != null:
+		return false
+	for f in foes:
+		if f.pos.distance_to(me.pos) < 8.0:
+			return false
+	for c in world.caps:
+		if c.src == me and c.pos.distance_to(me.pos) < 4.5 and not _enemy_tower_at(c.pos, 0.3):
+			_go(c.pos)
+			return true
+	return false
+
 func _farm(lane: int, push: bool) -> bool:
 	var t := world.t
 	var near: Array[Unit] = []
@@ -1025,6 +1038,8 @@ func _farm(lane: int, push: bool) -> bool:
 			near.append(m)
 	if near.is_empty():
 		return false
+	if _pick_up():
+		return true
 	var carry_here := false
 	if role == "support" and brain.laning():
 		for h in friends:

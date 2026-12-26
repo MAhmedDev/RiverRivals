@@ -420,6 +420,20 @@ const DB := {
 			{"name": "Look at the Lining", "kind": "cone", "desc": "Open the jacket. Those who look cannot look at anything else.", "range": 5.5, "angle": 60, "cast": 0.25, "cd": [15, -1.2], "mana": [60, 0], "dmg": [55, 34], "ad": 0.4, "type": "magic", "slow": [0.5, 1.5]},
 			{"name": "Entrance", "kind": "buff", "desc": "He arrives, properly this time. For 6s he is faster, reaches 1m further, and every attack goes on to whoever stands behind the first, for 70%.", "cast": 0.3, "cd": [95, -12], "mana": [100, 0], "haste": [0.3, 6.0], "aspd": [0.35, 0.12], "dur": 6.0, "grand": 1.0},
 		]},
+	"merveille": {
+		"name": "Merveille", "city": "kinshasa", "title": "Ten Thousand Bottle Caps", "role": "carry", "style": "marksman",
+		"blurb": "She found the first cap when she was six. The costume weighs more than she does, and on carnival day you can hear her three streets away. She likes that.",
+		"color": Color(0.35, 0.88, 0.88), "accent": Color(1.0, 0.80, 0.16),
+		"hp": [550, 90], "mana": [280, 35], "ad": [60, 3.5], "armor": [26, 4.0], "mr": [29, 1.3], "aspd": [0.68, 0.034],
+		"ms": 3.3, "range": 5.8, "hreg": 1.1, "mreg": 1.5,
+		"trick": "Shoot, then walk over what you shot. A collector does not leave caps lying about.",
+		"passive": {"id": "collector", "name": "Finders Keepers", "desc": "Every third attack leaves a cap on the ground. Picking it up gives 5% attack speed for 6s, up to 6 times, and a coin."},
+		"abilities": [
+			{"name": "Handful", "kind": "line", "desc": "Five caps at once, spread wide.", "range": 7.5, "width": 0.45, "speed": 18, "count": 5, "spread": 34, "cast": 0.25, "cd": [8, -0.6], "mana": [45, 3], "dmg": [65, 40], "ad": 0.8, "type": "phys"},
+			{"name": "Spinner", "kind": "line", "desc": "One big jar lid. It flies out, and it comes back, and it hits both times.", "range": 8.5, "width": 0.9, "speed": 13, "pierce": true, "cast": 0.25, "cd": [11, -0.9], "mana": [55, 3], "dmg": [55, 32], "ad": 0.6, "type": "phys", "back": true},
+			{"name": "Rattle", "kind": "buff", "desc": "Shake everything. A shield of tin, and a head start while the others hold their ears.", "cast": 0.0, "cd": [16, -1.2], "mana": [50, 0], "shield": [60, 35], "dur": 3.0, "haste": [0.2, 2.0]},
+			{"name": "Carnival", "kind": "nova", "desc": "All ten thousand, in every direction. Five of them stay close by; she will be picking up the others until Thursday.", "radius": 7.0, "cast": 0.45, "cd": [100, -13], "mana": [100, 0], "dmg": [190, 115], "ad": 1.0, "type": "phys", "slow": [0.4, 1.75], "caps": 5},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

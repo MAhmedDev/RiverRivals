@@ -903,6 +903,17 @@ def p_bolt():
     s = Creature({}, floor=-9); y = s.mat((1.0, .93, .45), GLOW, rough=.3, glow=1.0); P = [V(0, 0, 0), V(.10, .75, 0), V(-.22, .92, 0), V(.06, 1.75, 0), V(-.24, 1.95, 0), V(.10, 2.75, 0), V(-.10, 2.88, 0), V(.12, 3.6, 0)]; w = [.006, .070, .055, .100, .075, .120, .090, .13]
     [s.limb(P[i], P[i + 1], w[i], w[i + 1], y, "root", .01, flat=(1, 1, .55)) for i in range(7)]; s.limb(P[3], V(.48, 1.18, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); s.limb(P[5], V(.52, 2.10, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); return s, dict(voxel=.022, faces=1500)
 ALL.update(p_drop=(p_drop, None), p_cloud=(p_cloud, None), p_bolt=(p_bolt, None))
+def p_cap(c=(.90, .12, .08), k=(.97, .96, .98)):
+    """A bottle cap, its painted side looking along +X, big enough to be missed by nobody."""
+    s = Creature({}, floor=-9); m, i = s.mat(c, METAL, rough=.22, metal=.25, glow=.16), s.mat(k, CLOTH, rough=.6, glow=.12); [s.ring(V(-.012, 0, 0), r, .036, m, "root", R=rot(Z, 90)) for r in (.135, .090, .045)]; s.ball(V(-.004, 0, 0), V(.040, .150, .150), m, "root", .006); s.ball(V(.030, 0, 0), V(.022, .095, .095), i, "root", .003)
+    for a in np.arange(12) * np.pi / 6: d = V(0, np.cos(a), np.sin(a)); s.limb(d * .178 + V(-.050, 0, 0), d * .150 + V(.022, 0, 0), .030, .014, m, "root", .006)
+    return s, dict(voxel=.0088, faces=1500)
+def p_lid():
+    """The lid of a very big jar, flying flat: gold, a red ring, ridges all the way round."""
+    s = Creature({}, floor=-9); g, r = s.mat((.98, .74, .16), METAL, rough=.22, metal=.35, glow=.14), s.mat((.88, .14, .10), LEATHER, rough=.3, glow=.10); [s.ring(V(0, -.010, 0), q, .055, g, "root") for q in (.35, .26, .17, .08)]; s.ring(V(0, .040, 0), .285, .030, r, "root"); s.ball(V(0, .045, 0), V(.13, .030, .13), r, "root", .006)
+    for a in np.arange(22) * np.pi / 11: d = V(np.cos(a), 0, np.sin(a)); s.limb(d * .405 + V(0, -.060, 0), d * .395 + V(0, .024, 0), .026, .020, g, "root", .008)
+    return s, dict(voxel=.0145, faces=2400)
+ALL.update(p_cap=(p_cap, None), p_cap_y=(lambda: p_cap((.99, .78, .10), (.88, .14, .10)), None), p_cap_b=(lambda: p_cap((.10, .30, .88)), None), p_cap_g=(lambda: p_cap((.08, .56, .26), (.99, .80, .14)), None), p_lid=(p_lid, None))
 def p_tchalk():
     """Tailor's chalk, flat, worn round at the corners, with the line it is drawing in the air. Flies along +X."""
     s = Creature({}, floor=-9); w, v = s.mat((.97, .96, 1.0), STONE, rough=.7, glow=.35), s.mat((.62, .34, .92), GLOW, rough=.4, glow=.7)

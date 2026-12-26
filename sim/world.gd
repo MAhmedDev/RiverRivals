@@ -111,6 +111,7 @@ var monsters: Array[Unit] = []
 var shots: Array[Shot] = []
 var zones: Array[Zone] = []
 var doors: Array[Door] = []
+var caps: Array[Cap] = []        # Merveille's, in the street
 var cores: Array[Unit] = [null, null]
 var by_id: Dictionary = {}
 var lane_minions: Array = [[[], []], [[], []], [[], []]]   # [lane][team]
@@ -198,6 +199,7 @@ func dispose() -> void:
 	shoved.clear()
 	zones.clear()
 	doors.clear()
+	caps.clear()
 	camps.clear()
 	by_id.clear()
 
@@ -875,6 +877,8 @@ func _status(u: Unit) -> void:
 		u.shield = 0.0
 	if t < u.tempo_until:
 		asp += 0.04 * u.tempo
+	if t < u.found_until:
+		asp += 0.05 * u.found
 	var calm := u.kind == Unit.Kind.HERO and u.passive() == "unhurried"
 	if calm:
 		slow = 0.0                            # he had not noticed
@@ -883,6 +887,8 @@ func _status(u: Unit) -> void:
 	if u.kind == Unit.Kind.HERO and u.passive() == "revs" and u.alive and t >= u.push_until:
 		u.revs = minf(1.0, u.revs + minf(u.pos.distance_to(u.warm_at), 1.0) / REVS)
 		u.warm_at = u.pos
+	if not caps.is_empty() and u.kind == Unit.Kind.HERO and u.passive() == "collector" and u.like == null:
+		_collect(u)
 	if u.kind == Unit.Kind.HERO and u.passive() == "wet":
 		u.wet = _is_wet(u)
 	if u.kind == Unit.Kind.HERO and u.passive() == "rumour":
@@ -1266,6 +1272,10 @@ func _attack_hit(u: Unit, v: Unit, dmg: float, crit: bool, extra: float) -> void
 			"pickpocket":
 				if v.kind == Unit.Kind.HERO:
 					_gain_gold(u, 6.0)
+			"collector":
+				u.hit_count += 1
+				if u.hit_count % 3 == 0:
+					_drop_cap(u, v.pos + (u.pos - v.pos).normalized().rotated(rng.randf_range(-0.7, 0.7)) * 1.3)
 			"tempo":
 				u.tempo = mini(5, u.tempo + 1) if t < u.tempo_until else 1
 				u.tempo_until = t + 3.0
@@ -1321,6 +1331,9 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 	var a := u.ability(slot)
 	var dir := (aim - u.pos).normalized() if aim.distance_to(u.pos) > 0.05 else u.facing
 	var rk := u.rank(slot)
+	if a.has("caps"):
+		for i in int(a.caps):
+			_drop_cap(u, u.pos + Vector2.from_angle(TAU * (i + 0.3) / float(a.caps)) * 3.2)
 	match a.kind:
 		"line":
 			var n: int = a.get("count", 1)
@@ -1851,6 +1864,30 @@ func _and_the_next(s: Shot) -> void:
 		if v != s.homing and (v.pos - from).dot(s.dir) > 0.0 and v.pos.distance_to(Geometry2D.get_closest_point_to_segment(v.pos, from, to)) < 0.5 + v.radius:
 			damage(s.src, v, s.damage * 0.7, "phys", {"attack": true, "crit": s.crit})
 
+## What she shot stays in the street for a while.
+func _drop_cap(u: Unit, p: Vector2) -> void:
+	if u.like != null or caps.size() > 40:
+		return
+	var c := Cap.new()
+	c.id = next_id
+	next_id += 1
+	c.src = u
+	c.pos = map.settle(p)
+	c.until = t + 9.0
+	caps.append(c)
+
+func _collect(u: Unit) -> void:
+	if not u.alive or u.inside != null:
+		return
+	for i in range(caps.size() - 1, -1, -1):
+		var c := caps[i]
+		if c.src == u and c.pos.distance_to(u.pos) < 1.15:
+			u.found = mini(6, u.found + 1) if t < u.found_until else 1
+			u.found_until = t + 6.0
+			_gain_gold(u, 4.0)
+			caps.remove_at(i)
+			emit({"t": "found", "u": u, "pos": c.pos})
+
 ## Everybody else who is watching, friend or rival.
 func crowd(u: Unit) -> int:
 	var n := 0
@@ -1903,6 +1940,8 @@ func _update_shots() -> void:
 	if not _fresh.is_empty():
 		shots.append_array(_fresh)
 		_fresh.clear()
+	if not caps.is_empty():
+		caps = caps.filter(func(x: Cap) -> bool: return t < x.until)
 	if not doors.is_empty():
 		doors = doors.filter(func(x: Door) -> bool: return t < x.until)
 	for s in shots:
@@ -1926,6 +1965,12 @@ func _update_shots() -> void:
 				s.dir = d.normalized()
 				s.pos += s.dir * step
 			continue
+		if s.homeward:                 # wherever she is by now
+			s.dir = (s.src.pos - s.pos).normalized()
+			if not s.src.alive or s.src.inside != null or s.src.pos.distance_to(s.pos) < 0.9:
+				s.dead = true
+				any_dead = true
+				continue
 		step = minf(step, s.left)      # stops exactly at its range
 		var a := s.pos
 		var b := s.pos + s.dir * step
@@ -1957,7 +2002,12 @@ func _update_shots() -> void:
 			s.dead = true
 			_shot_hit(s, first)
 		if s.left <= 0.0:
-			s.dead = true
+			if not s.homeward and s.slot >= 0 and s.slot < 4 and s.src.alive and s.src.ability(s.slot).has("back"):
+				s.homeward = true
+				s.left = 30.0
+				s.hit.clear()
+			else:
+				s.dead = true
 		any_dead = any_dead or s.dead
 	if any_dead:
 		shots = shots.filter(func(x: Shot) -> bool: return not x.dead)

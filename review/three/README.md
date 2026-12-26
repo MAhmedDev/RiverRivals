@@ -156,7 +156,7 @@ Lamps and parasols thin out over heroes (left before, right after):
 
 ![First steps](first_steps.jpg)
 
-**Faces from the camera of a match.** Top before, bottom now, same moment. The heroes from Iquitos and Kinshasa were meant to lift their chins in a match, but it never reached their bones. Nor did Lorita's crest and tail, Shapi's ears and beckoning hand, Aurelia's curls, Merveille's rattle and Casimiro's breathing. Now all of it does. Signal also got a shorter peak and a panel further back (already so in the top row). Not better: Don Eusebio under his roof.
+**Faces from the camera of a match.** Top before, bottom now, same moment. The heroes from Iquitos and Kinshasa were meant to lift their chins in a match, but it never reached their bones. Nor did Lorita's crest and tail, Shapi's ears and beckoning hand, Aurelia's curls, Merveille's rattle and Casimiro's breathing. Now all of it does. Signal also got a shorter peak and a panel further back (already so in the top row). Left as they are on purpose: Casimiro asleep under his cap, Don Eusebio under his roof.
 
 ![Raised chins before and after](chins.jpg)
 

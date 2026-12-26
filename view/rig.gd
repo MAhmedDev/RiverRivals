@@ -155,7 +155,6 @@ var doorless := false           # Don Eusebio has set his front door down
 var door_w := 1.0
 var listening := false          # Lorita waits for them to say it
 var crest := 0.0
-var flap := 0.0
 var read_w := 0.0
 var news: MeshInstance3D
 var reaching := false           # the left arm is somewhere else, and very long (view/long_arm.gd)
@@ -168,7 +167,6 @@ var blink_at := 2.0
 var dart := Vector2.ZERO      # small restless movements of the eyes
 var dart_at := 0.0
 var stunned := false
-var rooted := false
 var channeling := false
 var dashing := false
 var dash_u := 0.0             # how far through the dash

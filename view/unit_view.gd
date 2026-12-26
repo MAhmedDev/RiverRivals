@@ -320,6 +320,8 @@ func _sync_hero(alpha: float, dt: float) -> void:
 		backwards = rig.st.dash == "hop" and u.dash_dir.dot(Vector2(cos(yaw), -sin(yaw))) < 0.25
 	rig.dashing = dash
 	rig.full = u.holds != null
+	if world and u.key == "zoraida":
+		rig.revs = u.revs
 	if world and u.key == "casimiro":
 		rig.dreaming = world.t >= u.wake_ready
 	if world and u.key == "eusebio":

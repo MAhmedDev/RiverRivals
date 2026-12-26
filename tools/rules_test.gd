@@ -30,6 +30,7 @@ func _init() -> void:
 	_parrot()
 	_house()
 	_captain()
+	_motor()
 	_registered()
 	_steps()
 	_taxi()
@@ -890,3 +891,48 @@ func _registered() -> void:
 		if not Lines.SAY.has(k): gaps.append(k + ": lines")
 		if not RigStyle.STYLE.has(k): gaps.append(k + ": pose")
 	ok("every hero stands in every list", gaps.is_empty(), ", ".join(gaps))
+
+## Zoraida: a motor that warms up on the way and then hits twice, and a dash that goes further over water.
+func _motor() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("zoraida", 0)
+	var foe := w.add_hero("gaetano", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	for i in 4:
+		me.ranks[i] = 1
+	me.mana = me.max_mana
+	me.pos = spot
+	me.warm_at = spot
+	foe.pos = w.map.settle(spot + Vector2(1.6, 0))
+	var hit := func() -> float:
+		foe.hp = foe.max_hp
+		w._attack_hit(me, foe, 60.0, false, 0.0)
+		return foe.max_hp - foe.hp
+	var cold: float = hit.call()
+	w._fire(me, 1, me.pos, null)
+	var warm: float = hit.call()
+	var again: float = hit.call()
+	ok("a warm motor hits twice, once", is_equal_approx(warm, cold * 1.45) and is_equal_approx(again, cold), str([cold, warm, again]))
+	foe.pos = w.map.settle(spot + Vector2(30, 0))
+	me.revs = 0.0
+	w.cmd_move(me, w.map.lane_point(1, 62.0))
+	for i in int(6.5 / World.DT):
+		w.step()
+	ok("walking warms it", me.revs >= 1.0, "%.2f" % me.revs)
+	var dry := 0.0
+	var wet := 0.0
+	for i in GameMap.W * GameMap.H:
+		var p := w.map._middle(i)
+		if not w.map.walkable(p):
+			continue
+		me.pos = p
+		for d: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+			var r := w.dash_range(me, me.ability(2), d)
+			if w.map.wet_way(p, p + d * 5.5) > 0.8:
+				wet = maxf(wet, r)
+			else:
+				dry = maxf(dry, r)
+	ok("the dash goes half as far again over water", is_equal_approx(dry, 5.5) and is_equal_approx(wet, 8.25), "%.2f, %.2f" % [dry, wet])
+	w.dispose()

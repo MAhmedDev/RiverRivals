@@ -1,30 +1,12 @@
-# Seven heroes to come
+# Six heroes to come
 
-Drawings and abilities only, no models yet. Eight of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), and Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`). Together with the twenty-three there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Nine of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), and Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`). Together with the twenty-four there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
 ## Iquitos, on the Amazon
 
 ![Iquitos, on the Amazon](iquitos.jpg)
-
-### Zoraida, Full Throttle
-
-<img src="zoraida.jpg" width="260" align="right" alt="Zoraida">
-
-*Top, fighter*
-
-Fastest river taxi between the market and anywhere. The boat gave up in August. The motor did not, so she took it along.
-
-- **Warm Motor** (always): Moving fills the motor. At full, the next attack hits twice, the second time for 45%. **New.**
-- **Q, Propeller**: Sweep the propeller low. Heals for each hero it catches. *damage 65/105/145/185/225, ready after 7/6.5/6/5.5/5 s.*
-- **W, Pull the Cord**: One pull, sometimes two. Faster feet and faster hands. *ready after 14/13/12/11/10 s.*
-- **E, Shortcut Through the Reeds**: Race ahead behind the motor. Over water it goes half as far again. *damage 55/90/125/160/195, ready after 13/12/11/10/9 s.* **New:** longer over water.
-- **R, Bow Wave**: Hold the propeller into the river, or the street, and send a wall of water down it. *damage 170/275/380, ready after 105/91/77 s.*
-
-Worth knowing: Pull the Cord before you go in, not once you are there. The motor needs a moment to get angry.
-
-<br clear="right">
 
 ### Shapi, This Way, Trust Me
 

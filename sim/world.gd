@@ -874,6 +874,9 @@ func _status(u: Unit) -> void:
 		slow = 0.0                            # he had not noticed
 		if (u.vis_mask >> (1 - u.team)) & 1 == 0:
 			haste += UNSEEN
+	if u.kind == Unit.Kind.HERO and u.passive() == "revs" and u.alive and t >= u.push_until:
+		u.revs = minf(1.0, u.revs + minf(u.pos.distance_to(u.warm_at), 1.0) / REVS)
+		u.warm_at = u.pos
 	if u.kind == Unit.Kind.HERO and u.passive() == "wet":
 		u.wet = _is_wet(u)
 	if u.kind == Unit.Kind.HERO and u.passive() == "rumour":
@@ -1240,6 +1243,7 @@ func _attack_hit(u: Unit, v: Unit, dmg: float, crit: bool, extra: float) -> void
 		return
 	dmg += extra
 	var magic := 0.0
+	var twice := false
 	if u.kind == Unit.Kind.HERO:
 		match u.passive():
 			"third_hit":
@@ -1261,6 +1265,10 @@ func _attack_hit(u: Unit, v: Unit, dmg: float, crit: bool, extra: float) -> void
 			"burn":
 				if v.kind == Unit.Kind.HERO:
 					add_effect(v, Unit.Fx.DOT, 3.0, (22.0 + 0.18 * u.ad) / 3.0, u)
+			"revs":
+				twice = u.revs >= 1.0
+				if twice:
+					u.revs = 0.0
 			"spellblade":
 				if u.spellblade:
 					u.spellblade = false
@@ -1286,6 +1294,9 @@ func _attack_hit(u: Unit, v: Unit, dmg: float, crit: bool, extra: float) -> void
 	var dealt := damage(u, v, dmg, "phys", {"attack": true, "crit": crit})
 	if magic > 0.0:
 		damage(u, v, magic, "magic", {})
+	if twice and v.alive:
+		dealt += damage(u, v, dmg * 0.45, "phys", {"attack": true, "crit": crit})
+		emit({"t": "twice", "u": u, "v": v})
 	if u.lifesteal > 0.0 and dealt > 0.0 and v.kind != Unit.Kind.TOWER:
 		heal(u, u, dealt * u.lifesteal, true)
 	if v.alive and v.kind == Unit.Kind.HERO and v.has_unique("thorns"):
@@ -1368,9 +1379,10 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			if u.rooted(t):
 				return       # caught during the wind-up
 			u.dash_dir = dir
-			u.dash_left = minf(a.range, maxf(1.5, aim.distance_to(u.pos)))
+			var most := dash_range(u, a, dir)
+			u.dash_left = minf(most, maxf(1.5, aim.distance_to(u.pos)))
 			if a.get("stop", false):
-				u.dash_left = a.range
+				u.dash_left = most
 			_begin_dash(u)
 			u.dash_slot = slot
 			u.dash_at = t
@@ -1384,6 +1396,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			var dur: float = a.dur
 			if a.has("shield"):
 				add_effect(u, Unit.Fx.SHIELD, dur, Heroes.val(a.shield, rk) + u.max_hp * a.get("shield_hp", 0.0), u)
+			if a.has("warm"):
+				u.revs = 1.0
 			if a.has("veil"):
 				u.paper = t + dur
 			if a.has("echo"):
@@ -1696,6 +1710,15 @@ func _step_shoves() -> void:
 	shoved = shoved.filter(func(v: Unit) -> bool: return v.push != Vector2.ZERO)
 
 ## Decides at the start whether this dash clears the walls in its way (see GameMap.hop) or keeps to the ground.
+const REVS := 18.0                 # Zoraida: metres that warm the motor
+
+## How far a charge can go that way. A boat motor likes water.
+func dash_range(u: Unit, a: Dictionary, dir: Vector2) -> float:
+	var r: float = a.range
+	if a.has("water") and map.wet_way(u.pos, u.pos + dir * r) > 0.8:
+		r *= float(a.water)
+	return r
+
 func _begin_dash(u: Unit) -> void:
 	var over := map.hop(u.pos, u.dash_dir, u.dash_left)
 	u.dash_over = over >= 0.0

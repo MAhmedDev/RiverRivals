@@ -152,6 +152,8 @@ var still_since := 0.0
 var unseen := false
 var ambush := -1.0             # until then the first hero he hits takes more
 var paper := -1.0              # until then he reads the paper and nobody can pick him out
+var warm_at := Vector2.ZERO
+var revs := 0.0                # Zoraida: how warm the motor is, 0 to 1
 var wake_ready := -INF         # Captain Casimiro: when the next stun may be slept through
 var sway_until := -1.0         # in his hammock: the first attack of a hero swings past
 var sway_by: Unit

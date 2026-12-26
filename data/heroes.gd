@@ -350,6 +350,20 @@ const DB := {
 			{"name": "Turning Over", "kind": "nova", "desc": "He turns over. Everybody beside him has to move.", "radius": 3.0, "cast": 0.2, "cd": [13, -1.0], "mana": [50, 0], "dmg": [60, 36], "hp": 0.02, "type": "magic", "push": [1.8, 0.3], "slow": [0.35, 1.25]},
 			{"name": "All Aboard", "kind": "zone", "desc": "A long blast on the horn. The night boat draws a wide ring round him for 5s: allies in it heal, enemies in it grow sleepy.", "self": true, "follow": true, "range": 0, "radius": 5.5, "dur": 5.0, "cast": 0.4, "cd": [115, -15], "mana": [100, 0], "dps": [35, 22], "ally_hps": [35, 21], "type": "magic", "slow": [0.35, 0.6]},
 		]},
+	"zoraida": {
+		"name": "Zoraida", "city": "iquitos", "title": "Full Throttle", "role": "steps", "style": "fighter",
+		"blurb": "Fastest river taxi between the market and anywhere. The boat gave up in August. The motor did not, so she took it along.",
+		"color": Color(1.0, 0.54, 0.23), "accent": Color(0.12, 0.66, 0.63),
+		"hp": [620, 102], "mana": [280, 36], "ad": [67, 3.8], "armor": [32, 4.2], "mr": [32, 1.8], "aspd": [0.70, 0.030],
+		"ms": 3.5, "range": 1.9, "hreg": 1.6, "mreg": 1.5,
+		"trick": "Walk before you fight. A motor that has come a long way hits twice.",
+		"passive": {"id": "revs", "name": "Warm Motor", "desc": "Moving fills the motor: 18 m, or one dash and a short run. At full, the next attack hits twice, the second time for 45%."},
+		"abilities": [
+			{"name": "Propeller", "kind": "cone", "desc": "Sweep the propeller low. Heals for each hero it catches.", "range": 3.8, "angle": 100, "cast": 0.25, "cd": [7, -0.5], "mana": [35, 3], "dmg": [65, 40], "ad": 0.85, "type": "phys", "heal_per": [30, 15]},
+			{"name": "Pull the Cord", "kind": "buff", "desc": "One pull, sometimes two. Faster feet and faster hands, and the motor is warm at once.", "cast": 0.0, "cd": [14, -1.0], "mana": [45, 0], "haste": [0.25, 3.0], "aspd": [0.25, 0.07], "dur": 4.0, "warm": true},
+			{"name": "Shortcut Through the Reeds", "kind": "dash", "desc": "Race ahead behind the motor. If the way leads through water it goes half as far again.", "range": 5.5, "speed": 17, "width": 0.8, "cd": [13, -1.0], "mana": [45, 0], "dmg": [55, 35], "ad": 0.55, "type": "phys", "water": 1.5},
+			{"name": "Bow Wave", "kind": "line", "desc": "Hold the propeller into the river, or the street, and send a wall of water down it.", "range": 14.0, "width": 2.2, "speed": 15, "pierce": true, "cast": 0.45, "cd": [105, -14], "mana": [100, 0], "dmg": [170, 105], "ad": 0.9, "type": "phys", "push": [3.0, 0.4], "slow": [0.4, 2.0]},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

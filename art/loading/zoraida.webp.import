@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl64lsk851sf3"
-path="res://.godot/imported/zoraida.webp-5de92485dd3bb26290218c8cf6d4dd60.ctex"
+uid="uid://t46mm7ndhbri"
+path.bptc="res://.godot/imported/zoraida.webp-3b0b5586e3d7d8130539acf61aa48542.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://art/cast/zoraida.webp"
-dest_files=["res://.godot/imported/zoraida.webp-5de92485dd3bb26290218c8cf6d4dd60.ctex"]
+source_file="res://art/loading/zoraida.webp"
+dest_files=["res://.godot/imported/zoraida.webp-3b0b5586e3d7d8130539acf61aa48542.bptc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=true
-compress/lossy_quality=0.95
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

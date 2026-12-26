@@ -135,7 +135,22 @@ def shoved_out(): return mix((0, thump(66, .3, .07) * 1.3), (0, noise(.10, 300, 
 def horn(d=1.7): x = t(d); e = np.minimum(1, x / .09) * np.minimum(1, (d - x) / .30); return sum(lp(2 * ((f * x * (1 + .002 * np.sin(2 * np.pi * 5 * x))) % 1) - 1, 900) * a_ for f, a_ in ((87.3, .5), (130.8, .4), (174.6, .28), (220.0, .16))) * e
 def lapping(): return mix((0, noise(.5, 300, 1500, .2) * .5), (.05, horn(.5) * .35))
 
-ALL = {f"atk_casimiro_{i + 1}": drag(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_casimiro_{i + 1}": bump(k) for i, k in enumerate((1.0, .88, 1.13))} | {
+# ---------------------------------------------------------------- Zoraida: a two-stroke motor, and what it does to water
+def motor(d, f0, f1, rough=.35):
+    x = t(d); f = f0 + (f1 - f0) * (x / d) ** .7; p = np.cumsum(f) / SR; saw = (p % 1); pulse = np.exp(-saw * 7) * (1 + rough * np.sin(2 * np.pi * p / 2)); return bp((pulse - pulse.mean()) + .25 * np.random.default_rng(7).normal(size=len(x)) * np.exp(-saw * 9), 90, 3200) * np.minimum(1, x / .015) * np.minimum(1, (d - x) / .06)
+def whirr(k): return lambda: mix((0, motor(.24, 70 * k, 118 * k) * .55), (.02, noise(.16, 300 * k, 1800 * k, .06) * .45))
+def blade(k): return lambda: mix((0, noise(.035, 900 * k, 5200, .008) * .8), (0, thump(108 * k, .16, .035)), *[(.022 * i, iron(640 * k, .10, .0006, .02, 8) * .35) for i in range(3)])
+def sweep(): return mix((0, motor(.42, 74, 150) * .7), (.06, noise(.30, 260, 1700, .13) * .6))
+def chop(): return mix((0, blade(.9)()), (.05, blade(1.05)() * .7), (0, thump(76, .24, .05)))
+def pull(): return mix((0, noise(.13, 600, 3000, .05) * .5), (.10, motor(.16, 46, 40) * .5), (.30, noise(.12, 700, 3400, .05) * .5), (.40, motor(.60, 48, 132) * .9))
+def started(): return motor(.40, 96, 120) * .8
+def race(): return mix((0, motor(.62, 90, 190) * .85), (.04, noise(.5, 500, 4200, .22) * .35))
+def rammed(): return mix((0, thump(72, .28, .06) * 1.2), (0, motor(.18, 170, 90) * .5), (0, noise(.06, 500, 3600, .014) * .7))
+def bow_wave(): return mix((0, motor(.9, 70, 210) * .7), (.24, noise(.8, 120, 1500, .34) * .8), (.30, thump(48, .5, .12) * 1.1))
+def drenched(): return mix((0, noise(.55, 240, 3800, .16) * .8), (0, thump(56, .4, .09) * 1.1))
+
+ALL = {f"atk_zoraida_{i + 1}": whirr(k) for i, k in enumerate((1.0, .92, 1.10))} | {f"hit_zoraida_{i + 1}": blade(k) for i, k in enumerate((1.0, .90, 1.12))} | {
+    "zoraida_q": sweep, "zoraida_q_hit": chop, "zoraida_w": pull, "zoraida_w_hit": started, "zoraida_e": race, "zoraida_e_hit": rammed, "zoraida_r": bow_wave, "zoraida_r_hit": drenched} | {f"atk_casimiro_{i + 1}": drag(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_casimiro_{i + 1}": bump(k) for i, k in enumerate((1.0, .88, 1.13))} | {
     "casimiro_q": let_go, "casimiro_q_hit": holds, "casimiro_w": sigh, "casimiro_w_hit": creak, "casimiro_e": rolls_over, "casimiro_e_hit": shoved_out, "casimiro_r": horn, "casimiro_r_hit": lapping} | {f"atk_eusebio_{i + 1}": clank(k) for i, k in enumerate((1.0, .91, 1.10))} | {f"hit_eusebio_{i + 1}": clout(k) for i, k in enumerate((1.0, .89, 1.12))} | {
     "eusebio_q": long_swing, "eusebio_q_hit": long_end, "eusebio_w": set_down, "eusebio_w_hit": knock, "eusebio_e": rumble, "eusebio_e_hit": roof_first, "eusebio_r": moving_in, "eusebio_r_hit": housewarming} | {f"atk_lorita_{i + 1}": fanned(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_lorita_{i + 1}": heard(k) for i, k in enumerate((1.0, .90, 1.11))} | {
     "lorita_q": insulted, "lorita_q_hit": ruffled, "lorita_w": pardon, "lorita_w_hit": said_back, "lorita_e": up_she_goes, "lorita_r": whole_market, "lorita_r_hit": all_heard} | {f"atk_kapi_{i + 1}": swat(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_kapi_{i + 1}": smack(k) for i, k in enumerate((1.0, .90, 1.10))} | {

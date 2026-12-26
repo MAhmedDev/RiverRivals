@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -283,6 +283,44 @@ def _(s):
 def _(s): s.put([limb((50, 20), (50, 100), w=(8, 9)), tape("M 14 76 C 18 110 82 110 86 76", 9, 11, 9), pts((4, 84), (12, 62), (28, 82)), pts((72, 82), (88, 62), (96, 84)), limb((30, 34), (70, 34), w=(7, 7))], "5a6684", fat=4, shine=.8); s.put(oval(50, 14, 9), "5a6684", cut=oval(50, 14, 4.4), fat=2.4, ink=1.2)
 @view("casimiro", "cup")
 def _(s): s.put(oval(76, 60, 13, 15), CAPW, cut=oval(76, 60, 6.6, 8.6), fat=3, low=CAPL); s.put(smooth((26, 36), (50, 30), (74, 36), (72, 78), (64, 88), (36, 88), (28, 78)), CAPW, fat=8, low=CAPL); s.put(oval(50, 37, 23.6, 7), "5a3018", fat=2, ink=1); s.put(star(50, 62, 8, 3.8, 6), NAVY_, fat=2, ink=.8)
+
+# ---------------------------------------------------------------- Zoraida: river taxi without the boat. Open life jacket, rolled jeans, rubber boots, goggles pushed up, a plait that is always behind her
+ZSK, ZLO, ZVEST, ZVLO, ZTEAL, ZTLO, ZHAIR, ZJEAN, ZJLO, ZBOOT = "b8713f", "7e4526", "ff7a1c", "c8421a", "1fa8a0", "0c6a74", "2a1a2a", "3a6cb4", "1e3c74", "3a2a3a"
+def grin(s, d0, d1, teeth="fffaf0", tongue=None):
+    """A mouth: the outline d0 filled dark, teeth along d1, a tongue."""
+    m = s.put(d0, "5a1020", ink=1.0, fat=3, shine=0, drop=False)
+    if tongue is not None: s.flat(tongue, "f0607a", 1, m)
+    if d1 is not None: s.flat(d1, teeth, 1, m)
+def z_leg(s, x, side=False):
+    s.put(limb((x, 72), (x, 88), (x, 101), w=(16, 13.4, 11)), ZJEAN, fat=6, low=ZJLO); s.put(box(x - 6.6, 95, x + 6.6, 100, 2), "8ab0e0", fat=2.4, ink=1, low=ZJLO); s.put(smooth((x - 7, 100), (x + 6, 100), (x + 9, 107), (x + 17, 111), (x + 17, 116), (x - 8, 116)) if side else smooth((x - 7, 100), (x + 7, 100), (x + 8.6, 110), (x + 8, 116), (x - 8, 116), (x - 8.6, 110)), ZBOOT, fat=4, shine=.7); s.flat(tape(pts((x - 8, 114.2), (x + (16.6 if side else 8), 114.2)), 1.7), ZVEST)
+def z_arm(s, k, back=False):
+    X = lambda x: 50 + k * (x - 50); s.put(limb((X(64), 47), (X(73), 59), (X(80), 71), w=(11, 9, 7)), ZSK, fat=5, low=ZLO)
+    if k == -1: s.put(limb((X(70.6), 56), (X(75.6), 63.6), w=(11, 10)), "ffd24a", fat=2, ink=1)
+    s.put(limb((X(81.4), 74), (X(83.6), 81), w=(8.4, 6)), ZSK, fat=4, low=ZLO); s.put(limb((X(78.4), 75), (X(77.4), 80), w=(3.6, 2.8)), ZSK, fat=2, ink=1.1, low=ZLO)
+def z_stripes(s, L): [s.flat(tape(d, 2.6), "ffe9a0", .95) for d in L]
+@view("zoraida", "front")
+def _(s):
+    [z_leg(s, x) for x in (41, 59)]; [z_arm(s, k) for k in (-1, 1)]; s.put(smooth((36, 46), (50, 42), (64, 46), (64, 58), (62, 70), (64, 80), (50, 83), (36, 80), (38, 70), (36, 58)), "fff4e4", fat=12, low="d8c4c8")
+    for k in (-1, 1): X = lambda x: 50 + k * (x - 50); s.put(smooth((X(54), 42), (X(65), 45.6), (X(68), 57), (X(66), 77), (X(55), 78.4), (X(54), 62)), ZVEST, fat=5, low=ZVLO); z_stripes(s, [f"M {X(54.6)} 56 L {X(67)} 55", f"M {X(55.4)} 69.6 L {X(66)} 69"])
+    s.put(box(44, 61, 56, 65.4, 1), "39405a", fat=1.6, ink=1); s.put(limb((50, 45), (50, 39), w=(9, 9)), ZLO, fat=4); s.put(smooth((35, 24), (39, 13), (50, 10), (61, 13), (65, 24), (62, 34), (56, 41), (50, 43), (44, 41), (38, 34)), ZSK, fat=11, low="9a5a32"); [s.put(oval(x, 28.6, 3, 4.2), ZSK, fat=2, ink=1.2) for x in (34.4, 65.6)]; [s.put(oval(x, 34.4, 1.6), "ffd24a", fat=1.2, ink=.8) for x in (34, 66)]
+    for x, d in ((43, 12), (57, -12)): lids(s, eye(s, x, 27.4, 3.7, (0, .1), iris="3a2214"), x, 27.4, 3.7, ZSK, .22, .10, d)
+    [s.put(tape(d, 1.4, 2.4, .8), ZHAIR, fat=1, ink=.5, drop=False) for d in ("M 37 21.6 L 46.6 23.8", "M 63 21.6 L 53.4 23.8")]; s.put(smooth((48, 28), (52, 28), (53.4, 33), (50, 34.4), (46.6, 33)), "c88050", fat=2, ink=.8, drop=False); grin(s, smooth((41.6, 35), (50, 36.8), (58.4, 35), (55, 40), (45, 40)), smooth((42.2, 35.2), (50, 36.8), (57.8, 35.2), (55.4, 37.6), (44.6, 37.6)))
+    s.put(smooth((34, 22), (36, 10), (50, 3), (64, 10), (66, 22), (60, 17), (50, 15), (40, 17)), ZTEAL, fat=6, low=ZTLO); s.put(limb((35, 17), (50, 12.4), (65, 17), w=(3, 3, 3)), "39405a", fat=1.4, ink=1); [s.put(oval(x, 13, 6, 4.8, d), "ffd070", fat=3, ink=1.4, shine=1) for x, d in ((43, -8), (57, 8))]
+@view("zoraida", "side")
+def _(s):
+    z_leg(s, 50, True); s.put(limb((38, 24), (31, 34), (30, 50), (34, 62), w=(8, 7.4, 2.6)), ZHAIR, fat=4, shine=.7); s.put(oval(32.4, 55, 3, 2.2, -14), "ffd24a", fat=1.6, ink=1)
+    s.put(smooth((40, 46), (50, 42), (59, 47), (63, 57), (60, 70), (62, 80), (50, 83), (39, 80), (39, 68), (37, 56)), "fff4e4", fat=12, low="d8c4c8"); s.put(smooth((42, 43), (55, 43), (62, 50), (65, 60), (63, 77), (50, 79), (38, 77), (37, 60), (38, 49)), ZVEST, fat=8, low=ZVLO); z_stripes(s, ["M 37.4 56 L 64 56", "M 38 69.6 L 63.4 69.6"])
+    s.put(limb((49, 45), (51, 39), w=(9, 9)), ZLO, fat=4); s.put(smooth((36, 24), (40, 12), (52, 10), (61, 14), (63, 24), (62, 34), (57, 41), (50, 42), (42, 38), (37, 32)), ZSK, fat=11, low="9a5a32"); lids(s, eye(s, 58, 27.4, 3.2, (.5, .1), iris="3a2214"), 58, 27.4, 3.2, ZSK, .22, .10, -12); s.put(tape("M 62.6 22 L 54 23.8", 1.4, 2.4, .8), ZHAIR, fat=1, ink=.5, drop=False); s.put(smooth((62, 27), (65, 31), (66.4, 33.6), (61.4, 34.4)), "c88050", fat=2, ink=.8); s.put(tape("M 62.6 36.4 C 59 38.8 56 38.4 54 36.4", 1.2), "6a1420", fat=.6, ink=.6, drop=False); s.put(oval(48.6, 28.6, 3.2, 4.4), ZSK, fat=2, ink=1.2, low=ZLO); s.put(oval(48.4, 34.6, 1.6), "ffd24a", fat=1.2, ink=.8)
+    s.put(smooth((35, 24), (36, 10), (50, 3), (62, 9), (64, 18), (54, 17), (46, 21), (40, 26)), ZTEAL, fat=6, low=ZTLO); s.put(smooth((37, 21), (31, 24), (27, 32), (35, 29)), ZTEAL, fat=3, low=ZTLO); s.put(limb((37, 18), (50, 14), (61, 12), w=(3, 3, 3)), "39405a", fat=1.4, ink=1); s.put(oval(62, 12, 3.6, 5, 14), "ffd070", fat=3, ink=1.4, shine=1)
+    s.put(limb((49, 48), (47, 60), (51, 72), w=(11, 9, 7)), ZSK, fat=5, low=ZLO); s.put(limb((51.8, 75), (53, 82), w=(8.4, 6)), ZSK, fat=4, low=ZLO); s.put(limb((55.4, 76), (56.8, 80.6), w=(3.6, 2.8)), ZSK, fat=2, ink=1.1, low=ZLO)
+@view("zoraida", "back")
+def _(s):
+    [z_leg(s, x) for x in (41, 59)]; [z_arm(s, k) for k in (-1, 1)]; s.put(smooth((36, 46), (50, 42), (64, 46), (64, 58), (62, 70), (64, 80), (50, 83), (36, 80), (38, 70), (36, 58)), "fff4e4", fat=12, low="d8c4c8"); s.put(smooth((35, 45.6), (50, 42), (65, 45.6), (68, 57), (66, 77), (50, 79), (34, 77), (32, 57)), ZVEST, fat=9, low=ZVLO); z_stripes(s, ["M 32.6 55.4 L 67.4 55.4", "M 33.8 69.4 L 66.2 69.4"])
+    s.put(smooth((35, 24), (39, 13), (50, 10), (61, 13), (65, 24), (62, 34), (56, 40), (50, 41), (44, 40), (38, 34)), ZHAIR, fat=9, shine=.6); [s.put(oval(x, 28.6, 3, 4.2), ZSK, fat=2, ink=1.2) for x in (34.4, 65.6)]; s.put(smooth((34, 24), (36, 10), (50, 3), (64, 10), (66, 24), (58, 29), (50, 30), (42, 29)), ZTEAL, fat=8, low=ZTLO); s.put(limb((35, 18), (50, 22), (65, 18), w=(3, 3, 3)), "39405a", fat=1.4, ink=1)
+    s.put(limb((50, 30), (50, 44), (50, 62), w=(9, 8, 3)), ZHAIR, fat=4, shine=.7); [s.flat(tape(f"M 45.6 {y} L 50 {y + 3} L 54.4 {y}", .5, 1, .5), "6a4a6a", .8) for y in (36, 41, 46, 51)]; s.put(oval(50, 55.6, 3.2, 2.2), "ffd24a", fat=1.6, ink=1); [s.put(smooth((50, 28), (50 + 8 * k, 27), (50 + 11 * k, 35), (50 + 3 * k, 31)), ZTEAL, fat=3, low=ZTLO) for k in (1, -1)]
+@view("zoraida", "motor")
+def _(s):
+    s.put(limb((66, 40), (12, 40), w=(3.4, 3)), STEEL, fat=2, low="7886a4", shine=.9); [s.put(turn(smooth((0, 0), (4, -3), (12, -4.6), (14, 0), (9, 4), (3, 3)), q, (0, 0), 1, (10, 40)), "ffc23a", fat=3, ink=1.1, low="d07a1a") for q in (80, 200, 320)]; s.put(oval(10, 40, 3.6), "e8543a", fat=3, ink=1.2, shine=.8); s.put(limb((66, 46), (54, 56), w=(3, 3.4)), "39405a", fat=1.6, ink=1); s.put(box(64, 30, 88, 52, 4), "e23a2a", fat=6, low="8a1420", shine=.6); [s.flat(box(67, y, 77, y + 1.6, .5), "3a0c14", .9) for y in (35, 38.6, 42.2, 45.8)]; s.put(box(66, 24, 82, 31, 2), "39405a", fat=3, ink=1.3); s.put(oval(83, 41, 4.8), "39405a", fat=2, ink=1.2, drop=False); s.put(oval(83, 41, 2), GOLD, fat=1.4, ink=.8, drop=False)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

@@ -12,7 +12,7 @@ LAYOUT = {
 }
 TEAMS = ("0", "1")
 EXPECTED = {
-    "heroes": {h + x for h in "gennaro concetta nunzia ciuccio fiammetta pasquale carmela gaetano rosaria pulcinella totonno munaciello assunta mimi sasa signal ngubu pelejo bufeo kapi lorita eusebio casimiro".split() for x in ("", "_hi")},
+    "heroes": {h + x for h in "gennaro concetta nunzia ciuccio fiammetta pasquale carmela gaetano rosaria pulcinella totonno munaciello assunta mimi sasa signal ngubu pelejo bufeo kapi lorita eusebio casimiro zoraida".split() for x in ("", "_hi")},
     "creatures": {c + t for c in "melee ranged siege tower core".split() for t in TEAMS}
         | {f"{w}-{t}" for t in ("iquitos", "kinshasa") for w in "sweeper signora player musician supporter strillone kid_a kid_b taxi customer".split()}
         | {c + t + x for c in ("melee", "ranged") for t in TEAMS for x in "bc"}

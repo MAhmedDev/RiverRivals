@@ -452,7 +452,7 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave"}
 
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
@@ -854,6 +854,10 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"twice":
+				if shown(e.v):
+					fx.sparks(e.v.pos, Color(1.0, 0.76, 0.24), 10, 5.5)
+					sfx.at("zoraida_q_hit", e.v.pos, 1.0, 1.25)
 			"slept":
 				if shown(e.u):
 					hud.numbers.append({"pos": e.u.pos, "s": "Zzz...", "c": Color(0.75, 0.90, 1.0), "t": -0.15, "z": 19, "dx": 0.0, "word": true})
@@ -1293,7 +1297,8 @@ func _sync_aim() -> void:
 	elif aim_slot >= 0 and a.kind in ["dash", "blink"]:
 		# Marks the landing spot by the same rule the match uses, walls included.
 		var to := ground_at(get_viewport().get_mouse_position()) - me.pos
-		var p := world.map.landing(me.pos, to.normalized(), r if a.get("stop", false) else clampf(to.length(), 1.5 if a.kind == "dash" else 0.0, r))
+		var reach := world.dash_range(me, a, to.normalized()) if a.kind == "dash" else r
+		var p := world.map.landing(me.pos, to.normalized(), reach if a.get("stop", false) else clampf(to.length(), 1.5 if a.kind == "dash" else 0.0, reach))
 		aim_mark.visible = true
 		aim_mark.scale = Vector3.ONE * 0.6
 		aim_mark.position = Vector3(p.x, 0.08, p.y)

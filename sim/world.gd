@@ -1861,7 +1861,6 @@ func _put_behind(u: Unit, a: Dictionary, v: Unit) -> void:
 
 const GRAND := 1.0      # how much further he reaches once everybody is looking
 
-## Three colours, never four, and never the same one twice: then the cane does not miss a thing.
 ## Three to five seconds after the last one: on the beat, and everybody near him plays along.
 const BEAT := Vector2(3.0, 5.0)
 func _beat(u: Unit) -> void:
@@ -1875,6 +1874,7 @@ func _beat(u: Unit) -> void:
 		add_effect(h, Unit.Fx.ASPD, 4.0, 0.12, u)
 	emit({"t": "beat", "u": u})
 
+## Three colours, never four, and never the same one twice: then the cane does not miss a thing.
 func _dressed(u: Unit, slot: int) -> void:
 	if u.worn.has(slot):
 		u.worn.clear()

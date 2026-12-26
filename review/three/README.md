@@ -63,7 +63,7 @@ What is weak about each stands beside the name. Their prices, strengths and joke
 
 ### Kinshasa
 
-**Mama Béa**: computer players neither aim throws at their oven nor use walls
+**Mama Béa**: computer players do not use walls
 
 ![Mama Béa](bea.jpg)
 
@@ -83,7 +83,7 @@ What is weak about each stands beside the name. Their prices, strengths and joke
 
 ![Merveille](merveille.jpg)
 
-**Tonton**: from behind the bass hides behind him; computer players do not wait for the beat
+**Tonton**: from behind the bass hides behind him
 
 ![Tonton](tonton.jpg)
 

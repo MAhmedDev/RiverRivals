@@ -533,7 +533,20 @@ func _worth_now(slot: int, a: Dictionary, target: Unit, d: float) -> bool:
 		return false
 	if me.key == "pasquale" and slot == 1 and not target.rooted(t) and me.ranks[2] > 0 and me.cd[2] - t < 1.0:
 		return false                                      # bind first, then thunder
+	if _off_beat():
+		return false
+	if a.has("over") and target.kind == Unit.Kind.HERO:        # whoever she throws lands behind her: that had better be our side
+		var home: Vector2 = world.map.fountain[me.team]
+		if me.pos.distance_to(home) > target.pos.distance_to(home) + 0.3 and target.hp_frac() > 0.3:
+			return false
 	return true
+
+## Tonton keeps the beat: an ability three to five seconds after the last, unless somebody is about to fall.
+func _off_beat() -> bool:
+	if me.passive() != "beat":
+		return false
+	var since := world.t - me.played_at
+	return since > 0.6 and since < World.BEAT.x and not friends.any(func(h: Unit) -> bool: return h.hp_frac() < 0.35)
 
 ## A sideways hop that keeps the target in reach and other enemies at a distance.
 func _hop_spot(target: Unit, r: float) -> Vector2:
@@ -832,6 +845,8 @@ func _support_allies() -> void:
 			continue
 		var a := me.ability(slot)
 		if a.kind != "ally":
+			continue
+		if _off_beat() and _sharp():
 			continue
 		var best: Unit = null
 		var bs := 0.0

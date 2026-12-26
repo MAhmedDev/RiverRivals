@@ -1617,6 +1617,11 @@ func _ability_hit(u: Unit, slot: int, v: Unit, dmg: float, light := false) -> vo
 		add_effect(v, Unit.Fx.STUN, a.stun, 1.0, u)
 	if a.has("root") and a.kind != "zone":      # a field stops everybody once: see _update_zones
 		add_effect(v, Unit.Fx.ROOT, a.root, 1.0, u)
+	if slot == 0 and u.passive() == "forecast" and v.kind == Unit.Kind.HERO and t < v.drenched:
+		v.drenched = -1.0
+		v.rain_from = t
+		add_effect(v, Unit.Fx.STUN, 0.75, 1.0, u)
+		_trick(u, v, "As forecast")
 	if a.has("turn") and v.kind == Unit.Kind.HERO and v.like == null:
 		v.turned = t + float(a.turn[1])
 		shove(v, v.facing * -float(a.turn[0]), a.turn[1])
@@ -1937,6 +1942,8 @@ func _update_zones() -> void:
 				var dps := _ability_power(z.src, z.slot, "dps")
 				for v in _hittable(z.team, z.pos, z.radius):
 					_ability_hit(z.src, z.slot, v, dps * 0.5)
+					if z.src.passive() == "forecast" and v.kind == Unit.Kind.HERO and v.like == null:
+						_rained_on(v)
 					var stop: float = z.src.ability(z.slot).get("root", 0.0)
 					if stop > 0.0 and v.alive and not z.caught.has(v.id):
 						z.caught[v.id] = true
@@ -2542,6 +2549,17 @@ func _lose_sight(v: Unit, team: int) -> void:
 	v.vis_mask &= ~bit
 
 const ASTRAY := 4.0
+
+## Aurelia's rain: whoever stays in it is soaked, and wet things and lightning do not go together.
+func _rained_on(v: Unit) -> void:
+	if t - v.rain_last > 0.75:
+		v.rain_from = t
+	v.rain_last = t
+	if v.alive and t - v.rain_from >= 1.5 - DT:
+		if t >= v.drenched:
+			emit({"t": "soaked", "u": v})
+		v.drenched = t + 4.0
+
 const SLIP := 1.2
 
 func _update_minion(m: Unit) -> void:

@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2j87y6kn3t68"
-path="res://.godot/imported/aurelia.webp-d7ae2d3df96f06e7337070a5d54e0d2f.ctex"
+uid="uid://5e1amhfkicrq"
+path.bptc="res://.godot/imported/aurelia.webp-1d203cc0f22fd9a105d132262c2fb272.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://art/cast/aurelia.webp"
-dest_files=["res://.godot/imported/aurelia.webp-d7ae2d3df96f06e7337070a5d54e0d2f.ctex"]
+source_file="res://art/loading/aurelia.webp"
+dest_files=["res://.godot/imported/aurelia.webp-1d203cc0f22fd9a105d132262c2fb272.bptc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=true
-compress/lossy_quality=0.95
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

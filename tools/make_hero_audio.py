@@ -165,7 +165,20 @@ def tripped(): return mix((0, twig(.7)), (0, thump(84, .24, .05) * 1.1), (.03, r
 def lamp_out(): d = .34; x = t(d); return mix((0, noise(d, 400, 2600)[:len(x)] * np.sin(np.pi * x / d) ** 1.5 * .8), (.30, thump(44, .8, .22) * 1.1), (.36, hollow(98, .8) * .5), (.55, chuckle(180, 5) * .6))
 def dark(): return mix((0, thump(50, .5, .12) * 1.2), (.02, noise(.4, 120, 900, .12) * .6), (.10, hollow(140, .3) * .5))
 
-ALL = {f"atk_shapi_{i + 1}": jab(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_shapi_{i + 1}": pricked(k) for i, k in enumerate((1.0, .88, 1.14))} | {
+# ---------------------------------------------------------------- Aurelia: water out of an umbrella, thunder that is on time, a jingle from the radio
+def splash(k, d=.22): return mix((0, noise(d, 500 * k, 3600 * k, d * .30) * .8), (.01, thump(210 * k, .10, .025) * .5), *[(.05 + .035 * i, drip(900 * k * (1 + .23 * i))) for i in range(3)])
+def drip(f, d=.07): x = t(d); return np.sin(2 * np.pi * (f + 900 * x / d * .5) * x) * np.exp(-x / .016) * .35
+def slosh(k): return lambda: mix((0, noise(.16, 300 * k, 1500 * k, .05) * .6), (.05, noise(.10, 1200 * k, 5000, .03) * .4))
+def wetted(k): return lambda: mix((0, splash(k)), (0, thump(130 * k, .12, .03) * .8))
+def crack(d=.7): return mix((0, noise(.05, 1800, 9000, .010) * 1.2), (.012, noise(.16, 500, 5000, .045) * .8), (.03, thump(58, d, .20) * 1.0), (.05, noise(d, 60, 420, d * .32) * .7))
+def crackle(): g = np.random.default_rng(3); return mix(*[(float(g.uniform(0, .38)), noise(.014, 2400, 9000, .004) * float(g.uniform(.2, .6))) for _ in range(16)])
+def shower(d=2.6, k=1.0): g = np.random.default_rng(11); x = t(d); e = np.minimum(1, x / .25) * np.minimum(1, (d - x) / .9); return mix((0, noise(d, 1500 * k, 7500, d * 9)[:len(x)] * e * .28), *[(float(g.uniform(.1, d - .4)), drip(float(g.uniform(700, 1700))) * .5) for _ in range(26)])
+def gust(d=.55): x = t(d); return mix((0, noise(d, 260, 2200, d * 9)[:len(x)] * np.sin(np.pi * x / d) ** 2 * 1.1), (.02, thump(92, .16, .04) * .9), (.03, noise(.05, 700, 3800, .014) * .7))
+def pip(f, d=.09): x = t(d); return np.sin(2 * np.pi * f * x) * np.minimum(1, x / .004) * np.minimum(1, (d - x) / .01) * .30
+def three(): return mix((0, pip(1000)), (.17, pip(1000)), (.34, pip(1000, .26)), (.44, crack(1.2) * .9), (.50, shower(2.8, .8) * 1.1))
+
+ALL = {f"atk_aurelia_{i + 1}": slosh(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_aurelia_{i + 1}": wetted(k) for i, k in enumerate((1.0, .88, 1.14))} | {
+    "aurelia_q": crackle, "aurelia_q_hit": crack, "aurelia_w": shower, "aurelia_w_hit": lambda: splash(.9), "aurelia_e": gust, "aurelia_e_hit": lambda: mix((0, thump(84, .2, .05)), (0, splash(.8) * .6)), "aurelia_r": three, "aurelia_r_hit": lambda: splash(.7, .30)} | {f"atk_shapi_{i + 1}": jab(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_shapi_{i + 1}": pricked(k) for i, k in enumerate((1.0, .88, 1.14))} | {
     "shapi_q": handful, "shapi_q_hit": turned_round, "shapi_w": like_me, "shapi_w_hit": not_him, "shapi_e": roots, "shapi_e_hit": tripped, "shapi_r": lamp_out, "shapi_r_hit": dark} | {f"atk_zoraida_{i + 1}": whirr(k) for i, k in enumerate((1.0, .92, 1.10))} | {f"hit_zoraida_{i + 1}": blade(k) for i, k in enumerate((1.0, .90, 1.12))} | {
     "zoraida_q": sweep, "zoraida_q_hit": chop, "zoraida_w": pull, "zoraida_w_hit": started, "zoraida_e": race, "zoraida_e_hit": rammed, "zoraida_r": bow_wave, "zoraida_r_hit": drenched} | {f"atk_casimiro_{i + 1}": drag(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_casimiro_{i + 1}": bump(k) for i, k in enumerate((1.0, .88, 1.13))} | {
     "casimiro_q": let_go, "casimiro_q_hit": holds, "casimiro_w": sigh, "casimiro_w_hit": creak, "casimiro_e": rolls_over, "casimiro_e_hit": shoved_out, "casimiro_r": horn, "casimiro_r_hit": lapping} | {f"atk_eusebio_{i + 1}": clank(k) for i, k in enumerate((1.0, .91, 1.10))} | {f"hit_eusebio_{i + 1}": clout(k) for i, k in enumerate((1.0, .89, 1.12))} | {

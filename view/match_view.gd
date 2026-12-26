@@ -456,7 +456,7 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop"}
 
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
@@ -544,6 +544,11 @@ func _sync_zones() -> void:
 				home.game = self
 				home.zone = z
 				add_child(home)
+			if Forecast.fits(z):
+				var sky := Forecast.new()
+				sky.game = self
+				sky.zone = z
+				add_child(sky)
 			if Showpiece.fits(z):
 				var show := Showpiece.new()
 				show.game = self
@@ -861,6 +866,9 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"soaked":
+				if shown(e.u):
+					fx.scraps(e.u.pos, "sea", 12, 3.4, 0.5)
 			"likeness":
 				if shown(e.v):
 					fx.scraps(e.v.pos, "shapi", 14, 3.6, 0.7)

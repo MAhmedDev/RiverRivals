@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -352,6 +352,36 @@ def _(s):
 @view("shapi", "lamp")
 def _(s):
     s.put(tape("M 40 28 C 30 6 70 6 60 28", 3), STEEL, fat=1.6, ink=1); s.put(box(30, 28, 70, 38, 3), "39405a", fat=3, ink=1.3); s.put(box(34, 37, 66, 82, 4), "ffe890", fat=8, ink=1.3, shine=.9); s.put(smooth((50, 46), (58, 62), (50, 74), (42, 62)), "ff8a2a", fat=4, ink=0); s.put(box(28, 81, 72, 93, 3), "39405a", fat=3, ink=1.3)
+
+# ---------------------------------------------------------------- Aurelia: a yellow raincoat like a bell, hair like a storm front, a barometer that always says rain
+USK, ULO, UCOAT, UCLO, UHAIR, UHLO, UBOOT, UBLO = "c98a5c", "9a5c3e", "ffd62e", "e8941a", "3a2230", "1c1024", "f0442e", "a81c28"
+def u_leg(s, x, side=False):
+    s.put(limb((x, 84), (x, 93), (x, 102), w=(9, 8, 7.4)), USK, fat=3.4, low=ULO); s.put(smooth((x - 7, 98), (x + 6, 98), (x + 8, 106), (x + 16, 110), (x + 16, 116), (x - 8, 116)) if side else smooth((x - 7, 98), (x + 7, 98), (x + 8, 108), (x + 8, 116), (x - 8, 116), (x - 8, 108)), UBOOT, fat=4.4, shine=.9, low=UBLO); s.put(box(x - 7.6, 97, x + 7, 100.4, 1.4), "ff7a5a", fat=1.6, ink=1, low=UBLO)
+def u_arm(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(62), 50), (X(72), 61), (X(79), 72), w=(12, 12, 12.6)), UCOAT, fat=5, low=UCLO, shine=.6); s.put(limb((X(80.6), 76), (X(82.6), 83), w=(8.2, 6)), USK, fat=4, low=ULO); s.put(limb((X(77.6), 77), (X(76.4), 82), w=(3.6, 2.8)), USK, fat=2, ink=1.1, low=ULO)
+def u_curls(s, L): [s.flat(tape(d, .3, 1, .3), "8a5a70", .8) for d in L]
+@view("aurelia", "front")
+def _(s):
+    [u_leg(s, x) for x in (42, 58)]; [u_arm(s, k) for k in (-1, 1)]; s.put([oval(33, 34, 13), oval(27, 22, 12), oval(37, 11, 12), oval(50, 8, 11), oval(63, 11, 12), oval(73, 22, 12), oval(67, 34, 13), oval(50, 24, 22)], UHAIR, fat=7, shine=.5, low=UHLO); u_curls(s, ["M 19 23 C 19 16 25 13 30 15", "M 32 6 C 36 3 42 4 44 7", "M 57 4 C 62 3 67 6 67 11", "M 22 34 C 21 39 26 44 31 43", "M 78 28 C 80 32 78 39 74 42"])
+    b = s.put(smooth((39, 47), (50, 44), (61, 47), (67, 66), (74, 86), (62, 91), (50, 92), (38, 91), (26, 86), (33, 66)), UCOAT, fat=13, low=UCLO, shine=.6); [s.flat(tape(d, .4, 1.4, .8), "b86a14", .6, b) for d in ("M 50 48 L 50 91", "M 38 68 C 36 76 33 82 32 88", "M 62 68 C 64 76 67 82 68 88")]; [s.put(oval(53.4, y, 1.9), UBOOT, fat=1.4, ink=.8, drop=False) for y in (60, 69, 78)]; s.put(smooth((60, 73), (69, 72), (70.6, 81), (61.4, 82.4)), "ffe26a", fat=2, ink=.9, drop=False)
+    s.put([smooth((38, 47), (50, 50), (47, 56), (36, 53)), smooth((62, 47), (50, 50), (53, 56), (64, 53))], "ffe26a", fat=2.4, ink=1); s.flat(tape("M 42 53 C 43 58 44 60 45 62", 1), "8a5a14"); s.flat(tape("M 57 53 C 54 58 49 60 45.6 62", 1), "8a5a14"); s.put(oval(45, 66, 5.6), "ffd24a", fat=2.4, ink=1.2, shine=.9); s.flat(oval(45, 66, 4), "fffaf0"); s.flat(pts((41.4, 66), (45, 62), (45, 66)), "8ac8ff"); s.flat(tape("M 45 66 L 42.8 63.8", 1), "e0202a")
+    s.put(smooth((35, 30), (37, 19), (50, 14), (63, 19), (65, 30), (61, 40), (50, 45.6), (39, 40)), USK, fat=11, low="b06e48"); [lids(s, eye(s, x, 28.6, 4, (.1, -.2), iris="5a3418"), x, 28.6, 4, "b87450", .12, 0, 0) for x in (42.6, 57.4)]; [s.put(tape(d, 1, 1.9, .7), UHAIR, fat=.8, ink=.4, drop=False) for d in ("M 37 22.4 C 40 19.6 44 19.8 46.4 21.6", "M 53.6 21.6 C 56 19.8 60 19.6 63 22.4")]
+    s.put(smooth((48, 29.6), (52, 29.6), (53.2, 34.4), (50, 36), (46.8, 34.4)), "d89a6c", fat=2.4, ink=.8, drop=False); grin(s, smooth((42.6, 37.4), (50, 39), (57.4, 37.4), (54, 42.4), (46, 42.4)), smooth((43, 37.6), (50, 39), (57, 37.6), (54.4, 40), (45.6, 40))); s.put([smooth((x - 1.8, 42), (x, 38.6), (x + 1.8, 42), (x, 45)) for x in (34.6, 65.4)], "8ae0ff", fat=1.4, ink=.8)
+@view("aurelia", "side")
+def _(s):
+    u_leg(s, 50, True); s.put([oval(30, 32, 13), oval(26, 20, 12), oval(36, 9, 12), oval(50, 7, 10.6), oval(60, 11, 9), oval(43, 36, 11), oval(44, 22, 19)], UHAIR, fat=7, shine=.5, low=UHLO); u_curls(s, ["M 17 21 C 18 14 24 11 28 13", "M 36 3 C 40 1 46 2 48 5", "M 20 34 C 19 39 25 44 30 42", "M 34 20 C 36 26 34 32 38 38"])
+    b = s.put(smooth((41, 47), (50, 44), (58, 48), (63, 64), (71, 86), (60, 91), (48, 92), (36, 90), (29, 85), (36, 64)), UCOAT, fat=13, low=UCLO, shine=.6); [s.flat(tape(d, .4, 1.4, .8), "b86a14", .6, b) for d in ("M 42 66 C 40 76 37 82 36 88", "M 58 66 C 60 76 63 82 64 88")]; s.put(smooth((42, 46), (56, 46), (61, 52), (52, 56), (41, 53)), "ffe26a", fat=2.4, ink=1); s.put(smooth((60, 62), (64, 62), (65, 69), (61.4, 70)), "ffd24a", fat=2, ink=1)
+    s.put(smooth((44, 30), (45, 18), (54, 13), (62, 18), (64.6, 28), (63.4, 37), (58, 44), (51, 44), (46, 38)), USK, fat=10, low="b06e48"); lids(s, eye(s, 59.4, 28.6, 3.4, (.5, -.1), iris="5a3418"), 59.4, 28.6, 3.4, "b87450", .12, 0, 0); s.put(tape("M 63.6 22.6 C 61 19.8 58 19.8 55.6 21.8", 1, 1.9, .7), UHAIR, fat=.8, ink=.4, drop=False); s.put(smooth((63, 28.6), (66.4, 32.6), (67.6, 35), (62.4, 36)), "d89a6c", fat=2.2, ink=.8); s.put(tape("M 63 38.4 C 60 41 57 40.6 55 38.4", 1.2), "6a1420", fat=.6, ink=.6, drop=False); s.put(smooth((46.4, 42), (48, 38.4), (49.6, 42), (48, 45)), "8ae0ff", fat=1.4, ink=.8)
+    s.put(limb((49, 51), (47, 62), (51, 73), w=(12, 12, 12.6)), UCOAT, fat=5, low=UCLO, shine=.6); s.put(limb((51.8, 77), (53, 84), w=(8.2, 6)), USK, fat=4, low=ULO); s.put(limb((55.4, 78), (56.8, 82.6), w=(3.6, 2.8)), USK, fat=2, ink=1.1, low=ULO)
+@view("aurelia", "back")
+def _(s):
+    [u_leg(s, x) for x in (42, 58)]; [u_arm(s, k) for k in (-1, 1)]; b = s.put(smooth((39, 47), (50, 44), (61, 47), (67, 66), (74, 86), (62, 91), (50, 92), (38, 91), (26, 86), (33, 66)), UCOAT, fat=13, low=UCLO, shine=.6); [s.flat(tape(d, .4, 1.4, .8), "b86a14", .6, b) for d in ("M 50 60 L 50 91", "M 38 68 C 36 76 33 82 32 88", "M 62 68 C 64 76 67 82 68 88")]; s.put(smooth((38, 47), (62, 47), (65, 54), (50, 58), (35, 54)), "ffe26a", fat=2.4, ink=1)
+    s.put([oval(33, 34, 13), oval(27, 22, 12), oval(37, 11, 12), oval(50, 8, 11), oval(63, 11, 12), oval(73, 22, 12), oval(67, 34, 13), oval(50, 37, 13), oval(50, 24, 22)], UHAIR, fat=8, shine=.5, low=UHLO); u_curls(s, ["M 19 23 C 19 16 25 13 30 15", "M 32 6 C 36 3 42 4 44 7", "M 57 4 C 62 3 67 6 67 11", "M 22 34 C 21 39 26 44 31 43", "M 78 28 C 80 32 78 39 74 42", "M 40 20 C 38 26 42 31 48 30", "M 58 24 C 62 28 60 35 55 37"])
+@view("aurelia", "umbrella")
+def _(s):
+    s.put(limb((50, 30), (50, 104), w=(3, 3)), "a8652f", fat=1.4, ink=1.1); s.put(tape("M 50 103 C 50 113 40 113 40 105", 3), "a8652f", fat=1.6, ink=1.1); u = s.put(smooth((12, 14), (22, 30), (50, 42), (78, 30), (88, 14), (69, 18), (50, 14), (31, 18)), "8a4ae0", fat=8, low="4a1a9a", shine=.5); folds(s, u, "3a1078", "M 20 16 C 28 28 40 36 50 41", "M 50 15 L 50 41", "M 80 16 C 72 28 60 36 50 41", w=1.4, a=.8); s.put(smooth((13, 14), (30, 10), (50, 8), (70, 10), (87, 14), (69, 18), (50, 15), (31, 18)), "7ad4ff", fat=2, ink=1, shine=.8)
+@view("aurelia", "cloud")
+def _(s):
+    s.put(limb((52, 60), (47, 80), (54, 100), w=(2.2, 2.2, 2.2)), RED, fat=1, ink=.9); s.put([oval(30, 42, 16), oval(48, 30, 19), oval(68, 38, 16), oval(52, 48, 20, 12), oval(80, 48, 11), oval(20, 50, 10)], "f4f8ff", fat=12, low="8a9cd0", shine=.4); [lids(s, eye(s, x, 41, 4, (-.4, .4)), x, 41, 4, "c8d4f0", .34, 0, t) for x, t in ((42, 14), (59, -14))]; s.flat(tape("M 44 54 C 48 50 53 50 57 54", 1.2, 1.7, 1.2), "2a3468")
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

@@ -16,7 +16,7 @@ const LEVELS := {
 const SKILL_ORDER := {
 	"gennaro": [0, 1, 2], "concetta": [0, 1, 2], "nunzia": [0, 2, 1], "ciuccio": [0, 1, 2], "fiammetta": [0, 1, 2],
 	"pasquale": [0, 1, 2], "carmela": [0, 1, 2], "gaetano": [0, 2, 1], "rosaria": [1, 2, 0], "pulcinella": [0, 1, 2],
-	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1]}
+	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1], "aurelia": [0, 1, 2]}
 
 var brain: TeamBrain
 var world: World
@@ -887,6 +887,9 @@ func _retreat() -> void:
 					return
 			elif a.get("drop", false) and me.hp_frac() < 0.35 and cd > 2.0:              # over the rooftops and gone
 				if world.cast(me, slot, me.pos + run * a.range):
+					return
+			elif a.kind == "cone" and a.has("push") and cd < a.range * 0.75:              # out of my face
+				if world.cast(me, slot, _predict(chaser, a.cast)):
 					return
 			elif a.kind == "zone" and a.range > 0.0 and a.has("root") and cd > 1.5:      # stops whoever follows
 				if world.cast(me, slot, _predict(chaser, a.cast + 0.2)):

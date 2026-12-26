@@ -32,6 +32,8 @@ func _init() -> void:
 	_captain()
 	_motor()
 	_likeness()
+	_rain()
+	_touches()
 	_registered()
 	_steps()
 	_taxi()
@@ -988,3 +990,68 @@ func _likeness() -> void:
 	me.pos = w.map.settle(foe.pos + Vector2(-2.0, 0))
 	ok("in the dark only a few steps", not far and w.can_target(foe, me))
 	w.dispose()
+
+## Aurelia: a second and a half in the rain, then the lightning stuns. Whoever steps out in time stays dry, and a gust pushes them away.
+func _rain() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("aurelia", 0)
+	var foe := w.add_hero("gaetano", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	for i in 4:
+		me.ranks[i] = 1
+	me.pos = spot
+	foe.pos = w.map.settle(spot + Vector2(3.0, 0))
+	var a: Dictionary = me.ability(1)
+	var rain := func(secs: float) -> void:
+		w.zones.clear()
+		w._add_zone(me, 1, foe.pos, a.radius, w.t + float(a.dur), false, false).next_tick = w.t
+		for i in int(secs / World.DT):
+			w._update_zones()
+			w.t += World.DT
+		w.zones.clear()
+	foe.hp = 9999.0
+	foe.max_hp = 9999.0
+	w._ability_hit(me, 0, foe, 1.0)
+	ok("lightning on somebody dry does not stun", foe.stun_until < w.t)
+	rain.call(1.2)
+	ok("a short shower soaks nobody", foe.drenched < w.t)
+	w.t += 3.0
+	rain.call(1.7)
+	ok("a second and a half in the rain does", foe.drenched > w.t)
+	w._ability_hit(me, 0, foe, 1.0)
+	ok("then the lightning stuns, once", is_equal_approx(foe.stun_until, w.t + 0.75) and foe.drenched < w.t, str(foe.stun_until - w.t))
+	var was := foe.pos.distance_to(me.pos)
+	foe.push = Vector2.ZERO
+	w._ability_hit(me, 2, foe, 1.0)
+	ok("a gust pushes away from her", foe.push.dot(foe.pos - me.pos) > 0.0 and was > 0.0, str(foe.push))
+	w.dispose()
+
+## What only one hero's body does really happens: once an early way out in the rig left six of them without it, and no still picture showed it.
+func _touches() -> void:
+	var size := func(key: String, bone: String, flag: String) -> float:
+		var r := Rig.make(key)
+		root.add_child(r)
+		r.set(flag, true)
+		for i in 20:
+			r.animate(0.05)
+		var k: float = r.sk.get_bone_pose_scale(r.id[bone]).x
+		r.free()
+		return k
+	for t: Array in [["aurelia", "lead2", "raining"], ["casimiro", "prop", "reaching"], ["eusebio", "prop_l", "doorless"], ["pelejo", "fore_l", "reaching"]]:
+		var k: float = size.call(t[0], t[1], t[2])
+		ok("what is somewhere else is not in the hand of " + t[0], k < 0.05, "%.2f" % k)
+	var z := Rig.make("zoraida")
+	root.add_child(z)
+	z.animate(0.05)
+	var was: Quaternion = z.sk.get_bone_pose_rotation(z.id.spin)
+	z.revs = 1.0
+	z.animate(0.05)
+	ok("her propeller turns", was.angle_to(z.sk.get_bone_pose_rotation(z.id.spin)) > 0.2)
+	z.free()
+	var s := Rig.make("shapi")
+	root.add_child(s)
+	s.animate(0.05)
+	ok("his lamp has its size", s.sk.get_bone_pose_scale(s.id.lamp).x > 1.4)
+	s.free()

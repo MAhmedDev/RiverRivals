@@ -168,6 +168,7 @@ func _bars() -> void:
 			elif u.rooted(hud.game.world.t): note = "ROOTED"
 			elif u.recall_end > 0.0: note = "returning"
 			elif u.turned > hud.game.world.t: note = "WRONG WAY"
+			elif u.drenched > hud.game.world.t: note = "SOAKED"
 			elif u.dim_until > hud.game.world.t: note = "IN THE DARK"
 			elif u.unseen or u.slip_until > hud.game.world.t: note = "UNSEEN"
 			elif u.like != null and u.team == hud.game.my_team: note = "NOT HIM"

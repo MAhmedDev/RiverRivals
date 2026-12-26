@@ -885,6 +885,24 @@ def p_thorns():
     for x, y, z, k in ((.10, .02, 0, 1.15), (-.10, .07, .17, .95), (-.06, -.05, -.18, 1.0), (-.30, .02, .07, .8), (-.28, .08, -.10, .75)): s.limb(V(x - .20 * k, y, z), V(x + .02, y, z * 1.05), .034 * k, .040 * k, d, "root", .006); s.limb(V(x, y, z * 1.05), V(x + .30 * k, y, z * 1.15), .040 * k, .004, t, "root", .006)
     s.limb(V(-.62, .04, .02), V(-.40, .05, .05), .012, .070, l, "root", .01, flat=(1, .25, 1)); s.limb(V(-.42, .05, .05), V(-.22, .05, .07), .070, .006, l, "root", .01, flat=(1, .25, 1)); return s, dict(voxel=.0105, faces=2200)
 ALL.update(p_thorns=(p_thorns, None))
+def p_drop():
+    """What was in the umbrella, on its way: one big drop and two that broke off, point backwards."""
+    s = Creature({}, floor=-9); w, h = s.mat((.30, .66, .94), GLASS, rough=.08, glow=.30), s.mat((.78, .94, 1.0), GLASS, rough=.08, glow=.45)
+    s.ball(V(.10, 0, 0), V(.17, .15, .15), w, "root", .03); s.limb(V(.06, 0, 0), V(-.42, .03, 0), .130, .010, w, "root", .04); s.ball(V(.17, .07, .06), V(.045, .035, .04), h, "root", .01)
+    for x, y, z, r in ((-.30, .10, .17, .070), (-.40, -.06, -.15, .055)): s.ball(V(x, y, z), V(r * 1.1, r, r), w, "root", .02); s.limb(V(x, y, z), V(x - .20, y + .01, z), r * .85, .006, w, "root", .02)
+    return s, dict(voxel=.0115, faces=1800)
+def p_cloud():
+    """The cloud that followed her home, at work. Its face looks along +X. It is not in the mood."""
+    s = Creature({}, floor=-9); c, u, d, w = s.mat((.80, .84, .93), CLOTH, rough=.95), s.mat((.46, .52, .70), CLOTH, rough=.95), s.mat((.06, .08, .17), CLOTH, rough=.5), s.mat((.96, .97, 1.0), STONE, rough=.2)
+    for x, y, z, r in ((0, .13, 0, .27), (.02, .06, .28, .21), (.02, .05, -.29, .215), (-.20, .08, .12, .22), (-.19, .06, -.15, .215), (.15, .02, .12, .175), (.15, .02, -.13, .175), (0, -.02, .46, .13), (0, -.02, -.46, .135), (-.03, .30, .10, .17)): s.ball(V(x, y, z), V(r, r * .92, r), c, "root", .05)
+    for x, z, r in ((0, 0, .26), (0, .26, .19), (0, -.27, .19)): s.ball(V(x, -.09, z), V(r, .07, r), u, "root", .03)
+    for k in (1, -1): s.ball(V(.278, .115, .092 * k), V(.030, .062, .056), w, "root", .004); s.ball(V(.302, .100, .086 * k), V(.014, .030, .026), d, "root", .002); s.limb(V(.312, .165, .036 * k), V(.290, .200, .150 * k), .017, .013, d, "root", .002)
+    P = [V(.310 - .9 * z * z, .012 - 3.2 * z * z, z) for z in np.linspace(-.075, .075, 7)]; [s.limb(P[i], P[i + 1], .0125, .0125, d, "root", .002) for i in range(6)]; return s, dict(voxel=.0150, faces=3600)
+def p_bolt():
+    """One flash, very exact: its point is on the ground at the middle, its top at about three and a half metres."""
+    s = Creature({}, floor=-9); y = s.mat((1.0, .93, .45), GLOW, rough=.3, glow=1.0); P = [V(0, 0, 0), V(.10, .75, 0), V(-.22, .92, 0), V(.06, 1.75, 0), V(-.24, 1.95, 0), V(.10, 2.75, 0), V(-.10, 2.88, 0), V(.12, 3.6, 0)]; w = [.006, .070, .055, .100, .075, .120, .090, .13]
+    [s.limb(P[i], P[i + 1], w[i], w[i + 1], y, "root", .01, flat=(1, 1, .55)) for i in range(7)]; s.limb(P[3], V(.48, 1.18, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); s.limb(P[5], V(.52, 2.10, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); return s, dict(voxel=.022, faces=1500)
+ALL.update(p_drop=(p_drop, None), p_cloud=(p_cloud, None), p_bolt=(p_bolt, None))
 def p_anchor():
     """Captain Casimiro's anchor on its way: the shank along X, the arms in front, lying flat."""
     s = Creature({}, floor=-9); m, r = s.mat((.24, .29, .40), METAL, rough=.4, metal=.5), s.mat((.78, .60, .34), CLOTH, rough=.85); s.limb(V(-.62, 0, 0), V(.30, 0, 0), .050, .068, m, "root", .02); A = np.linspace(-1.35, 1.35, 11); P = [V(.02 + .32 * np.cos(a), 0, .46 * np.sin(a)) for a in A]; w = np.interp(np.arange(11), [0, 5, 10], [.040, .076, .040])

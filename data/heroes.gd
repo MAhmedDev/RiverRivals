@@ -378,6 +378,20 @@ const DB := {
 			{"name": "Through the Roots", "kind": "dash", "desc": "Under one tree, out of another. Nobody can pick him out down there, and under a wall he gets half as far again.", "range": 5.5, "speed": 18, "width": 0.7, "cd": [13, -1.1], "mana": [45, 0], "dmg": [50, 30], "ad": 0.5, "type": "phys", "roots": 1.45},
 			{"name": "Lost by Lamplight", "kind": "nova", "desc": "Blow out the lamp. Every hero near him sees only a few steps for 3s, and he is quick in the dark.", "range": 0.0, "radius": 6.0, "cast": 0.3, "cd": [100, -14], "mana": [100, 0], "dmg": [130, 85], "ad": 0.7, "type": "magic", "haste": [0.35, 3.0], "dim": 3.0},
 		]},
+	"aurelia": {
+		"name": "Aurelia", "city": "iquitos", "title": "Rain at Three", "role": "mid", "style": "mage",
+		"blurb": "She reads the weather on the radio. It has rained every day at three for nineteen years, and every day she says it as if it were news. The cloud followed her home in March.",
+		"color": Color(0.54, 0.85, 1.0), "accent": Color(1.0, 0.84, 0.18),
+		"hp": [540, 88], "mana": [410, 50], "ad": [51, 3.0], "armor": [22, 3.6], "mr": [30, 1.4], "aspd": [0.61, 0.018],
+		"ms": 3.35, "range": 5.5, "hreg": 1.2, "mreg": 2.3,
+		"trick": "Put the shower where they want to go, then the lightning where they stand.",
+		"passive": {"id": "forecast", "name": "As Forecast", "desc": "A hero who stands in her rain for 1.5s is soaked for 4s: her next flash of lightning stuns them for 0.75s."},
+		"abilities": [
+			{"name": "Scattered Lightning", "kind": "blast", "desc": "One small, very exact flash.", "range": 9.5, "radius": 1.5, "delay": 0.45, "cast": 0.2, "cd": [6, -0.5], "mana": [50, 5], "dmg": [85, 48], "ap": 0.7, "type": "magic", "core": [0.5, 1.25]},
+			{"name": "Local Showers", "kind": "zone", "desc": "Send the cloud ahead. It rains there for 4s and the street turns slippery.", "range": 9.0, "radius": 2.6, "dur": 4.0, "cast": 0.2, "cd": [12, -0.9], "mana": [65, 5], "dps": [22, 14], "ap": 0.16, "type": "magic", "slow": [0.25, 0.6]},
+			{"name": "Gusts From the East", "kind": "cone", "desc": "Turn the umbrella round and open it.", "range": 5.0, "angle": 70, "cast": 0.2, "cd": [15, -1.2], "mana": [60, 0], "dmg": [50, 30], "ap": 0.35, "type": "magic", "push": [3.0, 0.35]},
+			{"name": "Three O'Clock", "kind": "zone", "desc": "Exactly on time. A downpour over half a street, with lightning in it.", "range": 11.0, "radius": 5.0, "dur": 5.0, "cast": 0.4, "cd": [110, -15], "mana": [100, 0], "dps": [70, 42], "ap": 0.22, "type": "magic", "slow": [0.35, 0.6]},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

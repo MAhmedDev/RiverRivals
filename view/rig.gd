@@ -141,6 +141,9 @@ var end_w := 0.0
 var reading := false            # Kapi behind his newspaper
 var bare := false               # and without his coat
 var stripped := 0.0
+var from_above := false        # in a match: chins up, or caps, leaves and curls hide every face
+var raining := false           # Aurelia: the cloud is at work, not on its lead
+var cloud_w := 1.0
 var beckoning := false         # somebody like Shapi: waves people over
 var revs := 0.0                 # Zoraida: how warm the motor is
 var spun := 0.0
@@ -295,7 +298,7 @@ func _make_arms() -> void:
 
 ## Joints that no pose moves are cloth, hair, straps and tails: found by following the bones, so new ones need no code.
 func _make_chains() -> void:
-	var known := (["spin"] if key == "zoraida" else ["ear_r", "ear_l", "lamp"] if key == "shapi" else ["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
+	var known := (["spin"] if key == "zoraida" else ["ear_r", "ear_l", "lamp"] if key == "shapi" else ["hair", "lead2", "cloud"] if key == "aurelia" else ["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
 	var limb := RegEx.create_from_string("^(clav|arm|armtwist|fore|foretwist|hand|leg|legtwist|shin|foot|toe|eye|lid|brow|thumb\\d|index\\d|middle\\d|ring\\d|pinky\\d)_[rl]$")
 	var loose := func(n: String) -> bool: return not known.has(n) and not n.begins_with("wear") and limb.search(n) == null and not n.begins_with("shard") and not n.begins_with("page")
 	for n: String in id:
@@ -1020,6 +1023,9 @@ func _person(dt: float) -> void:
 	_arms(dt, p, breathe)
 	if key == "shapi":
 		_face("lamp", _euler(0, 0, 6.0 * sin(clock * 2.6)))      # it hangs, whatever the hand does
+	if key == "aurelia":             # the cloud floats upright over her hand, comes along late, and is in no hurry
+		_face("lead2", _euler(0, 0, 7.0 * sin(clock * 0.9) + 26.0 * moving))
+		_face("cloud", _euler(0, 14.0 * sin(clock * 0.7), 4.0 * sin(clock * 1.3)))
 	if own and at_ease > 0.0:
 		var bend: float = own.get("fold", 0.0) * at_ease
 		var round_: float = own.get("tw", 0.0) * at_ease
@@ -1221,7 +1227,7 @@ func _arms(dt: float, p: float, breathe: float) -> void:
 			re = lerpf(58.0, 50.0, go)
 			l = Vector3(lerpf(34.0, 24.0, go), 0, lerpf(8.0, swing * 0.8, go))
 			le = lerpf(82.0, 96.0, go)
-		"parcel":                                        # a parcel hangs from the right hand, the left one is in no hurry either
+		"parcel", "tray":                                # a parcel hangs from the right hand, the left one is in no hurry either
 			r = Vector3(16.0, 0, lerpf(20.0, 24.0, go) - swing * 0.35)
 			re = lerpf(46.0, 54.0, go)
 			l = Vector3(14.0, 0, swing * 0.9)
@@ -1467,6 +1473,7 @@ func _weapon(dt: float) -> void:
 		"cane": e = Vector3(sway * 0.6, 0, -4.0 + sin(phase * TAU) * 14.0 * go + sway * 0.5)
 		"lamp": e = Vector3(sway * 0.6, 0, lerpf(-4.0, -16.0, go) + sway)
 		"trail": e = Vector3(0, 0, lerpf(-8.0, 60.0, go) + sway)
+		"tray": e = Vector3(15.0 + sway * 0.5, 0, sin(phase * TAU) * 7.0 * go + sway * 0.4 + 5.0 * go)      # full to the brim: level, and away from her
 		"parcel": e = Vector3(sin(clock * 1.3) * 2.0, 0, sin(phase * TAU - 0.9) * 20.0 * go + sway * 0.6 - 10.0 * go)      # it swings after him
 		"gun":
 			var low := 1.0 - _aiming()
@@ -1563,8 +1570,6 @@ func _face_and_eyes(dt: float) -> void:
 	if dart_at <= 0.0:
 		dart_at = randf_range(0.5, 2.4)
 		dart = Vector2(randf_range(-6.0, 6.0), randf_range(-3.0, 2.0))
-	if not id.has("eye_r") and not id.has("jaw"):
-		return
 	var load_ := atk_w * (1.0 if swing_t < swing_wind else 0.0) + cst_w * (1.0 if cast_t < cast_len else 0.0)
 	var blow := atk_w * _ease(swing_wind * 0.8, swing_wind, swing_t) + cst_w * _ease(cast_len * 0.8, cast_len, cast_t)
 	var dead := _ease(0.05, 0.5, dead_t)
@@ -1596,8 +1601,13 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * maxf(0.01, 1.0 - read_w))
 		var leg := maxf(0.0, -_mule_foot().x) / 0.62       # for the blink of the kick the leg is as long as the ability reaches
 		sk.set_bone_pose_scale(id.leg_r, Vector3(1.0 + 0.55 * leg, 1.0 + 1.5 * leg, 1.0 + 0.55 * leg))
+	if key == "aurelia":
+		cloud_w = move_toward(cloud_w, 0.0 if raining else 1.0, dt * 4.0)
+		sk.set_bone_pose_scale(id.lead2, Vector3.ONE * maxf(0.01, cloud_w))
+		_add("hair", 1.6 * sin(clock * 1.9), 0, 1.6 * sin(clock * 2.3) + 3.0 * moving * sin(clock * 9.0))
+		_add("head", 0, 0, -19.0 if from_above and dead_t < 0.0 else 0.0)
 	if key == "shapi":               # ears that turn by themselves, and a lamp that swings
-		_add("head", 0, 0, -20.0 if dead_t < 0.0 and not dashing else 0.0)      # his chin up, so that the grin can be seen from above
+		_add("head", 0, 0, -20.0 if from_above and dead_t < 0.0 and not dashing else 0.0)      # his chin up, so that the grin can be seen from above
 		sk.set_bone_pose_scale(id.lamp, Vector3.ONE * 1.45)
 		_add("ear_r", 0, 7.0 * sin(clock * 1.7) + 12.0 * maxf(0.0, sin(clock * 0.9) - 0.86) * 7.0, 0)
 		_add("ear_l", 0, -7.0 * sin(clock * 1.9 + 1.0) - 12.0 * maxf(0.0, sin(clock * 0.8 + 2.0) - 0.86) * 7.0, 0)
@@ -1615,7 +1625,7 @@ func _face_and_eyes(dt: float) -> void:
 		bubble = move_toward(bubble, 1.0 if dreaming else 0.0, dt * (0.8 if dreaming else 12.0))
 		sk.set_bone_pose_scale(id.hair, Vector3.ONE * maxf(0.01, bubble * (0.72 + 0.42 * sin(clock * 1.5))))
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * (0.01 if reaching else 1.0))
-		_add("head", 0, 0, (-24.0 + 4.0 * sin(clock * 1.5 + 0.6)) * (1.0 if dead_t < 0.0 else 0.0))      # thrown back, so that the face can be seen from above
+		_add("head", 0, 0, ((-24.0 if from_above else -6.0) + 4.0 * sin(clock * 1.5 + 0.6)) * (1.0 if dead_t < 0.0 else 0.0))      # thrown back, so that the face can be seen from above
 	if key == "eusebio":             # the door is on his arm, or it is in the street
 		door_w = move_toward(door_w, 0.0 if doorless else 1.0, dt * (14.0 if doorless else 4.0))
 		sk.set_bone_pose_scale(id.prop_l, Vector3.ONE * maxf(0.01, door_w))
@@ -1639,6 +1649,8 @@ func _face_and_eyes(dt: float) -> void:
 		_face("head", (turned.get("head", Quaternion.IDENTITY) as Quaternion) * _euler(0, 0, 40.0 * gape))
 		cheeks = lerpf(cheeks, 1.0 if full else 0.0, 1.0 - exp(-dt * 14.0))
 		sk.set_bone_pose_scale(id.jaw, Vector3(1.0 + 0.05 * cheeks, 1.0 + 0.30 * cheeks, 1.0 + 0.22 * cheeks))
+	if not id.has("eye_r") and not id.has("jaw"):        # only from here on: what comes above is for everybody
+		return
 	_turn("jaw", _euler(0, 0, -clampf(face.jaw, 0.0, 50.0 if key == "ngubu" else 26.0)))
 	var side_look := clampf(rad_to_deg(look - head_yaw) + dart.x, -30.0, 30.0) * (1.0 - dead)
 	var up_look := clampf(rad_to_deg(look_up) + dart.y, -24.0, 18.0) * (1.0 - dead)

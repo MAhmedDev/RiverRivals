@@ -1,30 +1,8 @@
-# Five heroes to come
+# Four heroes to come
 
-Drawings and abilities only, no models yet. Ten of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), and Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`). Together with the twenty-five there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Eleven of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`), and Aurelia, who reads the weather ([drawing](aurelia.jpg), `tools/blender/aurelia.py`). Together with the twenty-six there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
-
-## Iquitos, on the Amazon
-
-![Iquitos, on the Amazon](iquitos.jpg)
-
-### Aurelia, Rain at Three
-
-<img src="aurelia.jpg" width="260" align="right" alt="Aurelia">
-
-*Middle, mage*
-
-She reads the weather on the radio. It has rained every day at three for nineteen years, and every day she says it as if it were news. The cloud followed her home in March.
-
-- **As Forecast** (always): Whoever stands in her rain for 1.5s is soaked: her next lightning on them stuns for 0.75s. **New.**
-- **Q, Scattered Lightning**: One small, very exact flash. *damage 85/133/181/229/277, ready after 6/5.5/5/4.5/4 s.*
-- **W, Local Showers**: Send the cloud ahead. It rains there for 4s and the street turns slippery. *damage per second 22/36/50/64/78, ready after 12/11.1/10.2/9.3/8.4 s.*
-- **E, Gusts From the East**: Turn the umbrella round and open it. *damage 50/80/110/140/170, ready after 15/13.8/12.6/11.4/10.2 s.*
-- **R, Three O'Clock**: Exactly on time. A downpour over half a street, with lightning in it. *damage per second 70/112/154, ready after 110/95/80 s.*
-
-Worth knowing: Put the shower where they want to go, then the lightning where they stand.
-
-<br clear="right">
 
 ## Kinshasa, on the Congo
 

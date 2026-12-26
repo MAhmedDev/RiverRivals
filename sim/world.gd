@@ -1368,7 +1368,7 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 		"cone":
 			var half := deg_to_rad(a.angle) * 0.5 + 0.12      # the edge counts when it clips a body
 			emit({"t": "cone", "u": u, "slot": slot, "dir": dir})
-			for v in _hittable(u.team, u.pos, float(a.range)):
+			for v in _hittable(u.team, u.pos, float(a.range)) if not a.has("over") else _to_lift(u, a, dir, half):
 				if absf(dir.angle_to(v.pos - u.pos)) <= half or v.pos.distance_to(u.pos) < 1.0:
 					var mult := 1.0
 					if a.has("tip") and v.pos.distance_to(u.pos) >= a.range * a.tip[0]:
@@ -1378,6 +1378,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 						mult *= a.from_dash
 						_trick(u, v, "Running swing")
 					_ability_hit(u, slot, v, _ability_power(u, slot, "dmg") * mult)
+					if a.has("over") and v.alive and v.inside == null:
+						_put_behind(u, a, v)
 					if a.has("far_slow") and v.alive and v.pos.distance_to(u.pos) >= a.range * a.far_slow[0]:
 						add_effect(v, Unit.Fx.SLOW, a.slow[1], a.far_slow[1], u)
 						_trick(u, v, "The long end")
@@ -1389,7 +1391,12 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			u.dash_left = minf(most, maxf(1.5, aim.distance_to(u.pos)))
 			if a.get("stop", false):
 				u.dash_left = most
+			var whole := u.dash_left
 			_begin_dash(u)
+			u.sprung = false
+			if a.has("bounce"):                   # no way over a wall, but one back
+				u.dash_over = false
+				u.dash_left = whole
 			if a.has("roots"):                    # down there nobody can pick him out
 				u.paper = t + u.dash_left / float(a.speed)
 			u.dash_slot = slot
@@ -1755,7 +1762,9 @@ func _step_dash(u: Unit) -> void:
 	u.pos += u.dash_dir * step
 	if not u.dash_over:
 		u.pos = map.settle(u.pos)      # slides along walls, and ends when a wall stops it
-		if u.pos.distance_to(from) < step * 0.3:
+		if a.has("bounce") and not u.sprung and u.pos.distance_to(from + u.dash_dir * step) > step * 0.35:
+			_off_the_ropes(u, a, from + u.dash_dir * step)
+		elif u.pos.distance_to(from) < step * 0.3:
 			u.dash_left = 0.0
 			emit({"t": "bump", "u": u, "dir": u.dash_dir})
 	u.facing = u.dash_dir
@@ -1770,7 +1779,7 @@ func _step_dash(u: Unit) -> void:
 				continue
 			var met := a.has("carry") and v.kind == Unit.Kind.HERO and not u.dash_hit.any(func(id: int) -> bool: return id < 0)
 			u.dash_hit.append(v.id)
-			_ability_hit(u, u.dash_slot, v, _ability_power(u, u.dash_slot, "dmg"))
+			_ability_hit(u, u.dash_slot, v, _ability_power(u, u.dash_slot, "dmg") * (float(a.get("bounce", 1.0)) if u.sprung else 1.0))
 			if met and v.alive:                   # the first one comes along on the roof; -1 says that it is taken
 				u.dash_hit.append(-1)
 				shove(v, u.dash_dir * (u.dash_left + float(a.carry)) * (0.5 if v.passive() == "sturdy" else 1.0), u.dash_left / float(a.speed) + 0.18)
@@ -1781,6 +1790,43 @@ func _step_dash(u: Unit) -> void:
 		u.dash_left = 0.0
 		u.pos = map.clamp_walk(u.pos)
 		_after_dash(u)
+
+## A wall is a rope: whoever runs into it comes back the way a ball would, and can hit everybody once more.
+func _off_the_ropes(u: Unit, a: Dictionary, wanted: Vector2) -> void:
+	var out := (u.pos - wanted).normalized()
+	u.dash_dir = u.dash_dir.bounce(out).normalized() if out != Vector2.ZERO else -u.dash_dir
+	u.dash_left = float(a.range) * 0.9
+	u.dash_hit.clear()
+	u.sprung = true
+	emit({"t": "ropes", "u": u, "dir": u.dash_dir})
+
+## Whom Mama Béa picks up: one only, the nearest hero, or else the nearest of the others.
+func _to_lift(u: Unit, a: Dictionary, dir: Vector2, half: float) -> Array[Unit]:
+	var best: Unit = null
+	for v in _hittable(u.team, u.pos, float(a.range)):
+		if absf(dir.angle_to(v.pos - u.pos)) > half and v.pos.distance_to(u.pos) >= 1.0 or v.key in ["siren", "mountain"]:
+			continue
+		var hero := v.kind == Unit.Kind.HERO
+		if best == null or hero and best.kind != Unit.Kind.HERO or hero == (best.kind == Unit.Kind.HERO) and v.pos.distance_to(u.pos) < best.pos.distance_to(u.pos):
+			best = v
+	var out: Array[Unit] = []
+	if best != null:
+		out.append(best)
+	return out
+
+func _put_behind(u: Unit, a: Dictionary, v: Unit) -> void:
+	var way := (v.pos - u.pos).normalized()
+	v.toss_at = t
+	v.toss_until = t + float(a.over[1])
+	shove(v, u.pos - way * float(a.over[0]) - v.pos, a.over[1])
+
+## Everybody else who is watching, friend or rival.
+func crowd(u: Unit) -> int:
+	var n := 0
+	for h in heroes:
+		if h != u and h.alive and h.pos.distance_to(u.pos) < 8.0:
+			n += 1
+	return n
 
 ## Orders given during a dash start when it ends; a walk from before it is forgotten.
 func _after_dash(u: Unit) -> void:
@@ -2025,6 +2071,8 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				src.astray = -1.0
 				amount *= 1.12
 				_trick(src, dst, "Behind you")
+			if src.passive() == "crowd":
+				amount *= 1.0 + 0.03 * crowd(src)
 			if src.passive() == "execute" and dst.hp_frac() < 0.45:
 				amount *= 1.14
 			if dst.kind == Unit.Kind.MONSTER and src.role == "alleys" and not info.has("smite"):
@@ -2102,6 +2150,8 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				src.last_combat = t
 				if src.role == "alleys" and not info.has("dot"):
 					heal(src, src, amount * 0.09, true)
+		if src.kind == Unit.Kind.HERO and src.passive() == "crowd" and dst.kind != Unit.Kind.TOWER and dst.kind != Unit.Kind.CORE:
+			heal(src, src, amount * 0.01 * crowd(src), true)
 		if src.kind == Unit.Kind.HERO:
 			src.reveal_until = maxf(src.reveal_until, t + 0.8)
 	emit({"t": "dmg", "v": dst, "u": src, "amount": amount, "type": type, "crit": info.get("crit", false), "slot": info.get("slot", -1)})

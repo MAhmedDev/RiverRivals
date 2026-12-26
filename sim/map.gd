@@ -448,6 +448,13 @@ func landing(from: Vector2, dir: Vector2, dist: float) -> Vector2:
 		from = q
 	return from
 
+## The last free place that way, never over a wall.
+func up_to_wall(from: Vector2, dir: Vector2, dist: float) -> Vector2:
+	var far := 0.0
+	while far < dist and walkable(from + dir * (far + 0.25)):
+		far += 0.25
+	return from + dir * minf(far, dist)
+
 ## True when no wall lies between a and b (used for sight).
 func clear_line(a: Vector2, b: Vector2) -> bool:
 	var d := b - a

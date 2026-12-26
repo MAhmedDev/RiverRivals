@@ -1,30 +1,12 @@
-# Four heroes to come
+# Three heroes to come
 
-Drawings and abilities only, no models yet. Eleven of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`), and Aurelia, who reads the weather ([drawing](aurelia.jpg), `tools/blender/aurelia.py`). Together with the twenty-six there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Twelve of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`), Aurelia, who reads the weather ([drawing](aurelia.jpg), `tools/blender/aurelia.py`), and Mama Béa, undefeated since Sunday ([drawing](bea.jpg), `tools/blender/bea.py`). Together with the twenty-seven there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
 ## Kinshasa, on the Congo
 
 ![Kinshasa, on the Congo](kinshasa.jpg)
-
-### Mama Béa, Undefeated Since Sunday
-
-<img src="bea.jpg" width="260" align="right" alt="Mama Béa">
-
-*Top, fighter*
-
-On weekdays she sells cloth. On Sundays the ring is set up in the street, the band starts, and she takes on anybody who has ever asked for a discount.
-
-- **Listen to That Crowd** (always): For every hero near her, friend or rival, she hits 3% harder and heals 1% of what she deals. **New.**
-- **Q, Slap Heard in Brazzaville**: Open hand, long wind-up, wide arc. *damage 75/119/163/207/251, ready after 7/6.5/6/5.5/5 s.*
-- **W, Over My Shoulder**: Pick up the hero in front of her and put them down behind her. *damage 70/112/154/196/238, ready after 15/13.8/12.6/11.4/10.2 s.* **New:** a throw to the other side.
-- **E, Off the Ropes**: Run at them elbow first. Off a wall she comes back twice as hard. *damage 55/89/123/157/191, ready after 13/12/11/10/9 s.* **New:** bounces off walls once.
-- **R, Sunday Special**: She climbs up, she spreads the cape, and then she comes down. *damage 200/320/440, ready after 105/91/77 s.* **New:** carries her to the spot.
-
-Worth knowing: Throw them towards your own oven. The crowd likes that best, and so does the oven.
-
-<br clear="right">
 
 ### Dieudonné, Three Colours, Never Four
 

@@ -33,6 +33,7 @@ func _init() -> void:
 	_motor()
 	_likeness()
 	_rain()
+	_sunday()
 	_touches()
 	_registered()
 	_steps()
@@ -1055,3 +1056,54 @@ func _touches() -> void:
 	s.animate(0.05)
 	ok("his lamp has its size", s.sk.get_bone_pose_scale(s.id.lamp).x > 1.4)
 	s.free()
+
+## Mama Béa: over the shoulder and down behind her, off a wall and back, and the more people watch, the harder she hits.
+func _sunday() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("bea", 0)
+	var foe := w.add_hero("gaetano", 1)
+	var pal := w.add_hero("rosaria", 0)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	for i in 4:
+		me.ranks[i] = 1
+	foe.max_hp = 9999.0
+	foe.hp = 9999.0
+	me.pos = spot
+	pal.pos = w.map.settle(spot + Vector2(30, 0))
+	foe.pos = w.map.settle(spot + Vector2(1.6, 0))
+	var one := w.damage(me, foe, 100.0, "true", {})
+	pal.pos = w.map.settle(spot + Vector2(-3, 1))
+	me.hp = me.max_hp * 0.5
+	var was_hp := me.hp
+	var two := w.damage(me, foe, 100.0, "true", {})
+	ok("a bigger crowd, a harder blow, and it does her good", is_equal_approx(one, 103.0) and is_equal_approx(two, 106.0) and me.hp > was_hp, str([one, two, me.hp - was_hp]))
+	var side := foe.pos - me.pos
+	w._fire(me, 1, foe.pos, null)
+	for i in int(0.5 / World.DT):
+		w._step_shoves()
+		w.t += World.DT
+	ok("over her shoulder: down again on the other side", (foe.pos - me.pos).normalized().dot(side.normalized()) < -0.7 and foe.pos.distance_to(me.pos) > 1.2, str(foe.pos - me.pos))
+	var turned_back := 0
+	var tries := 0
+	for k in 160:
+		var p := w.map.settle(w.map.lane_point(k % 3, 12.0 + k * 0.6) + Vector2.from_angle(k * 2.4) * 5.0)
+		for q in 4:
+			var dir := Vector2.from_angle(q * PI * 0.5 + 0.4)
+			var free := 0.0
+			while free < 5.0 and w.map.walkable(p + dir * free):
+				free += 0.1
+			if free < 1.0 or free > 4.5:
+				continue
+			tries += 1
+			me.pos = p
+			foe.pos = w.map.settle(p + Vector2(40, 0))
+			w._fire(me, 2, p + dir * 5.0, null)
+			var n := 0
+			while me.dash_left > 0.0 and n < 200:
+				w._step_dash(me)
+				n += 1
+			turned_back += int(me.sprung and w.map.walkable(me.pos))
+	ok("a wall sends her back", tries > 20 and turned_back >= tries * 0.7, "%d of %d" % [turned_back, tries])
+	w.dispose()

@@ -392,6 +392,20 @@ const DB := {
 			{"name": "Gusts From the East", "kind": "cone", "desc": "Turn the umbrella round and open it.", "range": 5.0, "angle": 70, "cast": 0.2, "cd": [15, -1.2], "mana": [60, 0], "dmg": [50, 30], "ap": 0.35, "type": "magic", "push": [3.0, 0.35]},
 			{"name": "Three O'Clock", "kind": "zone", "desc": "Exactly on time. A downpour over half a street, with lightning in it.", "range": 11.0, "radius": 5.0, "dur": 5.0, "cast": 0.4, "cd": [110, -15], "mana": [100, 0], "dps": [70, 42], "ap": 0.22, "type": "magic", "slow": [0.35, 0.6]},
 		]},
+	"bea": {
+		"name": "Mama Béa", "city": "kinshasa", "title": "Undefeated Since Sunday", "role": "steps", "style": "fighter",
+		"blurb": "On weekdays she sells cloth. On Sundays the ring is set up in the street, the band starts, and she takes on anybody who has ever asked for a discount.",
+		"color": Color(1.0, 0.82, 0.23), "accent": Color(0.94, 0.34, 0.16),
+		"hp": [640, 107], "mana": [280, 36], "ad": [68, 3.8], "armor": [34, 4.3], "mr": [32, 1.9], "aspd": [0.66, 0.026],
+		"ms": 3.4, "range": 1.7, "hreg": 1.7, "mreg": 1.5,
+		"trick": "Throw them towards your own oven. The crowd likes that best, and so does the oven.",
+		"passive": {"id": "crowd", "name": "Listen to That Crowd", "desc": "For every other hero within 8m, friend or rival, she hits 3% harder and heals 1% of what she deals."},
+		"abilities": [
+			{"name": "Slap Heard in Brazzaville", "kind": "cone", "desc": "Open hand, long wind-up, wide arc.", "range": 3.4, "angle": 90, "cast": 0.3, "cd": [7, -0.5], "mana": [35, 3], "dmg": [75, 44], "ad": 0.9, "type": "phys", "slow": [0.20, 1.0]},
+			{"name": "Over My Shoulder", "kind": "cone", "desc": "Pick up the nearest one in front of her, a hero if there is one, and put them down behind her.", "range": 2.2, "angle": 110, "cast": 0.2, "cd": [15, -1.2], "mana": [55, 0], "dmg": [70, 42], "ad": 0.6, "type": "phys", "stun": 0.8, "over": [2.6, 0.35]},
+			{"name": "Off the Ropes", "kind": "dash", "desc": "Run at them elbow first. Off a wall she comes back, once, twice as hard.", "range": 5.0, "speed": 16, "width": 0.9, "cd": [13, -1.0], "mana": [45, 0], "dmg": [55, 34], "ad": 0.6, "type": "phys", "bounce": 2.0},
+			{"name": "Sunday Special", "kind": "blast", "desc": "She climbs up, she spreads the cape, and then she comes down.", "range": 7.0, "radius": 3.0, "delay": 0.9, "cast": 0.3, "cd": [105, -14], "mana": [100, 0], "dmg": [200, 120], "ad": 1.0, "type": "phys", "stun": 1.0, "drop": true},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

@@ -417,6 +417,8 @@ func _sync_units(alpha: float, dt: float) -> void:
 ## river has him; GONE when there is nothing to see.
 const GONE := -99.0
 func _aloft(u: Unit) -> float:
+	if world.t < u.toss_until:                 # over somebody's shoulder
+		return 2.1 * sin(PI * clampf((world.t + acc - u.toss_at) / (u.toss_until - u.toss_at), 0.0, 1.0))
 	if u.inside != u:
 		return GONE
 	var up := (world.t + acc - u.drop_since) / 0.26
@@ -866,6 +868,11 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"ropes":
+				if shown(e.u):
+					fx.ring(e.u.pos, 1.5, Color(1.0, 0.95, 0.85), 0.35)
+					fx.scraps(e.u.pos, "bea", 14, 5.0, 0.6)
+					sfx.at("bea_e_hit", e.u.pos, 1.0, 1.2)
 			"soaked":
 				if shown(e.u):
 					fx.scraps(e.u.pos, "sea", 12, 3.4, 0.5)
@@ -1324,7 +1331,7 @@ func _sync_aim() -> void:
 		# Marks the landing spot by the same rule the match uses, walls included.
 		var to := ground_at(get_viewport().get_mouse_position()) - me.pos
 		var reach := world.dash_range(me, a, to.normalized()) if a.kind == "dash" else r
-		var p := world.map.landing(me.pos, to.normalized(), reach if a.get("stop", false) else clampf(to.length(), 1.5 if a.kind == "dash" else 0.0, reach))
+		var p := world.map.up_to_wall(me.pos, to.normalized(), clampf(to.length(), 1.5, reach)) if a.has("bounce") else world.map.landing(me.pos, to.normalized(), reach if a.get("stop", false) else clampf(to.length(), 1.5 if a.kind == "dash" else 0.0, reach))
 		aim_mark.visible = true
 		aim_mark.scale = Vector3.ONE * 0.6
 		aim_mark.position = Vector3(p.x, 0.08, p.y)

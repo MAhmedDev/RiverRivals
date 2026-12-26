@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -382,6 +382,36 @@ def _(s):
 @view("aurelia", "cloud")
 def _(s):
     s.put(limb((52, 60), (47, 80), (54, 100), w=(2.2, 2.2, 2.2)), RED, fat=1, ink=.9); s.put([oval(30, 42, 16), oval(48, 30, 19), oval(68, 38, 16), oval(52, 48, 20, 12), oval(80, 48, 11), oval(20, 50, 10)], "f4f8ff", fat=12, low="8a9cd0", shine=.4); [lids(s, eye(s, x, 41, 4, (-.4, .4)), x, 41, 4, "c8d4f0", .34, 0, t) for x, t in ((42, 14), (59, -14))]; s.flat(tape("M 44 54 C 48 50 53 50 57 54", 1.2, 1.7, 1.2), "2a3468")
+
+# ---------------------------------------------------------------- Mama Béa: a ring suit under her mother's best cloth, a belt she won on Sunday, arms that carry bales on weekdays
+BSK, BLO, BSUIT, BSLO, BCLOTH, BCLO, BLACE = "945c3c", "643c2c", "18b0a0", "0a5a66", "f0562a", "a01c34", "f0342e"
+def b_dots(s, m, L): [(s.flat(oval(x, y, r), "ffd84a", 1, m), s.flat(oval(x, y, r * .66), "2a3a9a", 1, m), s.flat(oval(x, y, r * .3), "ffffff", 1, m)) for x, y, r in L]
+def b_leg(s, x, side=False, back=False):
+    s.put(limb((x, 82), (x, 92), (x, 100), w=(17, 15, 12)), BSK, fat=7, low=BLO); s.put(smooth((x - 8, 94), (x + 7, 94), (x + 7.4, 106), (x + 14, 110), (x + 14, 116), (x - 9, 116)) if side else smooth((x - 8, 94), (x + 8, 94), (x + 8, 107), (x + 9.6, 116), (x - 9.6, 116), (x - 8, 107)), "f4f0ff", fat=5, low="b0a8d0", shine=.6)
+    if not back: [s.flat(tape(pts((x + (4 if side else -3.6), y), (x + (7.4 if side else 3.6), y + 1.4)), 1), BLACE) for y in (98, 102, 106)]
+def b_arm(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(66), 49), (X(77), 61), (X(84), 72), w=(16, 14.4, 11)), BSK, fat=7, low=BLO); s.put(box(min(X(79), X(90)), 70, max(X(79), X(90)), 75, 2, 28 * -k), "ffd84a", fat=2.4, ink=1.2); s.put(limb((X(86), 77), (X(88), 85), w=(10.4, 8)), BSK, fat=5, low=BLO); s.put(limb((X(82.4), 78), (X(81), 83.4), w=(4.6, 3.6)), BSK, fat=2.4, ink=1.2, low=BLO)
+def b_wrap(s, back=False):
+    X = lambda *L: smooth(*[(100 - x if back else x, y) for x, y in L]); s.put([X((56, 11), (62, -1), (73, 0), (71, 9)), X((57, 12), (72, 8), (78, 15), (66, 19))], BCLOTH, fat=5, low=BCLO); m = s.put(smooth((34, 24), (36, 11), (50, 5), (64, 11), (66, 24), (62, 28), (50, 27 if back else 20), (38, 28)), BCLOTH, fat=9, low=BCLO); b_dots(s, m, ((41, 14, 3.6), (52, 10.6, 3.6), (37, 22, 2.4), (62, 19, 2.6)) if not back else ((43, 15, 3.6), (55, 18, 3.6), (39, 24, 2.4))); back or s.put(oval(59.4, 11.6, 3.8), "ffd84a", fat=3, ink=1.2, shine=.9)
+def b_belt(s, x0, x1, front=True):
+    s.put(smooth((x0, 74), ((x0 + x1) / 2, 77), (x1, 74), (x1 + .4, 81), ((x0 + x1) / 2, 85), (x0 - .4, 81)), "5a2a1a", fat=3, ink=1.3)
+@view("bea", "front")
+def _(s):
+    c = s.put(smooth((36, 46), (64, 46), (76, 66), (79, 96), (68, 102), (50, 98), (32, 102), (21, 96), (24, 66)), BCLOTH, fat=8, low=BCLO); b_dots(s, c, ((27, 90, 5), (73, 90, 5))); [b_leg(s, x) for x in (39, 61)]; [b_arm(s, k) for k in (-1, 1)]
+    b = s.put(smooth((33, 48), (50, 44), (67, 48), (71, 62), (73, 78), (66, 88), (50, 92), (34, 88), (27, 78), (29, 62)), BSUIT, fat=16, low=BSLO, shine=.7); s.flat(smooth((41, 43), (59, 43), (56, 54), (50, 57), (44, 54)), BSK, 1, b); s.flat(tape("M 41 45 C 42 54 47 57 50 57 C 53 57 58 54 59 45", 1.4), "ffd84a", 1, b); g = np.random.default_rng(5); [s.flat(star(x, y, r, r * .3, 4), "e8fff4", .9, b) for x, y, r in zip(g.uniform(32, 68, 14), g.uniform(58, 73, 14), g.uniform(1, 2, 14))]
+    b_belt(s, 27, 73); s.put(oval(50, 79.6, 9.6, 8.4), GOLD, fat=4, shine=1, low="d07a14"); s.put(oval(50, 79.6, 6.6, 5.6), "e8445a", fat=3, ink=.9, drop=False); s.put(star(50, 79.6, 5, 2.2, 5), "fff2b0", fat=2, ink=.7, drop=False); [s.put(oval(x, 77.6, 3.2), GOLD, fat=2, ink=1, shine=1) for x in (35, 65)]
+    s.put(limb((50, 47), (50, 40), w=(12, 11)), BLO, fat=5); s.put(smooth((36, 28), (39, 16), (50, 12), (61, 16), (64, 28), (61, 38), (50, 44), (39, 38)), BSK, fat=11, low="744630"); [s.put(oval(x, 36.6, 2.7), GOLD, fat=2, ink=1, shine=1) for x in (35, 65)]
+    [lids(s, eye(s, x, 27.4, 3.5, (.1, -.1), iris="3a2018"), x, 27.4, 3.5, "b0305a", .32, .08, t) for x, t in ((43.4, 6), (56.6, -8))]; [s.put(tape(d, 1.2, 2.1, .7), "1c1016", fat=.8, ink=.3, drop=False) for d in ("M 38.4 23 C 41 21.2 44.6 21.4 47 23", "M 53 21.4 C 55.6 19 59.4 19 62 21.4")]; s.put(smooth((47.8, 28), (52.2, 28), (54, 33), (50, 34.6), (46, 33)), "8a583c", fat=3, ink=.8, drop=False); grin(s, smooth((42.6, 36), (50, 37.6), (58.6, 35.2), (55, 40.4), (46.4, 40.8)), smooth((43, 36.2), (50, 37.6), (58.2, 35.4), (54.6, 38.4), (46.4, 39)))
+    b_wrap(s)
+@view("bea", "side")
+def _(s):
+    c = s.put(smooth((40, 45), (52, 45), (46, 60), (40, 80), (36, 100), (24, 100), (25, 78), (31, 58)), BCLOTH, fat=8, low=BCLO); b_dots(s, c, ((31, 90, 4.6), (33, 74, 4))); b_leg(s, 51, True); s.put(smooth((39, 48), (50, 44), (60, 49), (66, 60), (69, 74), (65, 86), (52, 91), (38, 87), (34, 76), (36, 60)), BSUIT, fat=15, low=BSLO, shine=.7); b_belt(s, 34, 69); s.put(smooth((65, 72), (70, 73), (71, 80), (69, 87), (65, 86)), GOLD, fat=2.4, ink=1.1, shine=.9)
+    s.put(limb((49, 47), (51, 40), w=(12, 11)), BLO, fat=5); s.put(smooth((36, 27), (40, 15), (52, 12), (61, 16), (63.4, 27), (62, 37), (57, 43), (49, 43), (41, 38)), BSK, fat=11, low="744630"); lids(s, eye(s, 57.6, 27.4, 3.1, (.5, -.1), iris="3a2018"), 57.6, 27.4, 3.1, "b0305a", .32, .08, -6); s.put(tape("M 62 21.8 C 59.6 19.8 56.4 20 54 21.8", 1.2, 2.1, .7), "1c1016", fat=.8, ink=.3, drop=False); s.put(smooth((62, 27.4), (65.2, 31), (66.4, 33.6), (61.2, 34.6)), "8a583c", fat=2.4, ink=.8); s.put(tape("M 62.4 37 C 59.4 39.4 56.4 39 54.4 36.6", 1.2), "6a1420", fat=.6, ink=.6, drop=False); s.put(oval(47.6, 36.6, 2.7), GOLD, fat=2, ink=1, shine=1)
+    s.put([smooth((38, 9), (34, -1), (45, -1), (47, 8)), smooth((38, 12), (26, 7), (28, 17), (38, 18))], BCLOTH, fat=5, low=BCLO); m = s.put(smooth((34, 24), (35, 11), (49, 5), (61, 10), (65, 19), (54, 20.6), (47, 28), (39, 30)), BCLOTH, fat=9, low=BCLO); b_dots(s, m, ((46, 13, 3.6), (57, 13, 2.6), (39, 22, 2.8)))
+    s.put(limb((49, 51), (47, 63), (51, 74), w=(16, 14.4, 11)), BSK, fat=7, low=BLO); s.put(box(45.4, 72, 57.4, 77, 2), "ffd84a", fat=2.4, ink=1.2); s.put(limb((52, 79), (53.6, 87), w=(10.4, 8)), BSK, fat=5, low=BLO); s.put(limb((56, 80), (57.6, 85.4), w=(4.6, 3.6)), BSK, fat=2.4, ink=1.2, low=BLO)
+@view("bea", "back")
+def _(s):
+    [b_leg(s, x, back=True) for x in (39, 61)]; [b_arm(s, k) for k in (-1, 1)]; s.put(limb((50, 47), (50, 40), w=(12, 11)), BLO, fat=5); s.put(smooth((36, 28), (39, 16), (50, 12), (61, 16), (64, 28), (61, 38), (50, 43), (39, 38)), BSK, fat=11, low="744630"); [s.put(oval(x, 36.6, 2.7), GOLD, fat=2, ink=1, shine=1) for x in (35, 65)]
+    c = s.put(smooth((36, 46), (50, 44), (64, 46), (76, 66), (79, 96), (68, 102), (50, 98), (32, 102), (21, 96), (24, 66)), BCLOTH, fat=12, low=BCLO); b_dots(s, c, ((30, 90, 5.4), (70, 90, 5.4), (50, 86, 5.4), (36, 70, 5), (63, 70, 5), (50, 56, 4.6))); folds(s, c, "8a1428", "M 40 50 C 38 66 40 84 38 98", "M 58 50 C 62 66 60 84 62 98", w=1.4, a=.6); b_wrap(s, True)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

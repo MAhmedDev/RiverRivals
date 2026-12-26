@@ -1,14 +1,4 @@
 {
-"bea": {"name": "Mama Béa", "city": "kinshasa", "color": "ffd23a", "title": "Undefeated Since Sunday", "role": "steps", "style": "fighter",
- "blurb": "On weekdays she sells cloth. On Sundays the ring is set up in the street, the band starts, and she takes on anybody who has ever asked for a discount.",
- "hp": [640, 107], "mana": [280, 36], "ad": [68, 3.8], "armor": [34, 4.3], "mr": [32, 1.9], "aspd": [0.66, 0.026], "ms": 3.4, "range": 1.7, "hreg": 1.7, "mreg": 1.5,
- "trick": "Throw them towards your own oven. The crowd likes that best, and so does the oven.",
- "passive": {"id": "crowd", "name": "Listen to That Crowd", "desc": "For every hero near her, friend or rival, she hits 3% harder and heals 1% of what she deals.", "new": true},
- "abilities": [
-  {"name": "Slap Heard in Brazzaville", "kind": "cone", "desc": "Open hand, long wind-up, wide arc.", "range": 3.4, "angle": 90, "cast": 0.3, "cd": [7, -0.5], "mana": [35, 3], "dmg": [75, 44], "ad": 0.9, "type": "phys", "slow": [0.2, 1.0]},
-  {"name": "Over My Shoulder", "kind": "grab", "desc": "Pick up the hero in front of her and put them down behind her.", "range": 2.2, "cast": 0.2, "cd": [15, -1.2], "mana": [55, 0], "dmg": [70, 42], "ad": 0.6, "type": "phys", "stun": 0.5, "new": "a throw to the other side"},
-  {"name": "Off the Ropes", "kind": "dash", "desc": "Run at them elbow first. Off a wall she comes back twice as hard.", "range": 5.0, "speed": 16, "width": 0.9, "cd": [13, -1.0], "mana": [45, 0], "dmg": [55, 34], "ad": 0.6, "type": "phys", "new": "bounces off walls once"},
-  {"name": "Sunday Special", "kind": "blast", "desc": "She climbs up, she spreads the cape, and then she comes down.", "range": 7, "radius": 3.0, "delay": 0.9, "cast": 0.3, "cd": [105, -14], "mana": [100, 0], "dmg": [200, 120], "ad": 1.0, "type": "phys", "stun": 1.0, "new": "carries her to the spot"}]},
 "dieudonne": {"name": "Dieudonné", "city": "kinshasa", "color": "b8a0ff", "title": "Three Colours, Never Four", "role": "carry", "style": "marksman",
  "blurb": "His suit has crossed more borders than he has. He does not fight, he corrects. Wear brown shoes with that and you will be corrected from a distance.",
  "hp": [535, 87], "mana": [290, 36], "ad": [62, 3.6], "armor": [23, 3.7], "mr": [30, 1.3], "aspd": [0.70, 0.034], "ms": 3.4, "range": 6.0, "hreg": 1.1, "mreg": 1.5,

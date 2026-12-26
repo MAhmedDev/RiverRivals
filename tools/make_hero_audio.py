@@ -177,7 +177,20 @@ def gust(d=.55): x = t(d); return mix((0, noise(d, 260, 2200, d * 9)[:len(x)] * 
 def pip(f, d=.09): x = t(d); return np.sin(2 * np.pi * f * x) * np.minimum(1, x / .004) * np.minimum(1, (d - x) / .01) * .30
 def three(): return mix((0, pip(1000)), (.17, pip(1000)), (.34, pip(1000, .26)), (.44, crack(1.2) * .9), (.50, shower(2.8, .8) * 1.1))
 
-ALL = {f"atk_aurelia_{i + 1}": slosh(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_aurelia_{i + 1}": wetted(k) for i, k in enumerate((1.0, .88, 1.14))} | {
+# ---------------------------------------------------------------- Mama Béa: open hands, a ring floor, a street full of people, a bell
+def swing(k, d=.2): x = t(d); return noise(d, 260 * k, 1500 * k, d * 9)[:len(x)] * np.sin(np.pi * np.minimum(1, x / d)) ** 2 * .75
+def smack(k, big=1.0): return mix((0, noise(.05, 1100 * k, 6500, .012) * 1.1 * big), (.002, noise(.10, 420 * k, 2200, .030) * .8), (0, thump(120 * k, .16, .04) * .9 * big))
+def boards(k=1.0, d=.5): return mix((0, thump(62 * k, d, .12) * 1.2), (.004, noise(.16, 140, 900, .05) * .8), (.03, thump(118 * k, .14, .03) * .5), (.09, noise(.10, 300, 1400, .03) * .25))
+def bell(f=1180, d=.9): x = t(d); return sum(a * np.sin(2 * np.pi * f * r * x) * np.exp(-x / (d * q)) for r, a, q in ((1, .5, .34), (2.41, .30, .16), (3.9, .16, .08), (.5, .20, .40))) * np.minimum(1, x / .002) * .5
+def people(d=1.4, seed=4):
+    g = np.random.default_rng(seed); x = t(d); e = np.minimum(1, x / .18) * np.minimum(1, (d - x) / (.5 * d)); out = np.zeros(len(x))
+    for f, w, a in ((520, 160, 1.0), (1050, 260, .8), (2500, 500, .35)): out += noise(d, f - w, f + w, d * 9)[:len(x)] * a
+    for _ in range(9): f = g.uniform(210, 520); s0 = g.uniform(0, 6); out += .05 * np.sin(2 * np.pi * f * x * (1 + .06 * np.sin(2 * np.pi * g.uniform(1, 3) * x + s0)) + s0) * (np.sin(2 * np.pi * g.uniform(.8, 2) * x + s0) > -.2)
+    return out * e * .45
+def rope(): x = t(.4); return np.sin(2 * np.pi * (86 + 60 * np.exp(-x / .05)) * x + 2.2 * np.sin(2 * np.pi * 17 * x) * np.exp(-x / .12)) * np.exp(-x / .11) * .8
+
+ALL = {f"atk_bea_{i + 1}": (lambda k=k: swing(k)) for i, k in enumerate((1.0, .88, 1.14))} | {f"hit_bea_{i + 1}": (lambda k=k: smack(k)) for i, k in enumerate((1.0, .88, 1.12))} | {
+    "bea_q": lambda: swing(.7, .34), "bea_q_hit": lambda: mix((0, smack(.8, 1.3)), (.16, people(.8, 7) * .6)), "bea_w": lambda: mix((0, swing(.6, .4)), (.05, people(.9, 5) * .5)), "bea_w_hit": lambda: mix((0, boards()), (.05, people(.9, 8) * .5)), "bea_e": lambda: mix((0, swing(.8, .36)), (0, thump(90, .1, .03)), (.13, thump(90, .1, .03))), "bea_e_hit": lambda: mix((0, rope()), (0, smack(.7) * .6)), "bea_r": lambda: mix((0, bell()), (.22, bell()), (.30, people(1.6, 2) * .9)), "bea_r_hit": lambda: mix((0, boards(.8, .8) * 1.2), (0, smack(.6, 1.2)), (.10, people(1.6, 3)), (.30, bell() * .7))} | {f"atk_aurelia_{i + 1}": slosh(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_aurelia_{i + 1}": wetted(k) for i, k in enumerate((1.0, .88, 1.14))} | {
     "aurelia_q": crackle, "aurelia_q_hit": crack, "aurelia_w": shower, "aurelia_w_hit": lambda: splash(.9), "aurelia_e": gust, "aurelia_e_hit": lambda: mix((0, thump(84, .2, .05)), (0, splash(.8) * .6)), "aurelia_r": three, "aurelia_r_hit": lambda: splash(.7, .30)} | {f"atk_shapi_{i + 1}": jab(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_shapi_{i + 1}": pricked(k) for i, k in enumerate((1.0, .88, 1.14))} | {
     "shapi_q": handful, "shapi_q_hit": turned_round, "shapi_w": like_me, "shapi_w_hit": not_him, "shapi_e": roots, "shapi_e_hit": tripped, "shapi_r": lamp_out, "shapi_r_hit": dark} | {f"atk_zoraida_{i + 1}": whirr(k) for i, k in enumerate((1.0, .92, 1.10))} | {f"hit_zoraida_{i + 1}": blade(k) for i, k in enumerate((1.0, .90, 1.12))} | {
     "zoraida_q": sweep, "zoraida_q_hit": chop, "zoraida_w": pull, "zoraida_w_hit": started, "zoraida_e": race, "zoraida_e_hit": rammed, "zoraida_r": bow_wave, "zoraida_r_hit": drenched} | {f"atk_casimiro_{i + 1}": drag(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_casimiro_{i + 1}": bump(k) for i, k in enumerate((1.0, .88, 1.13))} | {

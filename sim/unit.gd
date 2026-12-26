@@ -152,6 +152,9 @@ var still_since := 0.0
 var unseen := false
 var ambush := -1.0             # until then the first hero he hits takes more
 var paper := -1.0              # until then he reads the paper and nobody can pick him out
+var wake_ready := -INF         # Captain Casimiro: when the next stun may be slept through
+var sway_until := -1.0         # in his hammock: the first attack of a hero swings past
+var sway_by: Unit
 var bolts := 0                 # Don Eusebio: how many are tight, and until when
 var bolt_until := -1.0
 var parrot := -1.0             # Lorita: until then the next ability that hits her is said back

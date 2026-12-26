@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -252,6 +252,37 @@ def _(s):
 def _(s): s.put(box(28, 14, 72, 108, 1), SHUT, fat=5, low=SHLO); [s.put(box(34, y0, 66, y1, 1), "38b48e", fat=2.4, ink=1) for y0, y1 in ((20, 56), (64, 102))]; s.put(oval(50, 38, 11), "fffaf0", fat=3, ink=1); s.flat(pts((46, 35), (50.4, 30.4), (53, 30.4), (53, 44), (55.6, 44), (55.6, 46.6), (46, 46.6), (46, 44), (49, 44), (49, 36), (46.6, 37.6)), "1c2a4a"); s.put(oval(33, 60, 3), GOLD, fat=2.4, ink=1)
 @view("eusebio", "spanner")
 def _(s): s.put(limb((50, 116), (50, 70), (50, 34), w=(8, 7, 7.4)), STEEL, fat=3.4, low="8896b4"); s.put(smooth((36, 32), (31, 18), (37, 6), (41.6, 9), (40, 19), (46, 24), (54, 24), (60, 19), (58.4, 9), (63, 6), (69, 18), (64, 32), (50, 39)), STEEL, fat=5, low="8896b4", shine=.8)
+
+# ---------------------------------------------------------------- Captain Casimiro: asleep since 1998, in uniform, barefoot, with a life belt round his belly and the hammock on his back
+CSK, CLO, NAVY_, NALO, LINEN, LILO, BEARD_, BELO, CAPW, CAPL, HAMM, HALO, RING_ = "b0764e", "7a4a34", "2f4a8c", "16224e", "fff4e4", "c0b4cc", "6a6a80", "3e3e58", "fffaf0", "ccc4dc", "ffd24a", "e07a2a", "f0442e"
+def bare_foot(s, x, side=False):
+    s.put(limb((x, 92), (x, 107), w=(16, 13.4)), LINEN, fat=6, low=LILO); s.put(smooth((x - 7, 107), (x + 6, 106), (x + 15, 111), (x + 16, 115.6), (x - 7, 116), (x - 8.6, 112)) if side else smooth((x - 7, 107), (x + 7, 107), (x + 9, 113), (x + 7, 116), (x - 7, 116), (x - 9, 113)), CSK, fat=4, low=CLO)
+    if not side: [s.flat(tape(pts((x + d, 112.6), (x + d, 116)), .7), CLO, .8) for d in (-5, -2, 1, 4)]
+def cuffed(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(71), 58), (X(84), 68), (X(88), 82), w=(14, 13, 10)), NAVY_, fat=6, low=NALO); [s.put(limb((X(83.6), y + .4), (X(92.4), y - 1.4), w=(1.4, 1.4)), GOLD, fat=.8, ink=.5) for y in (78, 81)]; s.put(limb((X(88.6), 86), (X(89.4), 93), w=(9.4, 7)), CSK, fat=4, low=CLO); s.put(limb((X(85.4), 87), (X(84), 92), w=(4, 3.2)), CSK, fat=2, ink=1.1, low=CLO)
+def captains_cap(s, x, w, peak=None):
+    if peak == "front": s.put(smooth((x - 22, 30), (x - 18, 25), (x, 21), (x + 18, 25), (x + 22, 30), (x + 12, 32), (x, 31), (x - 12, 32)), "1c2444", fat=3, shine=.9)
+    if peak == "side": s.put(smooth((x + 10, 24), (x + 22, 25), (x + 29, 30.6), (x + 26, 32.4), (x + 10, 29.6)), "1c2444", fat=3, shine=.9)
+    s.put(smooth((x - w, 25), (x - w - 4, 13), (x - w * .66, 6), (x, 3.6), (x + w * .66, 6), (x + w + 4, 13), (x + w, 25), (x, 27)), CAPW, fat=8, low=CAPL); s.put(smooth((x - w, 27), (x - w - .4, 21), (x, 17), (x + w + .4, 21), (x + w, 27), (x, 24.6)), NAVY_, fat=2.4, ink=1)
+def lifebelt(s, w): m = s.put(np.vstack([oval(50, 84, w, 13, 0, 0, 180), oval(50, 78, w - 4, 6, 0, 180, 0)]), CAPW, fat=6, low="d0c4d0"); [s.flat(turn(box(-6, -16, 6, 16, 0), d, (0, 0), 1, q), RING_, .97, m) for d, q in ((52, (50 - w * .82, 87)), (0, (50, 91)), (-52, (50 + w * .82, 87)))]
+@view("casimiro", "front")
+def _(s):
+    [bare_foot(s, x) for x in (39, 61)]; [cuffed(s, k) for k in (-1, 1)]; s.put(smooth((32, 52), (50, 47), (68, 52), (78, 70), (74, 90), (62, 99), (38, 99), (26, 90), (22, 70)), NAVY_, fat=18, low=NALO); s.put(smooth((42, 50), (58, 50), (60, 72), (56, 97), (44, 97), (40, 72)), "fff6ea", fat=9, low="d0c0c8", ink=1.1, drop=False); s.flat(oval(50, 65, .9), "8a7a90"); [s.put(oval(x, y, 1.6), GOLD, fat=1.2, ink=.8, drop=False) for x, y in ((37, 62), (63, 62), (36, 69), (64, 69))]; lifebelt(s, 34)
+    s.put(smooth((33, 34), (36, 22), (50, 17), (64, 22), (67, 34), (63, 47), (50, 53), (37, 47)), CSK, fat=11, low="8e5638"); [s.put(oval(x, 35.6, 3.4, 4.6), CSK, fat=2, ink=1.1) for x in (32, 68)]; s.put(smooth((34, 37), (39, 41), (50, 42), (61, 41), (66, 37), (66, 47), (59, 55), (50, 58), (41, 55), (34, 47)), BEARD_, fat=7, low=BELO, ink=1.1); [s.flat(tape(d, .3, .8, .3), "a8a8bc", .8, s.last) for d in ("M 40 46 L 42 53", "M 46 49 L 47 56", "M 54 49 L 53 56", "M 60 46 L 58 53")]
+    [s.flat(tape(d, .8, 1.5, .8), "2a1420") for d in ("M 38.6 33.6 C 41 36.2 45 36.2 47 34", "M 53 34 C 55 36.2 59 36.2 61.4 33.6")]; s.put(smooth((46.6, 33.6), (53.4, 33.6), (56, 39.6), (50, 42.6), (44, 39.6)), "c48660", fat=4, ink=.9, drop=False); s.put(oval(50, 47.6, 3.2, 3.4), "4a1420", fat=1.4, ink=.9, shine=0, drop=False); captains_cap(s, 50, 20, "front"); s.put(star(50, 15.6, 5, 2.4, 6), GOLD, fat=2, ink=1, shine=.8)
+@view("casimiro", "side")
+def _(s):
+    s.put(smooth((24, 48), (33, 46), (36, 60), (35, 84), (28, 94), (20, 86), (17, 66)), HAMM, fat=8, low=HALO); [s.flat(tape(d, 2.4), c, .95, s.last) for d, c in (("M 24 48 C 20 62 22 80 28 94", RING_), ("M 30 47 C 27 62 28 78 32 90", "2fa89a"))]; bare_foot(s, 48, True)
+    s.put(smooth((38, 52), (50, 47), (61, 53), (73, 70), (72, 88), (62, 99), (42, 99), (32, 90), (30, 70)), NAVY_, fat=18, low=NALO); s.put(smooth((62, 54), (68, 60), (74, 72), (72, 88), (66, 96), (66, 74)), "fff6ea", fat=5, low="d0c0c8", ink=1.1, drop=False); lifebelt(s, 31)
+    s.put(smooth((34, 34), (37, 22), (50, 17), (62, 22), (66, 34), (62, 47), (51, 53), (39, 48)), CSK, fat=11, low="8e5638"); s.put(smooth((47, 34), (52, 41), (60, 42), (67, 42), (69, 49), (62, 56), (52, 57), (44, 50), (43, 38)), BEARD_, fat=7, low=BELO, ink=1.1); s.put(oval(46, 35.6, 3.6, 4.8), CSK, fat=2, ink=1.1, low=CLO); s.flat(tape("M 56 34 C 58 36.4 61 36.2 63.4 34", .8, 1.5, .8), "2a1420"); s.put(smooth((64, 34), (69, 35), (72.6, 39.4), (69, 43), (63.6, 41.6)), "c48660", fat=4, ink=.9); s.put(oval(67, 47.4, 2.4, 2.8), "4a1420", fat=1.4, ink=.9, shine=0, drop=False); captains_cap(s, 49, 17, "side")
+    s.put(limb((47, 58), (45, 69), (49, 82), w=(14, 13, 10)), NAVY_, fat=6, low=NALO); [s.put(limb((44.4, y), (53.6, y - 1), w=(1.4, 1.4)), GOLD, fat=.8, ink=.5) for y in (78.6, 81.6)]; s.put(limb((50, 86), (51, 93), w=(9.4, 7)), CSK, fat=4, low=CLO); s.put(limb((54, 87), (55.4, 92), w=(4, 3.2)), CSK, fat=2, ink=1.1, low=CLO)
+@view("casimiro", "back")
+def _(s):
+    [bare_foot(s, x) for x in (39, 61)]; [cuffed(s, k) for k in (-1, 1)]; s.put(smooth((32, 52), (50, 47), (68, 52), (78, 70), (74, 90), (62, 99), (38, 99), (26, 90), (22, 70)), NAVY_, fat=18, low=NALO); lifebelt(s, 34); s.put(smooth((33, 34), (36, 22), (50, 17), (64, 22), (67, 34), (63, 47), (50, 53), (37, 47)), CSK, fat=11, low="8e5638"); s.put(smooth((34, 30), (50, 32), (66, 30), (66, 40), (60, 48), (50, 50), (40, 48), (34, 40)), BEARD_, fat=6, low=BELO, ink=1.1); [s.put(oval(x, 35.6, 3.4, 4.6), CSK, fat=2, ink=1.1) for x in (32, 68)]; captains_cap(s, 50, 20)
+    h = s.put(smooth((66, 48), (74, 52), (71, 68), (56, 84), (38, 92), (28, 90), (30, 80), (46, 66), (56, 52)), HAMM, fat=8, low=HALO); [s.flat(tape(d, 2.6), c, .95, h) for d, c in (("M 70 50 C 66 68 50 82 29 90", RING_), ("M 64 48 C 58 64 46 76 29 84", "2fa89a"))]; [s.put(oval(x, y, 3.4), "e8c890", fat=2, ink=1) for x, y in ((71, 49), (29, 88))]
+@view("casimiro", "anchor")
+def _(s): s.put([limb((50, 20), (50, 100), w=(8, 9)), tape("M 14 76 C 18 110 82 110 86 76", 9, 11, 9), pts((4, 84), (12, 62), (28, 82)), pts((72, 82), (88, 62), (96, 84)), limb((30, 34), (70, 34), w=(7, 7))], "5a6684", fat=4, shine=.8); s.put(oval(50, 14, 9), "5a6684", cut=oval(50, 14, 4.4), fat=2.4, ink=1.2)
+@view("casimiro", "cup")
+def _(s): s.put(oval(76, 60, 13, 15), CAPW, cut=oval(76, 60, 6.6, 8.6), fat=3, low=CAPL); s.put(smooth((26, 36), (50, 30), (74, 36), (72, 78), (64, 88), (36, 88), (28, 78)), CAPW, fat=8, low=CAPL); s.put(oval(50, 37, 23.6, 7), "5a3018", fat=2, ink=1); s.put(star(50, 62, 8, 3.8, 6), NAVY_, fat=2, ink=.8)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

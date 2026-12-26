@@ -1,6 +1,6 @@
-# Eight heroes to come
+# Seven heroes to come
 
-Drawings and abilities only, no models yet. Seven of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), and Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`). Together with the twenty-two there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Eight of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), and Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`). Together with the twenty-three there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
@@ -59,24 +59,6 @@ She reads the weather on the radio. It has rained every day at three for ninetee
 - **R, Three O'Clock**: Exactly on time. A downpour over half a street, with lightning in it. *damage per second 70/112/154, ready after 110/95/80 s.*
 
 Worth knowing: Put the shower where they want to go, then the lightning where they stand.
-
-<br clear="right">
-
-### Captain Casimiro, Departs When Full
-
-<img src="casimiro.jpg" width="260" align="right" alt="Captain Casimiro">
-
-*Support, tank*
-
-He fell asleep at the wheel in 1998 and the boat was on time for once. Nobody has dared to wake him since. The coffee is for show.
-
-- **Sound Asleep** (always): The first stun or hold every 20s does not wake him. **New.**
-- **Q, Weigh Anchor**: Throw the anchor and pull. Him or them, whichever is lighter. *damage 70/110/150/190/230, ready after 17/15.7/14.4/13.1/11.8 s.*
-- **W, Your Hammock Is Number Six**: Wrap an ally in the hammock: a shield, and what hits them swings past. *shield 70/110/150/190/230, ready after 13/12/11/10/9 s.*
-- **E, Turning Over**: He turns over. Everybody beside him has to move. *damage 60/96/132/168/204, ready after 13/12/11/10/9 s.*
-- **R, All Aboard**: A long blast on the horn. The night boat draws a wide ring: allies in it heal, enemies in it grow sleepy. *damage per second 35/57/79, heals allies 30/48/66, ready after 115/100/85 s.* **New:** heals allies in a zone.
-
-Worth knowing: The hammock first, the anchor second. Whoever is wrapped up cannot jump away from it.
 
 <br clear="right">
 

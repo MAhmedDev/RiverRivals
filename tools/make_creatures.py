@@ -879,6 +879,29 @@ def p_wall(window=False):
     else: s.slab(V(.06, 1.09, 0), V(.09, .07, .55), t, "root", bevel=.012); [s.ball(V(.06, 1.20 + .02 * (i % 2), -.44 + .22 * i), V(.10, .07, .12), w if i % 2 else r, "root", .01) for i in range(5)]
     return s, dict(voxel=.016, faces=2200)
 ALL.update(p_front=(p_front, None), p_wall=(p_wall, None), p_wall_w=(lambda: p_wall(True), None))
+def p_anchor():
+    """Captain Casimiro's anchor on its way: the shank along X, the arms in front, lying flat."""
+    s = Creature({}, floor=-9); m, r = s.mat((.24, .29, .40), METAL, rough=.4, metal=.5), s.mat((.78, .60, .34), CLOTH, rough=.85); s.limb(V(-.62, 0, 0), V(.30, 0, 0), .050, .068, m, "root", .02); A = np.linspace(-1.35, 1.35, 11); P = [V(.02 + .32 * np.cos(a), 0, .46 * np.sin(a)) for a in A]; w = np.interp(np.arange(11), [0, 5, 10], [.040, .076, .040])
+    [s.limb(P[i], P[i + 1], w[i], w[i + 1], m, "root", .02) for i in range(10)]; [s.limb(P[i] + V(.02, 0, 0), P[i] + V(-.20, 0, .05 * q), .105, .012, m, "root", .02, flat=(1, .5, 1)) for i, q in ((0, -1), (10, 1))]; s.limb(V(-.46, 0, -.20), V(-.46, 0, .20), .036, .036, m, "root", .01); s.ring(V(-.70, 0, 0), .085, .026, m, "root"); [s.ring(V(-.60 + .05 * i, 0, 0), .062, .020, r, "root", R=rot(Z, 90)) for i in range(4)]; return s, dict(voxel=.012, faces=1800)
+def p_rope():
+    """One metre of rope along X, to be drawn out as long as it has to be."""
+    s = Creature({}, floor=-9); a, b = s.mat((.80, .62, .36), CLOTH, rough=.85), s.mat((.62, .45, .24), CLOTH, rough=.85); T = np.linspace(0, 1, 25)
+    for m, h in ((a, 0), (b, np.pi)): P = [V(x, .020 * np.cos(x * 25 + h), .020 * np.sin(x * 25 + h)) for x in T]; [s.limb(P[i], P[i + 1], .026, .026, m, "root", .002) for i in range(24)]
+    return s, dict(voxel=.010, faces=1200)
+def p_hammock():
+    """A striped hammock slung round somebody from the knees to the waist, knotted before and behind; open at the top. Stands on 0."""
+    s = Creature({}, floor=-9); C = [s.mat(c, CLOTH, rough=.85) for c in ((.98, .72, .16), (.90, .22, .12), (.98, .72, .16), (.10, .55, .48), (.98, .94, .84))]; k = s.mat((.80, .62, .36), CLOTH, rough=.85); A = np.linspace(0, 2 * np.pi, 33)
+    for j in range(5):
+        r, y = .56 + .050 * np.sin(j * .75), .42 + .115 * j; P = [V((r + .20 * abs(np.cos(a)) ** 3) * np.cos(a), y + .22 * abs(np.cos(a)) ** 4 * (1 - j * .12), r * .92 * np.sin(a)) for a in A]; [s.limb(P[i], P[i + 1], .066, .066, C[j], "root", .012, flat=(1, 1, 1)) for i in range(32)]
+    for q in (1, -1): s.ball(V(.80 * q, .86, 0), V(.085, .10, .085), k, "root", .02); [s.limb(V(.80 * q, .84, 0), V((.90 + .03 * i) * q, .58 + .05 * i, .07 * (i - 1)), .030, .014, k, "root", .01) for i in range(3)]
+    return s, dict(voxel=.019, faces=3400)
+def p_nightboat():
+    """The night boat, small enough to go round a street: white hull, red line, two decks of lit windows, hammocks in between. Bow along +X, waterline at 0."""
+    s = Creature({}, floor=-9); w, r, b, y, n, h = s.mat((.94, .92, .86), WOOD, rough=.5), s.mat((.86, .20, .12), WOOD, rough=.5), s.mat((.10, .16, .36), WOOD, rough=.5), s.mat((1.0, .76, .32), GLOW, rough=.4, glow=1.3), s.mat((.12, .15, .24), METAL, rough=.4), s.mat((.20, .62, .56), CLOTH, rough=.8); f = s.mat((.80, .95, 1.0), CLOTH, rough=.6, glow=.3)
+    s.limb(V(-.52, .13, 0), V(.34, .13, 0), .19, .19, w, "root", .04, flat=(1, .62, 1)); s.limb(V(.30, .14, 0), V(.80, .24, 0), .18, .02, w, "root", .05, flat=(1, .62, 1)); s.slab(V(-.08, .235, 0), V(.56, .018, .185), r, "root", bevel=.008); s.slab(V(-.10, .33, 0), V(.46, .085, .145), w, "root", bevel=.010); s.slab(V(-.10, .435, 0), V(.52, .016, .185), b, "root", bevel=.006); s.slab(V(-.04, .53, 0), V(.30, .080, .120), w, "root", bevel=.010); s.slab(V(-.05, .630, 0), V(.40, .018, .170), r, "root", bevel=.008)
+    [s.slab(V(-.44 + .17 * i, .335, .148 * q), V(.045, .038, .008), y, "root", bevel=.003) for i in range(5) for q in (1, -1)]; [s.slab(V(-.24 + .14 * i, .535, .123 * q), V(.040, .034, .008), y, "root", bevel=.003) for i in range(4) for q in (1, -1)]; s.limb(V(-.24, .63, 0), V(-.26, .86, 0), .055, .062, b, "root", .01); s.ring(V(-.254, .80, 0), .060, .014, r, "root"); s.ball(V(.74, .33, 0), V(.040, .040, .040), y, "root", 0); s.limb(V(.20, .64, 0), V(.20, .86, 0), .012, .010, n, "root"); s.slab(V(.13, .82, 0), V(.070, .035, .006), h, "root", bevel=.003)
+    [s.ball(V(.62 - .22 * i, .015, (.10 + .045 * i) * q), V(.14, .028, .055), f, "root", .03) for i in range(6) for q in (1, -1)]; return s, dict(voxel=.0115, faces=4200)
+ALL.update(p_anchor=(p_anchor, None), p_rope=(p_rope, None), p_hammock=(p_hammock, None), p_nightboat=(p_nightboat, None))
 ALL.update(p_word=(p_word, None), p_word_y=(lambda: p_word((1.0, .78, .14), (.45, .04, .10)), None), p_word_r=(lambda: p_word((.92, .16, .12), (1.0, .96, .86)), None))
 ALL.update({f.__name__: (f, None) for f in (lights, zebra, glove, p_whistle, p_wave, p_parcel, p_paw, p_reach, p_rose, p_heart, p_spout, p_lick, p_tongue, p_news, p_coat)}); ALL.update({"lamp_" + c: (lambda i=i: lamp(i), None) for i, c in enumerate("rag")})
 ALL.update({"kid_" + w: (lambda w=w: kid(w), None) for w in "ab"})

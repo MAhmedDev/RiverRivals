@@ -29,6 +29,8 @@ func _init() -> void:
 	_rumour()
 	_parrot()
 	_house()
+	_captain()
+	_registered()
 	_steps()
 	_taxi()
 	_wade()
@@ -822,3 +824,69 @@ func _house() -> void:
 	var left := w.damage(foe, pal, 100.0, "true", {})
 	ok("guests in the house take a quarter less, outside nobody does", is_equal_approx(safe, out * 0.75) and is_equal_approx(left, out), str([out, safe, left]))
 	w.dispose()
+
+## Captain Casimiro: sleeps through the first stun, an anchor that moves whoever is lighter, a hammock blows swing past, a boat that heals.
+func _captain() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("casimiro", 0)
+	var pal := w.add_hero("mimi", 0)
+	var foe := w.add_hero("gaetano", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	for u: Unit in [me, pal, foe]:
+		for i in 4:
+			u.ranks[i] = 1
+		u.mana = u.max_mana
+	me.pos = spot
+	w.add_effect(me, Unit.Fx.STUN, 1.0, 1.0, foe)
+	var first := me.stunned(w.t)
+	w.add_effect(me, Unit.Fx.STUN, 1.0, 1.0, foe)
+	var second := me.stunned(w.t)
+	w.t += 20.1
+	w.add_effect(me, Unit.Fx.ROOT, 1.0, 1.0, foe)
+	ok("sound asleep: the first stun or hold every 20s does nothing", not first and second and not me.rooted(w.t))
+	w.t += 5.0
+	var pull := func() -> Array:
+		me.pos = spot
+		foe.pos = w.map.settle(spot + Vector2(6, 0))
+		foe.hp = foe.max_hp
+		w._throw(me, me.ability(0), foe)
+		for i in 30:
+			w._step_shoves()
+			w.t += World.DT
+		return [me.pos.distance_to(spot), foe.pos.distance_to(spot)]
+	var light: Array = pull.call()
+	foe.max_hp = me.max_hp + 500.0
+	var heavy: Array = pull.call()
+	ok("the anchor moves whoever is lighter", light[0] < 0.1 and light[1] < 3.2 and heavy[0] > 2.8 and heavy[1] > 5.5, str(light) + str(heavy))
+	pal.pos = spot - Vector2(2, 0)
+	pal.effects.clear()
+	pal.shield = 0.0
+	w._fire(me, 1, pal.pos, pal)
+	pal.effects.clear()
+	pal.shield = 0.0
+	var past := w.damage(foe, pal, 50.0, "phys", {"attack": true})
+	var lands := w.damage(foe, pal, 50.0, "phys", {"attack": true})
+	ok("in the hammock the first attack swings past", past == 0.0 and lands > 0.0)
+	pal.hp = pal.max_hp * 0.5
+	foe.pos = w.map.settle(spot + Vector2(40, 0))
+	pal.pos = spot - Vector2(2, 0)
+	me.pos = spot
+	var before := pal.hp
+	w._fire(me, 3, me.pos, null)
+	for i in int(5.0 / World.DT) + 2:
+		w._update_zones()
+		w.t += World.DT
+	ok("allies on the night boat heal", pal.hp - before > 100.0, "%.0f in 5s" % (pal.hp - before))
+	w.dispose()
+
+## Every hero has to stand in all the lists. One who is missing from the computer players' list never learns a skill, and nobody notices.
+func _registered() -> void:
+	var gaps := []
+	for k: String in Heroes.DB:
+		if not Bot.SKILL_ORDER.has(k): gaps.append(k + ": skills")
+		if not Items.OWN.has(k): gaps.append(k + ": shopping")
+		if not Lines.SAY.has(k): gaps.append(k + ": lines")
+		if not RigStyle.STYLE.has(k): gaps.append(k + ": pose")
+	ok("every hero stands in every list", gaps.is_empty(), ", ".join(gaps))

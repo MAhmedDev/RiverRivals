@@ -109,6 +109,7 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 - **Music and sounds of Iquitos and Kinshasa: nobody has heard them.** They were only measured. To go back: delete `audio/*_iquitos.ogg` and `audio/*_kinshasa.ogg`.
 - **People and folklore of two real cities**, made without anybody from there: names, clothes, jokes, Yacumama and Mokele. Somebody who knows Iquitos or Kinshasa should look at them before this is published.
 - **Ngubu** (`ngubu.jpg`), the hippo ferry, the first hero sculpted in Blender: his sheet (`review/reference/ngubu/sheet.jpg`), his look, his jokes, and whether being carried in his mouth is fun or annoying (S gets you out).
+- **Captain Casimiro** (`casimiro.jpg`), asleep: his sheet (`review/reference/casimiro/sheet.jpg`), his look, his lines (every one begins with Zzz), and the two small night boats round his ring.
 - **Don Eusebio** (`eusebio.jpg`), who wears his house: his sheet (`review/reference/eusebio/sheet.jpg`), his look, his jokes, and whether a door that stops every shot for three seconds is too much.
 - **Lorita** (`lorita.jpg`), who only repeats what she hears: her sheet (`review/reference/lorita/sheet.jpg`), her look, her jokes, and whether an ability said back to you is funny or only annoying.
 - **Monsieur Kapi** (`kapi.jpg`), who does not exist: his sheet (`review/reference/kapi/sheet.jpg`), his look, his jokes, the tongue, and whether it is fair that nobody sees him when he stands still in the alleys.

@@ -1410,6 +1410,9 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 				heal(u, ally, _ability_power(u, slot, "heal") * mult, false)
 			if a.has("shield"):
 				add_effect(ally, Unit.Fx.SHIELD, a.dur, (_ability_power(u, slot, "shield") + u.max_hp * a.get("shield_hp", 0.0)) * mult, u)
+				if a.get("sway", false) and ally.kind == Unit.Kind.HERO:
+					ally.sway_until = t + float(a.dur)
+					ally.sway_by = u
 				if a.get("catch", false):
 					ally.effects.back().catch_slot = slot
 			if u.passive() == "kindle":
@@ -1608,6 +1611,12 @@ func add_effect(v: Unit, kind: int, dur: float, amount: float, src: Unit) -> voi
 		dur *= 0.80
 	if kind == Unit.Fx.SLOW and v.kind == Unit.Kind.HERO and v.has_unique("waders"):
 		amount *= 0.70
+	if v.passive() == "asleep" and v.kind == Unit.Kind.HERO and kind in [Unit.Fx.STUN, Unit.Fx.ROOT] and t >= v.wake_ready and v.alive:
+		v.wake_ready = t + 20.0
+		emit({"t": "slept", "u": v})
+		if src != null and src.kind == Unit.Kind.HERO:
+			_trick(v, src, "Did not wake")
+		return
 	match kind:
 		Unit.Fx.STUN:
 			v.stun_until = maxf(v.stun_until, t + dur)
@@ -1650,6 +1659,10 @@ func _throw(u: Unit, a: Dictionary, v: Unit) -> void:
 		out = (u.dash_dir.orthogonal() * (1.0 if u.dash_dir.orthogonal().dot(o) >= 0.0 else -1.0) + u.dash_dir * 0.5).normalized()
 	if v.kind == Unit.Kind.HERO and v.passive() == "sturdy":
 		far *= 0.5
+	if a.get("lighter", false) and v.kind == Unit.Kind.HERO and v.max_hp > u.max_hp:      # the anchor holds, and the captain travels
+		if not u.rooted(t):
+			shove(u, out * -far, a.push[1])
+		return
 	shove(v, out * far, a.push[1])
 
 ## Throws a unit by `way` over `dur` seconds: fast at first, then easing off. Walls stop it. It cannot walk meanwhile.
@@ -1888,6 +1901,13 @@ func _update_zones() -> void:
 					if stop > 0.0 and v.alive and not z.caught.has(v.id):
 						z.caught[v.id] = true
 						add_effect(v, Unit.Fx.ROOT, stop, 1.0, z.src)
+				if z.src.ability(z.slot).has("ally_hps"):
+					var well := _ability_power(z.src, z.slot, "ally_hps") * 0.5 * (1.2 if z.src.has_unique("healpower") else 1.0)
+					for h in allies_of(z.team, z.pos, z.radius):
+						heal(z.src, h, well, false)
+						if h != z.src and not z.caught.has(h.id):
+							z.caught[h.id] = true
+							_credit_help(z.src, h)
 				var go: float = z.src.ability(z.slot).get("ally_haste", 0.0)
 				if go > 0.0:
 					for h in allies_of(z.team, z.pos, z.radius):
@@ -1937,6 +1957,11 @@ func mitigation(src: Unit, dst: Unit, type: String) -> float:
 
 func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary) -> float:
 	if not dst.alive or amount <= 0.0 or dst.inside != null or protected(dst):
+		return 0.0
+	if t < dst.sway_until and info.has("attack") and src != null and src.kind == Unit.Kind.HERO:      # the hammock swings, the blow goes past
+		dst.sway_until = -1.0
+		emit({"t": "swung", "u": dst.sway_by, "v": dst})
+		_trick(dst, src, "Swung past")
 		return 0.0
 	amount *= mitigation(src, dst, type)
 	var structure := dst.kind == Unit.Kind.TOWER or dst.kind == Unit.Kind.CORE

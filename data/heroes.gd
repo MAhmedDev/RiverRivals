@@ -336,6 +336,20 @@ const DB := {
 			{"name": "Mind Your Head", "kind": "dash", "desc": "Charge roof first and carry the first hero he meets along.", "range": 5.5, "speed": 13, "width": 0.9, "cd": [15, -1.0], "mana": [55, 0], "dmg": [60, 35], "hp": 0.02, "ad": 0.4, "type": "phys", "carry": 1.2},
 			{"name": "House-Warming", "kind": "zone", "desc": "Put up the whole house around him for 5s. Friends inside take 25% less damage, enemies inside are slowed until they find the door.", "self": true, "range": 0, "radius": 4.5, "dur": 5.0, "cast": 0.4, "cd": [110, -15], "mana": [100, 0], "dps": [50, 30], "hp": 0.01, "type": "magic", "slow": [0.4, 0.6], "shelter": 0.25},
 		]},
+	"casimiro": {
+		"name": "Captain Casimiro", "short": "Casimiro", "city": "iquitos", "title": "Departs When Full", "role": "support", "style": "tank",
+		"blurb": "He fell asleep at the wheel in 1998 and the boat was on time for once. Nobody has dared to wake him since. The coffee is for show.",
+		"color": Color(0.42, 0.69, 1.0), "accent": Color(0.94, 0.30, 0.18),
+		"hp": [655, 106], "mana": [320, 42], "ad": [54, 3.0], "armor": [36, 4.6], "mr": [32, 1.9], "aspd": [0.60, 0.016],
+		"ms": 3.3, "range": 1.9, "hreg": 1.7, "mreg": 1.9,
+		"trick": "The anchor first, then turn over. Whoever has been pulled in lies exactly where he wants to lie.",
+		"passive": {"id": "asleep", "name": "Sound Asleep", "desc": "The first stun or hold every 20s does not wake him."},
+		"abilities": [
+			{"name": "Weigh Anchor", "kind": "line", "desc": "Throw the anchor and pull. Whoever is lighter does the travelling: them, or him.", "range": 8.5, "width": 0.7, "speed": 15, "cast": 0.35, "cd": [16, -1.3], "mana": [60, 0], "dmg": [75, 45], "hp": 0.02, "type": "magic", "push": [-3.5, 0.35], "stun": 0.7, "lighter": true},
+			{"name": "Your Hammock Is Number Six", "kind": "ally", "desc": "Wrap an ally in the hammock: a shield, and the first attack of a hero swings past.", "range": 7.0, "cast": 0.0, "cd": [13, -1.0], "mana": [60, 5], "shield": [80, 45], "ap": 0.4, "shield_hp": 0.03, "dur": 3.0, "sway": true},
+			{"name": "Turning Over", "kind": "nova", "desc": "He turns over. Everybody beside him has to move.", "radius": 3.0, "cast": 0.2, "cd": [13, -1.0], "mana": [50, 0], "dmg": [60, 36], "hp": 0.02, "type": "magic", "push": [1.8, 0.3], "slow": [0.35, 1.25]},
+			{"name": "All Aboard", "kind": "zone", "desc": "A long blast on the horn. The night boat draws a wide ring round him for 5s: allies in it heal, enemies in it grow sleepy.", "self": true, "follow": true, "range": 0, "radius": 5.5, "dur": 5.0, "cast": 0.4, "cd": [115, -15], "mana": [100, 0], "dps": [35, 22], "ally_hps": [35, 21], "type": "magic", "slow": [0.35, 0.6]},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

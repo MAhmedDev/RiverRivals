@@ -1,6 +1,6 @@
 class_name LongArm extends Node3D
 ## Pelejo's arm when it reaches much further than an arm should: from his left hand to the paw that flies as a shot, and back again with it.
-## Monsieur Kapi's tongue does the same, from his mouth.
+## Monsieur Kapi's tongue does the same, from his mouth, and Captain Casimiro's anchor on its rope.
 const HOME := 0.30            # seconds it takes to come back
 var game: MatchView
 var view: UnitView
@@ -11,10 +11,11 @@ var tip := Vector3.INF
 var far := Vector3.INF
 var back := 0.0
 var tongue := false
+var rope := false
 
 func _ready() -> void:
-	paw = Creatures.spawn("p_lick" if tongue else "p_paw", true)
-	arm = Creatures.spawn("p_tongue" if tongue else "p_reach", true)
+	paw = Creatures.spawn("p_lick" if tongue else "p_anchor" if rope else "p_paw", true)
+	arm = Creatures.spawn("p_tongue" if tongue else "p_rope" if rope else "p_reach", true)
 	add_child(arm)
 	add_child(paw)
 	visible = false
@@ -24,7 +25,7 @@ func _process(dt: float) -> void:
 		queue_free()
 		return
 	var rig: Rig = view.rig
-	var hand := rig.mouth() if tongue else rig.sk.global_transform * rig.sk.get_bone_global_pose(rig.id.fore_l).origin
+	var hand := rig.mouth() if tongue else rig.sk.global_transform * rig.sk.get_bone_global_pose(rig.id.hand_r if rope else rig.id.fore_l).origin
 	if game.world.shots.has(shot):
 		var p := shot.pos + shot.dir * minf(shot.speed * game.acc, shot.left)
 		far = Vector3(p.x, hand.y * (0.7 if tongue else 0.4) + (0.2 if tongue else 0.5), p.y)

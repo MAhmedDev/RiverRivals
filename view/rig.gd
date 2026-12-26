@@ -141,6 +141,8 @@ var end_w := 0.0
 var reading := false            # Kapi behind his newspaper
 var bare := false               # and without his coat
 var stripped := 0.0
+var dreaming := true             # Captain Casimiro: nothing has disturbed him lately
+var bubble := 1.0
 var doorless := false           # Don Eusebio has set his front door down
 var door_w := 1.0
 var listening := false          # Lorita waits for them to say it
@@ -290,7 +292,7 @@ func _make_arms() -> void:
 
 ## Joints that no pose moves are cloth, hair, straps and tails: found by following the bones, so new ones need no code.
 func _make_chains() -> void:
-	var known := (["hair"] if key == "bufeo" else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
+	var known := (["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
 	var limb := RegEx.create_from_string("^(clav|arm|armtwist|fore|foretwist|hand|leg|legtwist|shin|foot|toe|eye|lid|brow|thumb\\d|index\\d|middle\\d|ring\\d|pinky\\d)_[rl]$")
 	var loose := func(n: String) -> bool: return not known.has(n) and not n.begins_with("wear") and limb.search(n) == null and not n.begins_with("shard") and not n.begins_with("page")
 	for n: String in id:
@@ -1589,6 +1591,11 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * maxf(0.01, 1.0 - read_w))
 		var leg := maxf(0.0, -_mule_foot().x) / 0.62       # for the blink of the kick the leg is as long as the ability reaches
 		sk.set_bone_pose_scale(id.leg_r, Vector3(1.0 + 0.55 * leg, 1.0 + 1.5 * leg, 1.0 + 0.55 * leg))
+	if key == "casimiro":            # the bubble grows as he breathes out; it bursts when somebody tries to wake him
+		bubble = move_toward(bubble, 1.0 if dreaming else 0.0, dt * (0.8 if dreaming else 12.0))
+		sk.set_bone_pose_scale(id.hair, Vector3.ONE * maxf(0.01, bubble * (0.72 + 0.42 * sin(clock * 1.5))))
+		sk.set_bone_pose_scale(id.prop, Vector3.ONE * (0.01 if reaching else 1.0))
+		_add("head", 0, 0, (-24.0 + 4.0 * sin(clock * 1.5 + 0.6)) * (1.0 if dead_t < 0.0 else 0.0))      # thrown back, so that the face can be seen from above
 	if key == "eusebio":             # the door is on his arm, or it is in the street
 		door_w = move_toward(door_w, 0.0 if doorless else 1.0, dt * (14.0 if doorless else 4.0))
 		sk.set_bone_pose_scale(id.prop_l, Vector3.ONE * maxf(0.01, door_w))

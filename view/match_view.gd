@@ -457,13 +457,14 @@ const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
 	var c: Color = Game.TEAM_COLOR[s.team] if s.team < 2 else Game.NEUTRAL
-	var reach := s.src.key == "pelejo" and s.slot == 0 or s.src.key == "kapi" and s.slot == 1
+	var reach := s.src.key == "pelejo" and s.slot == 0 or s.src.key == "kapi" and s.slot == 1 or s.src.key == "casimiro" and s.slot == 0
 	if reach and views.has(s.src.id):
 		var arm := LongArm.new()
 		arm.game = self
 		arm.view = views[s.src.id]
 		arm.shot = s
 		arm.tongue = s.src.key == "kapi"
+		arm.rope = s.src.key == "casimiro"
 		add_child(arm)
 	if s.slot >= 0:
 		var w := s.width
@@ -529,6 +530,11 @@ func _sync_zones() -> void:
 				n.add_child(Fx.disc_mesh(z.radius * z.src.ability(z.slot).core[0], c, 0.10, 0.05))
 			add_child(n)
 			zone_views[z.id] = n
+			if z.src.key == "casimiro" and z.slot == 3:
+				var boat := NightBoat.new()
+				boat.game = self
+				boat.zone = z
+				add_child(boat)
 			if z.src.key == "eusebio" and z.slot == 3:
 				var home := HouseFront.new()
 				home.game = self
@@ -759,6 +765,12 @@ func _consume_events() -> void:
 				if shown(e.v):
 					hud.number({"heal": true, "v": e.v, "amount": e.amount, "u": e.u})
 			"ally":
+				if e.u.key == "casimiro" and views.has(e.v.id):
+					var net := Hammock.new()
+					net.game = self
+					net.who = e.v
+					net.until = world.t + float(e.u.ability(e.slot).dur)
+					add_child(net)
 				if shown(e.v):
 					fx.ring(e.v.pos, 1.7, Heroes.DB[e.u.key].color)
 					fx.sparks(e.v.pos, Heroes.DB[e.u.key].color, 8, 2.5)
@@ -842,6 +854,14 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"slept":
+				if shown(e.u):
+					hud.numbers.append({"pos": e.u.pos, "s": "Zzz...", "c": Color(0.75, 0.90, 1.0), "t": -0.15, "z": 19, "dx": 0.0, "word": true})
+					sfx.at("casimiro_w", e.u.pos)
+			"swung":
+				if shown(e.v):
+					fx.ring(e.v.pos, 1.5, Color(1.0, 0.82, 0.35), 0.3)
+					sfx.at("casimiro_w_hit", e.v.pos)
 			"door":
 				var front := HouseFront.new()
 				front.game = self

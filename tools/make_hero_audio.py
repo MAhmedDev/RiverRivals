@@ -122,7 +122,21 @@ def roof_first(): return mix((0, thump(60, .34, .08) * 1.3), (0, sheet(120, .5, 
 def moving_in(): return mix(*[(.045 * i, sheet(96 + 17 * i, .28, .05) * (.35 + .05 * i)) for i in range(8)], (.34, hinge(.2, 380) * .4))
 def housewarming(): return mix((0, thump(50, .6, .14) * 1.4), (0, sheet(66, .9, .20) * .8), (.10, iron(1320, .8, .0003, .24, 5) * .30), (.28, iron(1050, .8, .0003, .26, 5) * .30))
 
-ALL = {f"atk_eusebio_{i + 1}": clank(k) for i, k in enumerate((1.0, .91, 1.10))} | {f"hit_eusebio_{i + 1}": clout(k) for i, k in enumerate((1.0, .89, 1.12))} | {
+# ---------------------------------------------------------------- Captain Casimiro: chain, rope, a snore, and the horn of the night boat
+def snore(d=.62, f=74): x = t(d); s_ = 2 * ((np.cumsum(f * (1 + .10 * np.sin(2 * np.pi * 1.6 * x))) / SR) % 1) - 1; return bp(s_ * (.6 + .4 * np.sin(2 * np.pi * 23 * x)), 140, 900) * np.sin(np.pi * x / d) ** .8 * .8
+def drag(k): return lambda: mix((0, noise(.16, 200 * k, 1100 * k, .07) * .6), *[(.02 + .035 * i, iron(900 * k * (1 + .13 * i), .12, .0005, .03, 8) * .3) for i in range(3)])
+def bump(k): return lambda: mix((0, thump(88 * k, .22, .05) * 1.2), (0, iron(280 * k, .4, .0008, .09, 11) * .5), (0, noise(.03, 700, 4000, .007) * .5))
+def let_go(): return mix((0, noise(.30, 240, 1700, .14) * .5), *[(.05 + .042 * i, iron(760 + 60 * (i % 3), .10, .0005, .025, 8) * .32) for i in range(8)])
+def holds(): return mix((0, bump(.9)()), (.05, iron(620, .5, .0004, .12, 9) * .3), (.08, noise(.2, 300, 1400, .08) * .3))
+def sigh(): return mix((0, snore(.5, 82)), (.40, noise(.24, 500, 2600, .10) * .25))
+def creak(): x = t(.34); return mix((0, bp(2 * ((np.cumsum(190 + 90 * np.sin(np.pi * x / .34)) / SR) % 1) - 1, 500, 2400) * np.sin(np.pi * x / .34) * .4), (.05, noise(.2, 300, 1500, .09) * .5))
+def rolls_over(): return mix((0, snore(.34, 66) * .8), (.10, noise(.3, 120, 700, .14) * .7), (.24, thump(52, .4, .09) * 1.2))
+def shoved_out(): return mix((0, thump(66, .3, .07) * 1.3), (0, noise(.10, 300, 1900, .03) * .6))
+def horn(d=1.7): x = t(d); e = np.minimum(1, x / .09) * np.minimum(1, (d - x) / .30); return sum(lp(2 * ((f * x * (1 + .002 * np.sin(2 * np.pi * 5 * x))) % 1) - 1, 900) * a_ for f, a_ in ((87.3, .5), (130.8, .4), (174.6, .28), (220.0, .16))) * e
+def lapping(): return mix((0, noise(.5, 300, 1500, .2) * .5), (.05, horn(.5) * .35))
+
+ALL = {f"atk_casimiro_{i + 1}": drag(k) for i, k in enumerate((1.0, .90, 1.12))} | {f"hit_casimiro_{i + 1}": bump(k) for i, k in enumerate((1.0, .88, 1.13))} | {
+    "casimiro_q": let_go, "casimiro_q_hit": holds, "casimiro_w": sigh, "casimiro_w_hit": creak, "casimiro_e": rolls_over, "casimiro_e_hit": shoved_out, "casimiro_r": horn, "casimiro_r_hit": lapping} | {f"atk_eusebio_{i + 1}": clank(k) for i, k in enumerate((1.0, .91, 1.10))} | {f"hit_eusebio_{i + 1}": clout(k) for i, k in enumerate((1.0, .89, 1.12))} | {
     "eusebio_q": long_swing, "eusebio_q_hit": long_end, "eusebio_w": set_down, "eusebio_w_hit": knock, "eusebio_e": rumble, "eusebio_e_hit": roof_first, "eusebio_r": moving_in, "eusebio_r_hit": housewarming} | {f"atk_lorita_{i + 1}": fanned(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_lorita_{i + 1}": heard(k) for i, k in enumerate((1.0, .90, 1.11))} | {
     "lorita_q": insulted, "lorita_q_hit": ruffled, "lorita_w": pardon, "lorita_w_hit": said_back, "lorita_e": up_she_goes, "lorita_r": whole_market, "lorita_r_hit": all_heard} | {f"atk_kapi_{i + 1}": swat(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_kapi_{i + 1}": smack(k) for i, k in enumerate((1.0, .90, 1.10))} | {
     "kapi_q": hooves, "kapi_q_hit": kicked, "kapi_w": lick, "kapi_w_hit": stuck, "kapi_e": unfold, "kapi_e_hit": rumour, "kapi_r": coat_off, "kapi_r_hit": dizzy} | {f"atk_bufeo_{i + 1}": petal(k) for i, k in enumerate((1.0, .93, 1.08))} | {f"hit_bufeo_{i + 1}": drip(k) for i, k in enumerate((1.0, .90, 1.11))} | {

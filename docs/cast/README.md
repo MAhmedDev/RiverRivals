@@ -1,6 +1,6 @@
-# Ten heroes to come
+# Nine heroes to come
 
-Drawings and abilities only, no models yet. Five of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), and Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`). Together with the twenty there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Six of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), and Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`). Together with the twenty-one there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
@@ -77,24 +77,6 @@ She reads the weather on the radio. It has rained every day at three for ninetee
 - **R, Three O'Clock**: Exactly on time. A downpour over half a street, with lightning in it. *damage per second 70/112/154, ready after 110/95/80 s.*
 
 Worth knowing: Put the shower where they want to go, then the lightning where they stand.
-
-<br clear="right">
-
-### Lorita, I Only Repeat What I Hear
-
-<img src="lorita.jpg" width="260" align="right" alt="Lorita">
-
-*Carry, marksman*
-
-Thirty years on the same stall in the floating market. She knows eleven languages, all of them from people who had just been told the price.
-
-- **Word Gets Round** (always): Every fourth attack carries on to one more enemy near the first, for 60%. **New.**
-- **Q, What Did You Call Me?**: One word, very loud, down the whole street. *damage 70/112/154/196/238, ready after 9/8.3/7.6/6.9/6.2 s.*
-- **W, Same to You**: For 1.5s she repeats the next ability that hits her, at 60%, to whoever used it. *shield 50/75/100/125/150, ready after 18/16.5/15/13.5/12 s.* **New:** sends part of an ability back.
-- **E, Up on the Awning**: A short flutter backwards or anywhere else. Readies her voice. *ready after 15/13.8/12.6/11.4/10.2 s.*
-- **R, The Whole Market at Once**: Everything she has ever heard, in one breath. *damage 190/305/420, ready after 95/83/71 s.*
-
-Worth knowing: Let them cast first. The best thing you can say is what they have just said.
 
 <br clear="right">
 

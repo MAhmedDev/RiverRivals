@@ -851,6 +851,12 @@ ALL.update({f.__name__: (f, None) for f in (gatto, gabbiano, granchio, siren, mo
 ALL.update({f"{f.__name__}{t}{x}": (lambda t, f=f, who=who: f(t, who), t) for f, x, who in ((melee, "b", "zia"), (melee, "c", "nonno"), (ranged, "b", "ninnella"), (ranged, "c", "spilungone")) for t in (0, 1)})
 PAINTS = {"": (.05, .62, .58), "_r": (.80, .06, .05), "_y": (.97, .70, .16)}
 def parked(paint): s, o = scooter(paint=paint, lit=False); return s, dict(voxel=.0135, faces=1500)       # the same one, seen from further away and never close
+def p_word(c=(.99, .97, .90), k=(.70, .05, .08), glow=.22):
+    """Something somebody said: a plump speech bubble with one big exclamation mark on it (two look like eyes). The mark points along +X, the tail hangs behind."""
+    s = Creature({}, floor=-9); b, i = s.mat(c, LEATHER, rough=.45, glow=glow), s.mat(k, LEATHER, rough=.5, glow=.1); s.ball(V(.04, 0, 0), V(.46, .15, .50), b, "root", .05); s.limb(V(-.26, 0, .12), V(-.66, 0, .36), .13, .02, b, "root", .06, flat=(1, .7, 1))
+    for y in (1, -1): s.limb(V(.32, .115 * y, 0), V(-.06, .150 * y, 0), .105, .055, i, "root", .008, flat=(1, .5, 1)); s.ball(V(-.24, .125 * y, 0), V(.078, .040, .078), i, "root", .004)
+    return s, dict(voxel=.012, faces=1500)
+ALL.update(p_word=(p_word, None), p_word_y=(lambda: p_word((1.0, .78, .14), (.45, .04, .10)), None), p_word_r=(lambda: p_word((.92, .16, .12), (1.0, .96, .86)), None))
 ALL.update({f.__name__: (f, None) for f in (lights, zebra, glove, p_whistle, p_wave, p_parcel, p_paw, p_reach, p_rose, p_heart, p_spout, p_lick, p_tongue, p_news, p_coat)}); ALL.update({"lamp_" + c: (lambda i=i: lamp(i), None) for i, c in enumerate("rag")})
 ALL.update({"kid_" + w: (lambda w=w: kid(w), None) for w in "ab"})
 ALL.update({"parked" + k: (lambda p=p: parked(p), None) for k, p in PAINTS.items()})

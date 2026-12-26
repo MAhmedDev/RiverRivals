@@ -141,6 +141,9 @@ var end_w := 0.0
 var reading := false            # Kapi behind his newspaper
 var bare := false               # and without his coat
 var stripped := 0.0
+var listening := false          # Lorita waits for them to say it
+var crest := 0.0
+var flap := 0.0
 var read_w := 0.0
 var news: MeshInstance3D
 var reaching := false           # the left arm is somewhere else, and very long (view/long_arm.gd)
@@ -285,7 +288,7 @@ func _make_arms() -> void:
 
 ## Joints that no pose moves are cloth, hair, straps and tails: found by following the bones, so new ones need no code.
 func _make_chains() -> void:
-	var known := (["hair"] if key == "bufeo" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
+	var known := (["hair"] if key == "bufeo" else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
 	var limb := RegEx.create_from_string("^(clav|arm|armtwist|fore|foretwist|hand|leg|legtwist|shin|foot|toe|eye|lid|brow|thumb\\d|index\\d|middle\\d|ring\\d|pinky\\d)_[rl]$")
 	var loose := func(n: String) -> bool: return not known.has(n) and not n.begins_with("wear") and limb.search(n) == null and not n.begins_with("shard") and not n.begins_with("page")
 	for n: String in id:
@@ -1584,6 +1587,13 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.prop, Vector3.ONE * maxf(0.01, 1.0 - read_w))
 		var leg := maxf(0.0, -_mule_foot().x) / 0.62       # for the blink of the kick the leg is as long as the ability reaches
 		sk.set_bone_pose_scale(id.leg_r, Vector3(1.0 + 0.55 * leg, 1.0 + 1.5 * leg, 1.0 + 0.55 * leg))
+	if key == "lorita":              # the crest says what she thinks, and the beak says it aloud
+		var loud := cst_w * _ease(cast_len * 0.6, cast_len, cast_t) * (1.0 - _ease(cast_len + 0.16, cast_len + 0.34, cast_t)) * (1.0 if cast_slot in [0, 3] else 0.0)
+		crest = lerpf(crest, 1.0 if listening or loud > 0.1 or cast_slot == 3 and cst_w > 0.3 else 0.0, 1.0 - exp(-dt * 16.0))
+		_add("hair", 0, 0, -34.0 * crest + 3.0 * sin(clock * 2.3))
+		face.jaw = maxf(face.jaw, (26.0 + (6.0 * sin(clock * 46.0) if cast_slot == 3 else 0.0)) * loud)
+		_add("tail1", sin(clock * 2.1) * 3.0, 0, clampf(-speed * 3.0, -16.0, 0.0) + 14.0 * crest)
+		_add("tail2", sin(clock * 2.1 - 0.7) * 5.0, 0, clampf(-speed * 2.0, -12.0, 0.0))
 	if key == "bufeo":               # the hat goes up a finger wide, and once, very briefly, a hand wide
 		var tip := cst_w * _ease(0.0, cast_len * 0.8, cast_t) * (1.0 - _ease(cast_len + 0.05, cast_len + 0.26, cast_t)) * (1.0 if cast_slot == 1 else 0.0)
 		var h: int = id.hair

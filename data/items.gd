@@ -94,6 +94,7 @@ const OWN := {
 	"assunta": ["thermos", "boots", "dream_book", "boots_haste", "opening_night", "chilli_oil", "limoncello", "granita"],
 	"carmela": ["slingshot", "boots", "long_peel", "boots_war", "red_horn", "mandolin", "pizza_wheel", "grater"],
 	"gaetano": ["slingshot", "boots", "long_peel", "boots_haste", "pizza_wheel", "red_horn", "swordfish", "mandolin"],
+	"lorita": ["slingshot", "boots", "mandolin", "boots_haste", "pizza_wheel", "red_horn", "swordfish", "long_peel"],
 	"mimi": ["slingshot", "boots", "mandolin", "boots_war", "red_horn", "long_peel", "pizza_wheel", "grater"],
 	"rosaria": ["thermos", "boots", "sfogliatella", "boots_haste", "coffee_tray", "granita", "dream_book", "limoncello"],
 	"sasa": ["thermos", "boots", "granita", "boots_haste", "sfogliatella", "limoncello", "dream_book", "laundry_cape"],

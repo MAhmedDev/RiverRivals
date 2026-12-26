@@ -308,6 +308,20 @@ const DB := {
 			{"name": "Behind Today's Paper", "kind": "buff", "desc": "Unfold the paper: a shield, and nobody can pick him out until he strikes or 1.5s have passed. What hits a whole place still hits him.", "cast": 0.0, "cd": [16, -1.2], "mana": [50, 0], "shield": [70, 40], "dur": 1.5, "haste": [0.2, 1.5], "veil": true},
 			{"name": "Now You Have Seen Me", "kind": "nova", "desc": "Coat off. The stripes make everybody dizzy, and without it he strikes faster for 5s.", "radius": 5.0, "cast": 0.35, "cd": [100, -14], "mana": [100, 0], "dmg": [150, 95], "ad": 0.9, "type": "phys", "stun": 1.1, "aspd": [0.3, 0.1], "bare": 5.0},
 		]},
+	"lorita": {
+		"name": "Lorita", "city": "iquitos", "title": "I Only Repeat What I Hear", "role": "carry", "style": "marksman",
+		"blurb": "Thirty years on the same stall in the floating market. She knows eleven languages, all of them from people who had just been told the price.",
+		"color": Color(1.0, 0.85, 0.29), "accent": Color(0.94, 0.22, 0.18),
+		"hp": [600, 102], "mana": [300, 37], "ad": [62, 3.2], "armor": [26, 4.1], "mr": [29, 1.2], "aspd": [0.69, 0.025],
+		"ms": 3.35, "range": 5.85, "hreg": 1.2, "mreg": 1.6,
+		"trick": "Let them cast first. The best thing you can say is what they have just said.",
+		"passive": {"id": "gossip", "name": "Word Gets Round", "desc": "Every fourth attack carries on to one more enemy near the first, for 60%."},
+		"abilities": [
+			{"name": "What Did You Call Me?", "kind": "line", "desc": "One word, very loud, down the whole street.", "range": 10.5, "width": 0.8, "speed": 18, "pierce": true, "cast": 0.25, "cd": [9, -0.7], "mana": [50, 3], "dmg": [74, 44], "ad": 1.05, "type": "phys"},
+			{"name": "Same to You", "kind": "buff", "desc": "A small shield. For 1.5s she repeats the next ability that hits her, at 60%, to whoever used it.", "cast": 0.0, "cd": [18, -1.5], "mana": [50, 0], "shield": [55, 28], "dur": 1.5, "echo": 0.6},
+			{"name": "Up on the Awning", "kind": "dash", "desc": "A short flutter, backwards or anywhere else. The next attack is ready at once.", "range": 4.5, "speed": 15, "width": 0.0, "cd": [15, -1.2], "mana": [45, 0], "reset": true},
+			{"name": "The Whole Market at Once", "kind": "cone", "desc": "Everything she has ever heard, in one breath. Whoever hears it is slowed.", "range": 9.0, "angle": 45, "cast": 0.5, "cd": [95, -12], "mana": [100, 0], "dmg": [190, 115], "ad": 1.1, "type": "phys", "slow": [0.45, 2.0]},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

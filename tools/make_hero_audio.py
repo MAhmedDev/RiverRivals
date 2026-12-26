@@ -92,7 +92,24 @@ def rumour(): return mix((0, paper(.12, 1.1, 4, 2) * .7))
 def coat_off(): d = .40; x = t(d); return mix((0, noise(d, 220, 2400)[:len(x)] * np.sin(np.pi * x / d) ** 2 * .9), (.02, click(4, 1500, .05) * .6), (.10, sweep(260, 90, .3, .16) * .3))
 def dizzy(): d = .9; x = t(d); w = np.sin(2 * np.pi * (330 + 60 * np.sin(2 * np.pi * 5.5 * x)) * x) * np.exp(-x / .34) * .32; return mix((0, thump(70, .4, .10) * 1.2), (0, noise(.3, 300, 2600, .08) * .7), (.02, w), (.09, w * .6), (.10, pluck(392, .6) * .35), (.22, pluck(370, .6) * .3))
 
-ALL = {f"atk_kapi_{i + 1}": swat(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_kapi_{i + 1}": smack(k) for i, k in enumerate((1.0, .90, 1.10))} | {
+# ---------------------------------------------------------------- Lorita: a rough high throat, a palm fan, wings
+def squawk(d=.2, f0=950, f1=700, rough=74, seed=1):
+    """A parrot: two voices that quarrel, buzzing, through a hard beak."""
+    x = t(d); bend = np.interp(x / d, [0, .18, .6, 1], [f0 * .72, f0 * 1.12, f0, f1]); p = np.cumsum(bend * (1 + .03 * np.sin(2 * np.pi * rough * x))) / SR; y = (2 * (p % 1) - 1) + .7 * (2 * ((p * 1.27) % 1) - 1); y = y * (.55 + .45 * np.sign(np.sin(2 * np.pi * rough * x + seed)))
+    return unit(bp(y, 900, 2100) * .9 + bp(y, 2400, 4600) * .8 + noise(d, 1800, 5200)[:len(x)] * .22) * np.minimum(1, x / .008) * np.minimum(1, (d - x) / .03)
+def fanned(k): return lambda: mix((0, noise(.11, 350 * k, 1900 * k, .05) * .6), (.03, squawk(.10, 1050 * k, 800 * k, 82, k) * .42))
+def heard(k): return lambda: mix((0, noise(.04, 700 * k, 5000, .008) * .7), (0, thump(180 * k, .09, .02) * .7), (.01, squawk(.07, 820 * k, 560 * k, 90, k) * .3))
+def flutter(d=.36, n=5): return mix(*[(i * d / n, noise(.07, 260, 2100, .03) * (.55 + .1 * (i % 2))) for i in range(n)])
+def insulted(): return mix((0, squawk(.13, 880, 1100, 70) * .6), (.14, squawk(.30, 1180, 760, 64) * .95), (.14, noise(.20, 500, 3200, .07) * .3))
+def ruffled(): return mix((0, thump(150, .10, .025) * .8), (0, noise(.08, 500, 4200, .018) * .7), (.03, squawk(.09, 700, 480, 88) * .3))
+def pardon(): return mix((0, squawk(.10, 640, 900, 60) * .5), (.13, squawk(.15, 760, 1240, 60) * .6), (0, flutter(.2, 3) * .3))
+def said_back(): return mix((0, squawk(.10, 1150, 1000, 72) * .8), (.12, squawk(.10, 1000, 880, 72) * .8), (.24, squawk(.20, 1250, 700, 66) * .9), (.24, thump(140, .14, .035) * .7))
+def up_she_goes(): return mix((0, flutter()), (.05, squawk(.12, 980, 1200, 80) * .28))
+def whole_market(): r = np.random.default_rng(11); return mix((0, noise(.5, 200, 1500, .3) * .3), *[(.02 + .085 * i, squawk(float(r.uniform(.12, .26)), float(r.uniform(620, 1350)), float(r.uniform(480, 1000)), float(r.uniform(58, 92)), i) * float(r.uniform(.5, .85))) for i in range(10)])
+def all_heard(): return mix((0, thump(64, .4, .10) * 1.2), (0, noise(.24, 300, 3200, .06) * .7), *[(.03 + .09 * i, squawk(.16, 1100 - 130 * i, 700 - 70 * i, 70, i) * (.5 - .1 * i)) for i in range(4)])
+
+ALL = {f"atk_lorita_{i + 1}": fanned(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_lorita_{i + 1}": heard(k) for i, k in enumerate((1.0, .90, 1.11))} | {
+    "lorita_q": insulted, "lorita_q_hit": ruffled, "lorita_w": pardon, "lorita_w_hit": said_back, "lorita_e": up_she_goes, "lorita_r": whole_market, "lorita_r_hit": all_heard} | {f"atk_kapi_{i + 1}": swat(k) for i, k in enumerate((1.0, .92, 1.09))} | {f"hit_kapi_{i + 1}": smack(k) for i, k in enumerate((1.0, .90, 1.10))} | {
     "kapi_q": hooves, "kapi_q_hit": kicked, "kapi_w": lick, "kapi_w_hit": stuck, "kapi_e": unfold, "kapi_e_hit": rumour, "kapi_r": coat_off, "kapi_r_hit": dizzy} | {f"atk_bufeo_{i + 1}": petal(k) for i, k in enumerate((1.0, .93, 1.08))} | {f"hit_bufeo_{i + 1}": drip(k) for i, k in enumerate((1.0, .90, 1.11))} | {
     "bufeo_q": rose, "bufeo_q_hit": thorn, "bufeo_w": hat, "bufeo_w_hit": fountain, "bufeo_e": invite, "bufeo_e_hit": charmed, "bufeo_r": five, "bufeo_r_hit": collected} | {f"atk_pelejo_{i + 1}": lob(k) for i, k in enumerate((1.0, .93, 1.08))} | {f"hit_pelejo_{i + 1}": parcel(k) for i, k in enumerate((1.0, .91, 1.10))} | {
     "pelejo_q": reach, "pelejo_q_hit": signed, "pelejo_w": moss, "pelejo_e": fragile, "pelejo_e_hit": opened, "pelejo_r": climb, "pelejo_r_hit": landed} | {f"atk_ngubu_{i + 1}": poke(k) for i, k in enumerate((1.0, .93, 1.08))} | {f"hit_ngubu_{i + 1}": bonk(k) for i, k in enumerate((1.0, .92, 1.09))} | {

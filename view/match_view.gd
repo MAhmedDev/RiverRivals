@@ -452,7 +452,7 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word"}
 
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
@@ -503,9 +503,9 @@ func _make_shot(s: Shot) -> Node3D:
 		n.add_child(l)
 	elif s.src.kind == Unit.Kind.HERO:
 		var key := s.src.key
-		if key in ["carmela", "gaetano", "mimi"]:
+		if key in ["carmela", "gaetano", "mimi", "lorita"]:
 			var m := Creatures.spawn(SHOT_LOOK[key], true)
-			m.scale = Vector3.ONE * (0.62 if key == "carmela" else 0.7)
+			m.scale = Vector3.ONE * (0.62 if key in ["carmela", "lorita"] else 0.7)
 			n.add_child(m)
 		n.add_child(Fx.bolt_mesh(1.7 if not s.crit else 2.6, 0.55 if not s.crit else 0.9, Fx.vivid(Heroes.DB[key].accent), 1.0 if not s.crit else 2.0))
 	else:                                                    # the kitchens throw what they have
@@ -799,6 +799,15 @@ func _consume_events() -> void:
 					var a: Dictionary = e.u.ability(e.slot)
 					fx.cone(e.u.pos, e.dir, a.range, a.angle, Heroes.DB[e.u.key].color)
 					fx.scraps(e.u.pos + e.dir * a.range * 0.6, e.u.key, 9, 4.5, 0.8)
+					if e.u.key == "lorita":
+						Hearsay.uproar(self, e.u.pos, e.dir, a.range, a.angle)
+			"gossip":
+				if shown(e.v):
+					Hearsay.say(self, e.from.pos, e.v.pos, 0.55, 0.20)
+			"echo":
+				if shown(e.v) or shown(e.u):
+					Hearsay.say(self, e.u.pos, e.v.pos, 1.35, 0.30, 0.0, 2)
+					sfx.at("lorita_w_hit", e.u.pos)
 			"impact":
 				if _seen(e.pos):
 					fx.sparks(e.pos, Heroes.DB[e.u.key].color, 6, 4.5)

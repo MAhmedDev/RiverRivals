@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -187,6 +187,39 @@ def _(s):
 @view("kapi", "paper")
 def _(s):
     s.put(box(12, 36, 88, 92, 1), "fffaf0", fat=3, low="d8d0d0"); s.flat(tape("M 50 36 L 50 92", .8), "b8b0b8"); s.flat(box(17, 41, 83, 49, 0), "2a2438"); [s.flat(box(a, y, a + 28, y + 2, 0), "8a8498") for y in (72, 77, 82, 87) for a in (18, 54)]; s.put([oval(33, 60, 7), oval(67, 60, 7)], "6a9ad8", fat=2, ink=1.1, shine=0)
+
+# ---------------------------------------------------------------- Lorita: a scarlet macaw in a market apron. Her wings are her arms: red, then yellow, then blue, the last feathers are fingers
+MAC, MLO, MYE, MBL, APR, ALO, BEAK, BLO, CLAW, FACE = "f0342e", "a01428", "ffc82e", "2f6ae0", "3fc0a0", "1a7a74", "fff0d4", "e0b888", "4a4658", "fff6ea"
+def crest(s, x, y, k=1.0): s.put([limb((x - 1, y + 2), (x + 3 * k, y - 8), (x + 11 * k, y - 11), w=(5, 4.4, 2)), limb((x + 1, y + 3), (x + 9 * k, y - 4), (x + 17 * k, y - 4), w=(5, 4.4, 2)), limb((x + 2, y + 6), (x + 11 * k, y + 2), (x + 18 * k, y + 5), w=(5, 4.4, 2))], MAC, fat=2.4, ink=1.3, low=MLO)
+def bird_leg(s, x, side=False):
+    s.put(limb((x, 94), (x, 111), w=(6.4, 5)), CLAW, fat=2.4); toes = ((9, 1.4), (6.4, 3.4), (-6, 1.4)) if side else ((-7, 1.6), (0, 3.4), (7, 1.6)); s.put([limb((x, 111.6), (x + d * .6, 113), (x + d, 114.4 + e * .6), w=(5.4, 5, 3)) for d, e in toes], CLAW, fat=2, ink=1.2)
+def wing(s, k):
+    X = lambda x: 50 + k * (x - 50); s.put([limb((X(80), 80), (X(85), 90), (X(86) , 100), w=(7, 6.4, 3)), limb((X(83), 79), (X(91), 88), (X(95), 97), w=(7, 6.4, 3))], MBL, fat=3, ink=1.2, low="183a8a"); s.put([limb((X(76), 78), (X(79), 88), (X(77.6), 97), w=(7, 6, 3))], MBL, fat=3, ink=1.2, low="183a8a")
+    s.put(smooth((X(69), 68), (X(80), 64), (X(90), 80), (X(87), 86), (X(80), 85), (X(73), 82)), MYE, fat=4, ink=1.2, low="d08a18"); s.put(smooth((X(60), 55), (X(68), 53), (X(78), 62), (X(84), 74), (X(78), 78), (X(70), 74), (X(63), 66)), MAC, fat=7, low=MLO)
+def torso(s, side=False): return s.put(smooth((36, 58), (48, 52), (61, 57), (69, 72), (68, 88), (58, 97), (44, 97), (34, 90), (31, 74)) if side else smooth((34, 57), (50, 52), (66, 57), (73, 74), (70, 90), (60, 98), (40, 98), (30, 90), (27, 74)), MAC, fat=17, low=MLO)
+def dots(s, a, P): [s.flat(oval(x, y, 1.9), "fff4c0", .85, a) for x, y in P]
+def tails(s, x, side=False):
+    for d, c, lo in (((-5, 0), MYE, "d08a18"), ((5, 0), MBL, "183a8a"), ((0, 0), MAC, MLO)) if not side else (((-7, 1), MBL, "183a8a"), ((-3, 2), MYE, "d08a18"), ((0, 0), MAC, MLO)): s.put(limb((x + d[0] * .3, 88), (x + d[0] * (.7 if not side else 1.3) - (9 if side else 0), 102), (x + d[0] * (1 if not side else 1.6) - (15 if side else 0), 113 - 2 * d[1]), w=(9, 8, 4)), c, fat=3, ink=1.3, low=lo)
+@view("lorita", "front")
+def _(s):
+    tails(s, 50); [bird_leg(s, 50 + 9.6 * k) for k in (-1, 1)]; [wing(s, k) for k in (-1, 1)]; torso(s)
+    a = s.put(smooth((37, 66), (50, 68), (63, 66), (70, 80), (66, 97), (50, 101), (34, 97), (30, 80)), APR, fat=5, low=ALO, ink=1.2); dots(s, a, ((38, 72), (50, 72), (62, 72), (34, 84), (66, 84), (39, 95), (61, 95))); s.put(smooth((40, 79), (50, 81), (60, 79), (59, 91), (50, 94), (41, 91)), "2aa088", fat=2, ink=.9); [s.put(oval(x, y, 2.6), GOLD, fat=1.6, ink=.8) for x, y in ((45, 79.6), (50, 78.4), (55, 79.6))]; s.put([limb((38, 67), (40, 58), w=(2.6, 2.6)), limb((62, 67), (60, 58), w=(2.6, 2.6))], ALO, fat=1, ink=.9)
+    crest(s, 50, 16); s.put(smooth((29, 38), (33, 22), (50, 13), (67, 22), (71, 38), (64, 52), (50, 57), (36, 52)), MAC, fat=15, low="c01c28"); [s.put(smooth((50 + k * 6, 30), (50 + k * 14, 26), (50 + k * 19, 33), (50 + k * 17, 43), (50 + k * 10, 47), (50 + k * 6, 42)), FACE, fat=5, low="ecc8c0", ink=1) for k in (-1, 1)]
+    for x, t in ((37.6, 14), (62.4, -14)): lids(s, eye(s, x, 34.4, 4.2, (0, .1), iris="ffb81e"), x, 34.4, 4.2, "f4c8b8", .24, 0, t)
+    s.put([tape("M 31 28.4 C 35 24.6 40 25 44 28.6", 1, 2.4, .8), tape("M 69 28.4 C 65 24.6 60 25 56 28.6", 1, 2.4, .8)], "7a1024", fat=1, ink=.4); s.put(smooth((44, 50), (50, 48), (56, 50), (55, 57), (50, 59), (45, 57)), "2a2438", fat=3, shine=.7); s.put(smooth((41, 33), (50, 27), (59, 33), (59, 42), (55, 50), (51, 58), (49, 58), (45, 50), (41, 42)), BEAK, fat=8, low=BLO, shine=.6); [s.flat(oval(x, 35, 1.3, .9), "6a4030") for x in (46, 54)]
+@view("lorita", "side")
+def _(s):
+    tails(s, 38, True); bird_leg(s, 50, True); torso(s, True); a = s.put(smooth((57, 64), (64, 66), (71, 80), (70, 95), (60, 100), (46, 99), (42, 94), (54, 84)), APR, fat=5, low=ALO, ink=1.2); dots(s, a, ((61, 72), (66, 80), (58, 87), (65, 93), (50, 96))); s.put(limb((58, 66), (48, 60), w=(2.6, 2.6)), ALO, fat=1, ink=.9)
+    crest(s, 46, 18, -.9); s.put(smooth((31, 38), (35, 22), (49, 13), (62, 18), (68, 30), (66, 46), (54, 56), (40, 53)), MAC, fat=15, low="c01c28"); s.put(smooth((52, 30), (60, 26), (67, 32), (67, 43), (60, 48), (52, 43)), FACE, fat=5, low="ecc8c0", ink=1); lids(s, eye(s, 58.6, 34.4, 4.2, (.5, .1), iris="ffb81e"), 58.6, 34.4, 4.2, "f4c8b8", .24, 0, -8); s.put(tape("M 53 27.6 C 57 23.8 63 24.4 66 28", 1, 2.4, .8), "7a1024", fat=1, ink=.4)
+    [s.flat(tape(d, .3, .9, .3), "e0606a", .9) for d in ("M 56 41 C 59 42.4 62 42 65 40", "M 57 44 C 60 45.4 62 45 64 43.6")]; s.put(smooth((65, 46), (70, 47), (78, 51), (79, 56), (73, 58.4), (66, 54)), "2a2438", fat=4, shine=.7); s.put(smooth((64, 31), (74, 27), (86, 32), (92, 43), (90, 55), (87, 58), (84, 50), (76, 46), (66, 47)), BEAK, fat=8, low=BLO, shine=.6); s.flat(oval(70, 32.6, 1.5, 1), "6a4030")
+    s.put([limb((47, 80), (45, 91), (46, 101), w=(7, 6.4, 3)), limb((51, 80), (53, 91), (55, 100), w=(7, 6.4, 3))], MBL, fat=3, ink=1.2, low="183a8a"); s.put(smooth((42, 70), (54, 68), (57, 82), (52, 88), (45, 88), (41, 82)), MYE, fat=4, ink=1.2, low="d08a18"); s.put(smooth((41, 60), (49, 56), (56, 62), (57, 74), (50, 80), (42, 76), (39, 68)), MAC, fat=7, low=MLO)
+@view("lorita", "back")
+def _(s):
+    [bird_leg(s, 50 + 9.6 * k) for k in (-1, 1)]; crest(s, 50, 16, -1); [wing(s, k) for k in (-1, 1)]; torso(s); tails(s, 50); s.put([smooth((44, 84), (50, 82), (56, 84), (55, 88), (45, 88)), smooth((49, 85), (40, 80), (39, 89)), smooth((51, 85), (60, 80), (61, 89)), smooth((49, 87), (45, 97), (49, 98)), smooth((51, 87), (55, 97), (51, 98))], APR, fat=2.4, ink=1.1, low=ALO)
+    s.put(smooth((29, 38), (33, 22), (50, 13), (67, 22), (71, 38), (64, 52), (50, 57), (36, 52)), MAC, fat=15, low="c01c28")
+@view("lorita", "fan")
+def _(s):
+    m = s.put(smooth((50, 18), (74, 30), (80, 56), (62, 74), (50, 78), (38, 74), (20, 56), (26, 30)), "e8c878", fat=6, low="b08a3a"); [s.flat(tape(pts((x, 10), (x + 26 * d, 84)), 1.5), "c09a48", .75, m) for x in range(0, 101, 8) for d in (1, -1)]; s.put(limb((50, 74), (50, 104), w=(7, 6.4)), "a87a3a", fat=2.6); s.put([box(45, 78, 55, 81.6, 1), box(45, 84, 55, 87.6, 1)], "d8342e", fat=1.6, ink=1)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

@@ -1244,6 +1244,10 @@ func _attack_hit(u: Unit, v: Unit, dmg: float, crit: bool, extra: float) -> void
 				u.hit_count += 1
 				if u.hit_count % 3 == 0 and v.kind != Unit.Kind.TOWER and v.kind != Unit.Kind.CORE:
 					dmg += minf(v.max_hp * 0.04, 200.0)
+			"gossip":
+				u.hit_count += 1
+				if u.hit_count % 4 == 0:
+					_word_gets_round(u, v, dmg)
 			"pickpocket":
 				if v.kind == Unit.Kind.HERO:
 					_gain_gold(u, 6.0)
@@ -1377,6 +1381,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 				add_effect(u, Unit.Fx.SHIELD, dur, Heroes.val(a.shield, rk) + u.max_hp * a.get("shield_hp", 0.0), u)
 			if a.has("veil"):
 				u.paper = t + dur
+			if a.has("echo"):
+				u.parrot = t + dur
 			if a.has("haste"):
 				add_effect(u, Unit.Fx.HASTE, a.haste[1], a.haste[0], u)
 			if a.has("aspd"):
@@ -1510,8 +1516,42 @@ func _shake_off(v: Unit) -> void:
 		if e.kind == Unit.Fx.SLOW:
 			e.until = t
 
+## Lorita's fourth attack: whoever stands nearest to the first one hears it too.
+const EARSHOT := 4.5
+const GOSSIP := 0.60
+
+func _word_gets_round(u: Unit, v: Unit, dmg: float) -> void:
+	var next: Unit = null
+	for x in _hittable(u.team, v.pos, EARSHOT):
+		if x != v and (next == null or x.pos.distance_to(v.pos) < next.pos.distance_to(v.pos)):
+			next = x
+	if next:
+		emit({"t": "gossip", "u": u, "from": v, "v": next})
+		damage(u, next, dmg * GOSSIP, "phys", {})
+
+## Same to you: Lorita sends part of an ability back to whoever used it, with what else it does. An echo has no echo.
+func _same_to_you(u: Unit, slot: int, v: Unit, dmg: float) -> void:
+	var a := u.ability(slot)
+	var part := 0.6
+	for i in 4:
+		part = v.ability(i).get("echo", part)
+	v.parrot = -1.0
+	emit({"t": "echo", "u": v, "v": u})
+	_trick(v, u, "Same to you!")
+	damage(v, u, dmg * part * (2.0 if a.kind == "zone" else 1.0), a.get("type", "magic"), {"slot": 1})      # of rain, a whole second
+	if not u.alive:
+		return
+	if a.has("slow"):
+		add_effect(u, Unit.Fx.SLOW, a.slow[1] * part, a.slow[0], v)
+	if a.has("stun"):
+		add_effect(u, Unit.Fx.STUN, a.stun * part, 1.0, v)
+	if a.has("root"):
+		add_effect(u, Unit.Fx.ROOT, a.root * part, 1.0, v)
+
 func _ability_hit(u: Unit, slot: int, v: Unit, dmg: float, light := false) -> void:
 	var a := u.ability(slot)
+	if t < v.parrot and v.kind == Unit.Kind.HERO and u.kind == Unit.Kind.HERO and u != v and slot < 4 and not light:
+		_same_to_you(u, slot, v, dmg)
 	if v.kind == Unit.Kind.HERO and u.passive() == "combo":
 		if float(u.combo_until.get(v.id, -1.0)) > t:
 			dmg *= 1.15

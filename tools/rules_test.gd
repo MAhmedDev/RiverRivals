@@ -27,6 +27,7 @@ func _init() -> void:
 	_branch()
 	_puddle()
 	_rumour()
+	_parrot()
 	_steps()
 	_taxi()
 	_wade()
@@ -701,4 +702,49 @@ func _rumour() -> void:
 		w._step_shoves()
 		w.t += World.DT
 	ok("the tongue brings them back to the hooves", foe.pos.distance_to(spot) < 2.6, "%.2f m" % foe.pos.distance_to(spot))
+	w.dispose()
+
+## Lorita: every fourth attack goes on to a neighbour, one ability is said back, once, and the flutter readies her voice.
+func _parrot() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("lorita", 0)
+	var foe := w.add_hero("gennaro", 1)
+	var by := w.add_hero("pasquale", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	me.pos = spot
+	foe.pos = w.map.settle(spot + Vector2(4, 0))
+	by.pos = w.map.settle(spot + Vector2(6, 0))
+	for u: Unit in [me, foe, by]:
+		for i in 4:
+			u.ranks[i] = 1
+		u.mana = u.max_mana
+	var heard := []
+	for i in 8:
+		var hp := by.hp
+		w._attack_hit(me, foe, 50.0, false, 0.0)
+		heard.append(by.hp < hp)
+		foe.hp = foe.max_hp
+	ok("word gets round with every fourth attack, not before", heard == [false, false, false, true, false, false, false, true], str(heard))
+	foe.hp = foe.max_hp
+	by.hp = by.max_hp
+	w._ability_hit(foe, 0, me, 100.0)
+	var calm := foe.hp == foe.max_hp
+	me.hp = me.max_hp
+	w._fire(me, 1, foe.pos, null)
+	w._ability_hit(foe, 0, me, 100.0)
+	var lost := foe.max_hp - foe.hp
+	var due := 60.0 * w.mitigation(me, foe, foe.ability(0).get("type", "magic"))
+	foe.hp = foe.max_hp
+	w._ability_hit(foe, 0, me, 100.0)
+	ok("same to you: 60% of one ability goes back, the next one does not", calm and absf(lost - due) < due * 0.05 and foe.hp == foe.max_hp, "%.1f, due %.1f" % [lost, due])
+	me.hp = me.max_hp
+	w._fire(me, 1, foe.pos, null)
+	w.t += 1.6
+	w._ability_hit(foe, 0, me, 100.0)
+	ok("after 1.5s she has stopped listening", foe.hp == foe.max_hp)
+	me.atk_ready = w.t + 5.0
+	w._fire(me, 2, spot - Vector2(3, 0), null)
+	ok("up on the awning: the next attack is ready at once", me.atk_ready <= w.t and me.dash_left > 0.0)
 	w.dispose()

@@ -152,6 +152,7 @@ var still_since := 0.0
 var unseen := false
 var ambush := -1.0             # until then the first hero he hits takes more
 var paper := -1.0              # until then he reads the paper and nobody can pick him out
+var parrot := -1.0             # Lorita: until then the next ability that hits her is said back
 var bare := -1.0               # until then the coat is off
 var charmed := -1.0            # until when they are on their way to a dance (only to call it by its name)
 var wet := false               # Bufeo with his feet in water: the next ability is free and hits harder

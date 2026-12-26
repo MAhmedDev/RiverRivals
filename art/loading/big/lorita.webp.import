@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c37eby2cssind"
-path="res://.godot/imported/lorita.webp-868837b4e52bb0ea1f462c90a994037e.ctex"
+uid="uid://hsec2degog76"
+path.bptc="res://.godot/imported/lorita.webp-1999c0ae2620702c5d3ec24c654e4e90.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://art/cast/lorita.webp"
-dest_files=["res://.godot/imported/lorita.webp-868837b4e52bb0ea1f462c90a994037e.ctex"]
+source_file="res://art/loading/big/lorita.webp"
+dest_files=["res://.godot/imported/lorita.webp-1999c0ae2620702c5d3ec24c654e4e90.bptc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=true
-compress/lossy_quality=0.95
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -109,6 +109,7 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 - **Music and sounds of Iquitos and Kinshasa: nobody has heard them.** They were only measured. To go back: delete `audio/*_iquitos.ogg` and `audio/*_kinshasa.ogg`.
 - **People and folklore of two real cities**, made without anybody from there: names, clothes, jokes, Yacumama and Mokele. Somebody who knows Iquitos or Kinshasa should look at them before this is published.
 - **Ngubu** (`ngubu.jpg`), the hippo ferry, the first hero sculpted in Blender: his sheet (`review/reference/ngubu/sheet.jpg`), his look, his jokes, and whether being carried in his mouth is fun or annoying (S gets you out).
+- **Lorita** (`lorita.jpg`), who only repeats what she hears: her sheet (`review/reference/lorita/sheet.jpg`), her look, her jokes, and whether an ability said back to you is funny or only annoying.
 - **Monsieur Kapi** (`kapi.jpg`), who does not exist: his sheet (`review/reference/kapi/sheet.jpg`), his look, his jokes, the tongue, and whether it is fair that nobody sees him when he stands still in the alleys.
 - **Señor Bufeo** (`bufeo.jpg`), who is certainly not a dolphin: his sheet (`review/reference/bufeo/sheet.jpg`), his look, his jokes, the puddle that makes the next ability free, and whether "CHARMED" is the right word over whoever he asks to dance.
 - **Pelejo** (`pelejo.jpg`), the sloth who delivers, the first hero from Iquitos: his sheet (`review/reference/pelejo/sheet.jpg`), his look, his jokes, and whether the very long arm is funny or odd.

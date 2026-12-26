@@ -388,7 +388,7 @@ func protected(s: Unit) -> bool:
 	return false
 
 func attack_reach(u: Unit, v: Unit) -> float:
-	return u.atk_range + u.radius + v.radius - 0.5
+	return u.atk_range + (GRAND if t < u.grand else 0.0) + u.radius + v.radius - 0.5
 
 func in_fountain(u: Unit) -> bool:
 	return u.pos.distance_to(map.fountain[u.team]) < FOUNTAIN_R
@@ -649,6 +649,8 @@ func cast(u: Unit, slot: int, aim: Vector2, tgt: Unit = null) -> bool:
 		u.spellblade = true
 		u.atk_ready = minf(u.atk_ready, t)
 	emit({"t": "cast", "u": u, "slot": slot, "aim": aim, "target": tgt})
+	if slot < 4 and u.passive() == "outfit":
+		_dressed(u, slot)
 	if slot < 4:
 		_top_cast(u, slot)
 	if slot == 3:
@@ -1217,6 +1219,9 @@ func _release_attack(u: Unit) -> void:
 		if u.order == Unit.Order.MOVE:      # ordered in the last instant of the wind-up
 			_quickstep(u)
 	var crit := u.crit > 0.0 and v.kind != Unit.Kind.TOWER and v.kind != Unit.Kind.CORE and rng.randf() < u.crit
+	if u.sharp > 0 and v.kind != Unit.Kind.TOWER and v.kind != Unit.Kind.CORE:
+		u.sharp -= 1
+		crit = true
 	var dmg := u.ad * ((2.05 if u.has_unique("critdmg") else 1.75) if crit else 1.0)
 	var extra := 0.0
 	var i := u.effects.size() - 1
@@ -1397,7 +1402,7 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			if a.has("bounce"):                   # no way over a wall, but one back
 				u.dash_over = false
 				u.dash_left = whole
-			if a.has("roots"):                    # down there nobody can pick him out
+			if a.has("roots") or a.has("clean"):  # down there nobody can pick him out
 				u.paper = t + u.dash_left / float(a.speed)
 			u.dash_slot = slot
 			u.dash_at = t
@@ -1411,6 +1416,8 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			var dur: float = a.dur
 			if a.has("shield"):
 				add_effect(u, Unit.Fx.SHIELD, dur, Heroes.val(a.shield, rk) + u.max_hp * a.get("shield_hp", 0.0), u)
+			if a.has("grand"):
+				u.grand = t + dur
 			if a.has("warm"):
 				u.revs = 1.0
 			if a.has("likeness"):
@@ -1624,6 +1631,10 @@ func _ability_hit(u: Unit, slot: int, v: Unit, dmg: float, light := false) -> vo
 		add_effect(v, Unit.Fx.STUN, a.stun, 1.0, u)
 	if a.has("root") and a.kind != "zone":      # a field stops everybody once: see _update_zones
 		add_effect(v, Unit.Fx.ROOT, a.root, 1.0, u)
+	if a.has("dare") and v.alive and v.kind == Unit.Kind.HERO and v.like == null:
+		v.dared_by = u.id
+		v.dared = t + float(a.dare[1])
+		_trick(u, v, "Challenged")
 	if slot == 0 and u.passive() == "forecast" and v.kind == Unit.Kind.HERO and t < v.drenched:
 		v.drenched = -1.0
 		v.rain_from = t
@@ -1820,6 +1831,26 @@ func _put_behind(u: Unit, a: Dictionary, v: Unit) -> void:
 	v.toss_until = t + float(a.over[1])
 	shove(v, u.pos - way * float(a.over[0]) - v.pos, a.over[1])
 
+const GRAND := 1.0      # how much further he reaches once everybody is looking
+
+## Three colours, never four, and never the same one twice: then the cane does not miss a thing.
+func _dressed(u: Unit, slot: int) -> void:
+	if u.worn.has(slot):
+		u.worn.clear()
+	u.worn.append(slot)
+	if u.worn.size() >= 3:
+		u.worn.clear()
+		u.sharp = 3
+		emit({"t": "dressed", "u": u})
+
+## During his entrance an attack goes on to whoever stands behind the first.
+func _and_the_next(s: Shot) -> void:
+	var from := s.homing.pos
+	var to := from + s.dir * 3.0
+	for v in _hittable(s.team, from + s.dir * 1.5, 2.1):
+		if v != s.homing and (v.pos - from).dot(s.dir) > 0.0 and v.pos.distance_to(Geometry2D.get_closest_point_to_segment(v.pos, from, to)) < 0.5 + v.radius:
+			damage(s.src, v, s.damage * 0.7, "phys", {"attack": true, "crit": s.crit})
+
 ## Everybody else who is watching, friend or rival.
 func crowd(u: Unit) -> int:
 	var n := 0
@@ -1888,6 +1919,8 @@ func _update_shots() -> void:
 			if d.length() <= step + maxf(0.2, s.homing.radius * 0.6):      # bursts on the surface, not in the middle
 				s.dead = true
 				any_dead = true
+				if t < s.src.grand:
+					_and_the_next(s)
 				_attack_hit(s.src, s.homing, s.damage, s.crit, s.empowered)
 			else:
 				s.dir = d.normalized()
@@ -2071,6 +2104,8 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				src.astray = -1.0
 				amount *= 1.12
 				_trick(src, dst, "Behind you")
+			if t < dst.dared and dst.dared_by == src.id:
+				amount *= 1.1
 			if src.passive() == "crowd":
 				amount *= 1.0 + 0.03 * crowd(src)
 			if src.passive() == "execute" and dst.hp_frac() < 0.45:

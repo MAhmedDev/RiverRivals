@@ -354,6 +354,8 @@ func _sync_hero(alpha: float, dt: float) -> void:
 	var off := wrapf(aim - yaw, -PI, PI)
 	yaw = wrapf(yaw + clampf(off * (1.0 - exp(-dt * 42.0)), -dt * 46.0, dt * 46.0), -PI, PI)
 	body.rotation.y = yaw + (TAU * 2.0 * pow(whirl / WHIRL, 1.6) if whirl > 0.0 else 0.0)
+	if u.key == "dieudonne" and dash:            # on the heel, once round
+		body.rotation.y += TAU * smoothstep(0.0, 1.0, rig.dash_u)
 	rig.turn = lerpf(rig.turn, wrapf(yaw - old, -PI, PI) / maxf(dt, 0.001), 1.0 - exp(-dt * 14.0))
 	rig.look = lerp_angle(rig.look, _gaze(aim, dt), 1.0 - exp(-dt * 12.0))
 	rig.channeling = u.recall_end > 0.0

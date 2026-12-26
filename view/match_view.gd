@@ -416,6 +416,21 @@ func _sync_units(alpha: float, dt: float) -> void:
 ## How high above the street Pelejo is while he goes up into the branches and drops out of them again, or how deep under it Bufeo while the
 ## river has him; GONE when there is nothing to see.
 const GONE := -99.0
+
+## Somebody has to be the first impression: a carpet rolls out before him, and is taken in again.
+func _carpet(u: Unit) -> void:
+	var c := Creatures.spawn("p_carpet", true)
+	add_child(c)
+	var way := Vector2.from_angle(PI * 0.5 - views[u.id].yaw - PI * 0.5)
+	c.position = Vector3(u.pos.x - way.x * 0.6, scenery.foot_y(u.pos) + 0.03, u.pos.y - way.y * 0.6)
+	c.rotation.y = -way.angle()
+	c.scale = Vector3(0.02, 1, 1)
+	var tw := c.create_tween()
+	tw.tween_property(c, "scale:x", 1.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.2)
+	tw.tween_property(c, "scale:z", 0.02, 0.35)
+	tw.tween_callback(c.queue_free)
+
 func _aloft(u: Unit) -> float:
 	if world.t < u.toss_until:                 # over somebody's shoulder
 		return 2.1 * sin(PI * clampf((world.t + acc - u.toss_at) / (u.toss_until - u.toss_at), 0.0, 1.0))
@@ -458,7 +473,7 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop", "dieudonne": "p_tchalk"}
 
 func _make_shot(s: Shot) -> Node3D:
 	var n := Node3D.new()
@@ -478,6 +493,8 @@ func _make_shot(s: Shot) -> Node3D:
 		var look: String = SHOT_LOOK.get(s.src.key, "")
 		if s.slot == 6:
 			look = "brick"
+		elif s.src.key == "dieudonne":
+			look = "p_glove"
 		elif s.src.key == "bufeo" and s.slot == 2:
 			look = "p_heart"
 			c = Color(0.95, 0.42, 0.22)
@@ -761,6 +778,8 @@ func _consume_events() -> void:
 					if e.slot == 3:
 						fx.ring(e.u.pos, 2.4, Heroes.DB[e.u.key].color, 0.6)
 						say(e.u, "ult", 0.6)
+						if e.u.key == "dieudonne":
+							_carpet(e.u)
 					elif a.get("kind", "") == "buff":
 						fx.ring(e.u.pos, 1.9, Heroes.DB[e.u.key].color, 0.4)
 						fx.scraps(e.u.pos, e.u.key, 6, 3.5, 0.6)
@@ -868,6 +887,11 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"dressed":
+				if shown(e.u):
+					for i in 3:            # one, two, three, and not a fourth
+						fx.ring(e.u.pos, 1.0 + 0.45 * i, [Color(1.0, 0.76, 0.16), Color(0.60, 0.26, 0.90), Color(1, 1, 1)][i], 0.30 + 0.14 * i)
+					sfx.at("dieudonne_e_hit", e.u.pos)
 			"ropes":
 				if shown(e.u):
 					fx.ring(e.u.pos, 1.5, Color(1.0, 0.95, 0.85), 0.35)
@@ -1307,7 +1331,7 @@ func _sync_aim() -> void:
 	var here := drawn_at(me)
 	if attack_cursor:
 		aim_ring.visible = true
-		aim_ring.scale = Vector3.ONE * (me.atk_range + 0.5)
+		aim_ring.scale = Vector3.ONE * (me.atk_range + 0.5 + (World.GRAND if world.t < me.grand else 0.0))
 		aim_ring.position = Vector3(here.x, 0.08, here.y)
 		return
 	if slot < 0:

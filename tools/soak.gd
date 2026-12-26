@@ -112,7 +112,7 @@ func report() -> void:
 func check(w: World, s: int) -> void:
 	for h in w.heroes:                             # nobody may stand inside a bar or an oven for longer than it takes to be moved out
 		var deep := false
-		if h.alive and h.dash_left <= 0.0:
+		if h.alive and h.dash_left <= 0.0 and h.inside == null:          # not while up in a tree, or in a hippo
 			for b: Unit in w.structures + w.bars:
 				deep = deep or b.alive and h.pos.distance_to(b.pos) < b.radius + h.radius * 0.6
 		inside[h.id] = int(inside.get(h.id, 0)) + 1 if deep else 0

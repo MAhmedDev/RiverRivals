@@ -1,14 +1,4 @@
 {
-"dieudonne": {"name": "Dieudonné", "city": "kinshasa", "color": "b8a0ff", "title": "Three Colours, Never Four", "role": "carry", "style": "marksman",
- "blurb": "His suit has crossed more borders than he has. He does not fight, he corrects. Wear brown shoes with that and you will be corrected from a distance.",
- "hp": [535, 87], "mana": [290, 36], "ad": [62, 3.6], "armor": [23, 3.7], "mr": [30, 1.3], "aspd": [0.70, 0.034], "ms": 3.4, "range": 6.0, "hreg": 1.1, "mreg": 1.5,
- "trick": "Never use the same colour twice. Three different abilities, then the glove: that is the outfit.",
- "passive": {"id": "outfit", "name": "The Rule of Three", "desc": "Using three different abilities in a row makes the next three attacks always critical.", "new": true},
- "abilities": [
-  {"name": "Glove", "kind": "line", "desc": "Thrown, never handed. The hero it hits has been challenged and takes 10% more from him for 4s.", "range": 9.5, "width": 0.5, "speed": 20, "cast": 0.2, "cd": [9, -0.7], "mana": [45, 3], "dmg": [70, 42], "ad": 0.9, "type": "phys", "new": "a mark for his own damage"},
-  {"name": "Turn on the Heel", "kind": "dash", "desc": "One spin aside. Nothing touches the trousers, and the cane is ready again.", "range": 3.6, "speed": 14, "cd": [12, -1.0], "mana": [40, 0], "reset": true},
-  {"name": "Look at the Lining", "kind": "cone", "desc": "Open the jacket. Those who look cannot look at anything else.", "range": 5.5, "angle": 60, "cast": 0.25, "cd": [15, -1.2], "mana": [60, 0], "dmg": [55, 34], "ad": 0.4, "type": "magic", "slow": [0.5, 1.5]},
-  {"name": "Entrance", "kind": "buff", "desc": "He arrives, properly this time. Faster, further, and every attack passes through to whoever is behind.", "cast": 0.3, "cd": [95, -12], "mana": [100, 0], "haste": [0.3, 6.0], "aspd": [0.35, 0.12], "dur": 6.0, "new": "attacks pierce"}]},
 "merveille": {"name": "Merveille", "city": "kinshasa", "color": "5ae0e0", "title": "Ten Thousand Bottle Caps", "role": "carry", "style": "marksman",
  "blurb": "She found the first cap when she was six. The costume weighs more than she does, and on carnival day you can hear her three streets away. She likes that.",
  "hp": [550, 90], "mana": [280, 35], "ad": [60, 3.5], "armor": [26, 4.0], "mr": [29, 1.3], "aspd": [0.68, 0.034], "ms": 3.3, "range": 5.8, "hreg": 1.1, "mreg": 1.5,

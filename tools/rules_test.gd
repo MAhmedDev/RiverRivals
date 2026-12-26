@@ -34,6 +34,7 @@ func _init() -> void:
 	_likeness()
 	_rain()
 	_sunday()
+	_three_colours()
 	_touches()
 	_registered()
 	_steps()
@@ -1106,4 +1107,50 @@ func _sunday() -> void:
 				n += 1
 			turned_back += int(me.sprung and w.map.walkable(me.pos))
 	ok("a wall sends her back", tries > 20 and turned_back >= tries * 0.7, "%d of %d" % [turned_back, tries])
+	w.dispose()
+
+## Dieudonné: three different abilities make three certain hits, the glove counts, the trousers stay clean, and behind the first stands the next.
+func _three_colours() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("dieudonne", 0)
+	var foe := w.add_hero("gaetano", 1)
+	var other := w.add_hero("concetta", 1)
+	w.next_wave = INF
+	w.t = 100.0
+	var spot := w.map.lane_point(1, 40.0)
+	var ahead := (w.map.lane_point(1, 44.0) - spot).normalized()
+	for u: Unit in [me, foe, other]:
+		u.max_hp = 9999.0
+		u.hp = 9999.0
+		u.max_mana = 9999.0
+		u.mana = 9999.0
+	for i in 4:
+		me.ranks[i] = 1
+	me.crit = 0.0
+	me.pos = spot
+	foe.pos = spot + ahead * 4.0
+	other.pos = spot + ahead * 6.0
+	for s: int in [0, 0, 2]:
+		w._dressed(me, s)
+	var early := me.sharp
+	w._dressed(me, 3)
+	ok("three different ones, never the same twice", early == 0 and me.sharp == 3 and me.worn.is_empty(), str([early, me.sharp]))
+	var plain := w.damage(me, foe, 100.0, "true", {})
+	w._ability_hit(me, 0, foe, 1.0)
+	var dared := w.damage(me, foe, 100.0, "true", {})
+	var not_mine := w.damage(me, other, 100.0, "true", {})
+	ok("whoever has the glove takes a tenth more", is_equal_approx(dared, plain * 1.1) and is_equal_approx(not_mine, plain), str([plain, dared, not_mine]))
+	var reach := w.attack_reach(me, foe)
+	w._fire(me, 3, foe.pos, null)
+	var had := other.hp
+	var s := Shot.new()
+	s.src = me
+	s.team = 0
+	s.homing = foe
+	s.dir = ahead
+	s.damage = 100.0
+	w._and_the_next(s)
+	ok("his entrance: further, and on to the next one", is_equal_approx(w.attack_reach(me, foe), reach + 1.0) and other.hp < had, str([reach, had - other.hp]))
+	w._fire(me, 1, me.pos + Vector2(0, 3), null)
+	ok("nobody touches the trousers while he turns", w.t < me.paper and me.paper < w.t + 0.4 and me.atk_ready <= w.t, str(me.paper - w.t))
 	w.dispose()

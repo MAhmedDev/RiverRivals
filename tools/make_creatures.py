@@ -903,6 +903,23 @@ def p_bolt():
     s = Creature({}, floor=-9); y = s.mat((1.0, .93, .45), GLOW, rough=.3, glow=1.0); P = [V(0, 0, 0), V(.10, .75, 0), V(-.22, .92, 0), V(.06, 1.75, 0), V(-.24, 1.95, 0), V(.10, 2.75, 0), V(-.10, 2.88, 0), V(.12, 3.6, 0)]; w = [.006, .070, .055, .100, .075, .120, .090, .13]
     [s.limb(P[i], P[i + 1], w[i], w[i + 1], y, "root", .01, flat=(1, 1, .55)) for i in range(7)]; s.limb(P[3], V(.48, 1.18, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); s.limb(P[5], V(.52, 2.10, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); return s, dict(voxel=.022, faces=1500)
 ALL.update(p_drop=(p_drop, None), p_cloud=(p_cloud, None), p_bolt=(p_bolt, None))
+def p_tchalk():
+    """Tailor's chalk, flat, worn round at the corners, with the line it is drawing in the air. Flies along +X."""
+    s = Creature({}, floor=-9); w, v = s.mat((.97, .96, 1.0), STONE, rough=.7, glow=.35), s.mat((.62, .34, .92), GLOW, rough=.4, glow=.7)
+    s.limb(V(-.10, 0, -.17), V(.20, 0, 0), .060, .050, w, "root", .03, flat=(1, .5, 1)); s.limb(V(-.10, 0, .17), V(.20, 0, 0), .060, .050, w, "root", .03, flat=(1, .5, 1)); s.limb(V(-.10, 0, -.17), V(-.10, 0, .17), .060, .060, w, "root", .03, flat=(1, .5, 1)); s.ball(V(.0, 0, 0), V(.13, .028, .12), w, "root", .03)
+    s.limb(V(-.62, 0, 0), V(-.20, 0, 0), .006, .030, v, "root", .01); return s, dict(voxel=.0110, faces=1300)
+def p_glove():
+    """A white glove, thrown, never handed: fingers first, a violet hem."""
+    s = Creature({}, floor=-9); w, v = s.mat((.96, .95, 1.0), CLOTH, rough=.6, glow=.18), s.mat((.50, .16, .72), CLOTH, rough=.5, glow=.15); s.ball(V(0, 0, 0), V(.17, .075, .15), w, "root", .03); s.limb(V(-.12, 0, 0), V(-.34, .02, 0), .095, .130, w, "root", .03, flat=(1, .62, 1)); s.limb(V(-.33, .02, 0), V(-.38, .025, 0), .140, .144, v, "root", .01, flat=(1, .66, 1))
+    for z, a, l, y in ((-.105, -.30, .23, .03), (-.036, -.09, .30, .06), (.036, .10, .29, .02), (.105, .30, .22, .07)): m = V(.10 + l * .55 * np.cos(a), y * .5, z + l * .55 * np.sin(a)); s.limb(V(.08, 0, z), m, .050, .046, w, "root", .02); s.limb(m, m + V(l * .5 * np.cos(a), -y, l * .5 * np.sin(a)), .046, .036, w, "root", .02)
+    s.limb(V(-.04, .02, .11), V(.05, .06, .28), .052, .040, w, "root", .02); return s, dict(voxel=.0105, faces=2000)
+def p_carpet():
+    """What a proper entrance is made on: violet, mustard edges, white fringe. Lies on 0 from its start at x=0 to 5.2 along +X."""
+    s = Creature({}, floor=-9); v, m, w = s.mat((.42, .13, .62), CLOTH, rough=.9), s.mat((.96, .70, .12), CLOTH, rough=.85), s.mat((.95, .93, .97), CLOTH, rough=.9); s.slab(V(2.6, .020, 0), V(2.55, .036, .66), v, "root", bevel=.008)
+    for k in (1, -1): s.slab(V(2.6, .030, .56 * k), V(2.50, .036, .060), m, "root", bevel=.006)
+    for x in (.12, 5.08): s.slab(V(x, .030, 0), V(.055, .036, .60), m, "root", bevel=.006); [s.limb(V(x + (.06 if x > 1 else -.06), .015, z), V(x + (.24 if x > 1 else -.24), .012, z), .022, .014, w, "root", .004) for z in np.linspace(-.60, .60, 13)]
+    return s, dict(voxel=.024, faces=2400)
+ALL.update(p_tchalk=(p_tchalk, None), p_glove=(p_glove, None), p_carpet=(p_carpet, None))
 def p_anchor():
     """Captain Casimiro's anchor on its way: the shank along X, the arms in front, lying flat."""
     s = Creature({}, floor=-9); m, r = s.mat((.24, .29, .40), METAL, rough=.4, metal=.5), s.mat((.78, .60, .34), CLOTH, rough=.85); s.limb(V(-.62, 0, 0), V(.30, 0, 0), .050, .068, m, "root", .02); A = np.linspace(-1.35, 1.35, 11); P = [V(.02 + .32 * np.cos(a), 0, .46 * np.sin(a)) for a in A]; w = np.interp(np.arange(11), [0, 5, 10], [.040, .076, .040])

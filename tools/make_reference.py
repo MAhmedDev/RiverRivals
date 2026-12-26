@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", dieudonne="5cb8a0", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -412,6 +412,44 @@ def _(s):
 def _(s):
     [b_leg(s, x, back=True) for x in (39, 61)]; [b_arm(s, k) for k in (-1, 1)]; s.put(limb((50, 47), (50, 40), w=(12, 11)), BLO, fat=5); s.put(smooth((36, 28), (39, 16), (50, 12), (61, 16), (64, 28), (61, 38), (50, 43), (39, 38)), BSK, fat=11, low="744630"); [s.put(oval(x, 36.6, 2.7), GOLD, fat=2, ink=1, shine=1) for x in (35, 65)]
     c = s.put(smooth((36, 46), (50, 44), (64, 46), (76, 66), (79, 96), (68, 102), (50, 98), (32, 102), (21, 96), (24, 66)), BCLOTH, fat=12, low=BCLO); b_dots(s, c, ((30, 90, 5.4), (70, 90, 5.4), (50, 86, 5.4), (36, 70, 5), (63, 70, 5), (50, 56, 4.6))); folds(s, c, "8a1428", "M 40 50 C 38 66 40 84 38 98", "M 58 50 C 62 66 60 84 62 98", w=1.4, a=.6); b_wrap(s, True)
+
+# ---------------------------------------------------------------- Dieudonné: three colours, never four. Mustard, violet, white, and a hat that knows it
+DSK, DLO, DSUIT, DSLO, DVIO, DVLO, DWH, DWLO = "7a4a30", "4c2a22", "ffb41e", "c8701a", "7a2ad0", "3e1488", "fbf6ff", "b4a8d8"
+def d_leg(s, x, side=False):
+    s.put(smooth((x - 6, 76), (x + 6, 76), (x + 5, 92), (x + 5.4, 104), (x - 5.4, 104), (x - 5, 92)), DSUIT, fat=6, low=DSLO); s.flat(tape(pts((x + (3 if side else 0), 80), (x + (3 if side else 0), 103)), .7), "c8701a", .8, s.last); s.put(box(x - 4, 102, x + 4, 108, 1), DVIO, fat=3, low=DVLO, ink=1.2)
+    s.put(smooth((x - 7, 107), (x + 3, 106.4), (x + 12, 110), (x + 18, 113.6), (x + 17, 116.4), (x - 7.4, 116.4)) if side else smooth((x - 5, 106), (x + 5, 106), (x + 6.6, 113), (x + 5.8, 116.6), (x - 5.8, 116.6), (x - 6.6, 113)), DWH, fat=4, low=DWLO, shine=.8)
+    s.put(smooth((x + 9.6, 110), (x + 18, 113.6), (x + 17, 116.2), (x + 9, 116.2)) if side else smooth((x - 5.4, 112), (x + 5.4, 112), (x + 5.4, 116.4), (x - 5.4, 116.4)), DVIO, fat=2, low=DVLO, ink=.9, drop=False, shine=.8)
+def d_arm(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(63), 51), (X(71), 63), (X(77.6), 74), w=(10.6, 9, 8)), DSUIT, fat=5, low=DSLO); s.put(limb((X(77.6), 74), (X(79), 76.6), w=(8.6, 8.4)), DWH, fat=2.4, ink=1.1, low=DWLO); s.put(limb((X(80.4), 79), (X(83), 86.6), w=(7.2, 5.6)), DSK, fat=4, low=DLO); s.put(limb((X(77.6), 80), (X(77), 85), w=(3.4, 2.6)), DSK, fat=2, ink=1.1, low=DLO)
+def d_hat(s, x, a, side=False, k=1):
+    R = lambda *L: smooth(*[(x + k * (np.cos(a) * u - np.sin(a) * v), 19 + np.sin(a) * u + np.cos(a) * v) for u, v in L]); w = 13.6
+    s.put(R((-w, 0), (-w - .4, -8), (-9, -15.6), (0, -17.4), (9, -15.6), (w + .4, -8), (w, 0)), DVIO, fat=9, low=DVLO, shine=.8); s.put(R((-w - .2, -6.6), (0, -5.4), (w + .2, -6.6), (w, -.6), (0, .8), (-w, -.6)), DSUIT, fat=2.4, low=DSLO, ink=1.1, drop=False); s.put(R((-22, -2.6), (-14, -1), (0, 0), (14, -1), (22, -2.6), (20, 1.4), (0, 3.6), (-20, 1.4)), DVIO, fat=3, low=DVLO, shine=.8)
+def d_jacket(s, back=False):
+    b = s.put(smooth((36, 49), (50, 45.6), (64, 49), (62.6, 58), (60.4, 65), (63.4, 74), (65.6, 82.6), (50, 84.6), (34.4, 82.6), (36.6, 74), (39.6, 65), (37.4, 58)), DSUIT, fat=13, low=DSLO)
+    if back: s.flat(tape("M 50 47 L 50 84", .8), "a85a14", .9, b); return
+    s.put(pts((43.6, 47), (56.4, 47), (50.6, 66), (49.4, 66)), DVIO, fat=2, low=DVLO, ink=.9, drop=False); [s.put(pts((50 + k * 5.4, 45), (50 + k * 11.6, 49), (50 + k * 9, 53.6), (50 + k * 10.4, 55), (50 + k * .6, 68)), "ffc648", fat=2, low=DSLO, ink=.9, drop=False) for k in (-1, 1)]; [s.put(oval(50, y, 1.7), DVIO, fat=1.4, ink=.8, drop=False, shine=.9) for y in (69.6, 75)]; s.flat(tape("M 50 77 L 49.6 84", .8), "a85a14", .9, b)
+    s.put(smooth((58, 57.6), (57.4, 53), (59.4, 54.8), (61, 52), (62.4, 57.6)), DVIO, fat=1.6, low=DVLO, ink=.8, drop=False); [s.flat(tape(pts((x, 76), (x + 7, 76.6)), 1.4), "a85a14", .9, b) for x in (36.4, 56.8)]
+def d_neck(s): s.put(limb((50, 48), (50, 41), w=(8, 7.6)), DLO, fat=4); [s.put(pts((50, 48.6), (50 + k * 6.4, 44), (50 + k * 6, 48.4), (50 + k * 2.6, 51)), DWH, fat=1.6, low=DWLO, ink=.9, drop=False) for k in (-1, 1)]
+def d_specs(s, L): [s.put(oval(x, 28.4, rx, ry), DVIO, cut=oval(x, 28.4, rx - 1.1, ry - 1.1), fat=1, ink=.5, drop=False, shine=.8) for x, rx, ry in L]
+@view("dieudonne", "front")
+def _(s):
+    [d_leg(s, x) for x in (43, 57)]; [d_arm(s, k) for k in (-1, 1)]; d_neck(s); d_jacket(s); d_neck(s)
+    [s.put(oval(50 + 13.4 * k, 29.4, 2.4, 3.8), DSK, fat=2, ink=1.1, low=DLO) for k in (-1, 1)]; s.put(smooth((37, 27), (39, 17), (50, 14), (61, 17), (63, 27), (60.4, 36), (54, 43.4), (50, 44.4), (46, 43.4), (39.6, 36)), DSK, fat=11, low=DLO)
+    [lids(s, eye(s, x, 28.4, 3.3, (.05, .1), iris="3a2018"), x, 28.4, 3.3, "8a583c", .40, .06, t) for x, t in ((43.6, 2), (56.4, -2))]; d_specs(s, ((43.6, 5.4, 4.8), (56.4, 5.4, 4.8))); s.flat(tape("M 48.8 27.6 C 49.4 26.6 50.6 26.6 51.2 27.6", 1.1), DVIO)
+    [s.put(tape(d, .7, 1.5, .6), "1c1016", fat=.6, ink=.3, drop=False) for d in ("M 38.8 23.4 C 41 21.8 45 21.6 47.4 22.6", "M 52.6 21.4 C 55 19.8 59 20 61.2 22")]; s.put(smooth((48.2, 28), (51.8, 28), (53.4, 34), (50, 35.8), (46.6, 34)), "8a583c", fat=3, ink=.8, drop=False)
+    s.put(tape("M 44.6 37.6 C 47 36.6 49 36.6 50 37.2 C 51 36.6 53 36.6 55.4 37.6", .5, 1.1, .5), "1c1016", fat=.4, ink=.3, drop=False); s.put(tape("M 45.6 40 C 49 41.8 53 41.2 55.6 39", .5, 1.4, .5), "5a1a1c", fat=.6, ink=.4, drop=False); d_hat(s, 50, -.12)
+@view("dieudonne", "side")
+def _(s):
+    d_leg(s, 49, True); s.put(limb((49, 48), (50.6, 41), w=(8, 7.6)), DLO, fat=4); s.put(smooth((42, 49), (50, 46), (57.4, 50), (59.4, 58), (57.6, 65), (60, 74), (62.6, 83), (49, 85), (35.6, 83), (39.6, 74), (42.6, 65), (40.6, 57)), DSUIT, fat=12, low=DSLO); s.put(pts((46, 45), (54, 44.4), (56.6, 48.6), (46, 49.4)), DWH, fat=1.6, low=DWLO, ink=.9, drop=False)
+    s.put(smooth((36.6, 27), (39.6, 16), (51, 13.6), (60, 17), (62.4, 27), (61, 35), (59, 42), (55, 44.2), (49.4, 40.6), (41, 38)), DSK, fat=11, low=DLO); s.put(oval(48.6, 29.4, 2.8, 4), DSK, fat=2, ink=1.1, low=DLO); lids(s, eye(s, 57.6, 28.4, 2.8, (.5, .1), iris="3a2018"), 57.6, 28.4, 2.8, "8a583c", .40, .06, 0); d_specs(s, ((58.4, 4, 4.8),)); s.flat(tape(pts((54.4, 27.4), (48.4, 26.8)), 1), DVIO)
+    s.put(tape("M 61.4 22.4 C 59.4 20.6 56.6 20.8 54.4 22.4", .6, 1.5, .7), "1c1016", fat=.6, ink=.3, drop=False); s.put(smooth((61, 27.4), (64, 31.4), (65.4, 34.6), (60.4, 35.6)), "8a583c", fat=2.4, ink=.8); s.put(tape("M 62.4 37.2 C 60.6 36.4 58.6 36.8 57.4 37.8", .5, 1.1, .5), "1c1016", fat=.4, ink=.3, drop=False); s.put(tape("M 61.6 40 C 59.6 41 57.8 40.6 56.6 39.2", .5, 1.3, .5), "5a1a1c", fat=.6, ink=.4, drop=False); d_hat(s, 49.4, 0, True)
+    s.put(limb((48.6, 52), (47.4, 63), (49.6, 74), w=(10.6, 9, 8)), DSUIT, fat=5, low=DSLO); s.put(limb((49.6, 74), (50.2, 76.6), w=(8.6, 8.4)), DWH, fat=2.4, ink=1.1, low=DWLO); s.put(limb((50.8, 79), (52, 86.6), w=(7.2, 5.6)), DSK, fat=4, low=DLO); s.put(limb((54, 80), (55, 85), w=(3.4, 2.6)), DSK, fat=2, ink=1.1, low=DLO)
+@view("dieudonne", "back")
+def _(s):
+    [d_leg(s, x) for x in (43, 57)]; [d_arm(s, k) for k in (-1, 1)]; d_jacket(s, True); s.put(limb((50, 48), (50, 41), w=(8, 7.6)), DLO, fat=4); s.put(box(43.6, 44, 56.4, 48.6, 2), DWH, fat=2, low=DWLO, ink=1.1); [s.put(oval(50 + 13.4 * k, 29.4, 2.4, 3.8), DSK, fat=2, ink=1.1, low=DLO) for k in (-1, 1)]; s.put(smooth((37, 27), (39, 17), (50, 14), (61, 17), (63, 27), (60.4, 36), (54, 42), (46, 42), (39.6, 36)), DSK, fat=11, low=DLO); d_hat(s, 50, -.12, k=-1)
+@view("dieudonne", "cane")
+def _(s): s.put(limb((50, 22), (50, 70), (50, 116), w=(4.4, 3.8, 3.2)), DVIO, fat=1.8, low=DVLO, ink=1.2, shine=.8); s.put(oval(50, 15, 6.4), DWH, fat=4, low=DWLO, shine=1); s.put(box(46.6, 20.6, 53.4, 25, 1), DSUIT, fat=1.6, ink=1, low=DSLO, shine=1); s.put(box(48, 111, 52, 117.4, 1), DSUIT, fat=1.2, ink=.9, low=DSLO)
+@view("dieudonne", "glove")
+def _(s): s.put([limb((50, 78), (50, 104), w=(22, 25)), smooth((36, 56), (64, 56), (65, 80), (36, 80))] + [limb((x, 60), (x + d, 26 + abs(x - 48) * .5), w=(8.4, 7)) for x, d in ((40, -6), (47.4, -1.4), (54.8, 3), (61.6, 9))] + [limb((38, 76), (24, 58), w=(9.4, 7.4))], DWH, fat=6, low=DWLO, shine=.7); s.put(box(37, 98, 63, 106, 2), DVIO, fat=2, low=DVLO, ink=1.1)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

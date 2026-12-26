@@ -406,6 +406,20 @@ const DB := {
 			{"name": "Off the Ropes", "kind": "dash", "desc": "Run at them elbow first. Off a wall she comes back, once, twice as hard.", "range": 5.0, "speed": 16, "width": 0.9, "cd": [13, -1.0], "mana": [45, 0], "dmg": [55, 34], "ad": 0.6, "type": "phys", "bounce": 2.0},
 			{"name": "Sunday Special", "kind": "blast", "desc": "She climbs up, she spreads the cape, and then she comes down.", "range": 7.0, "radius": 3.0, "delay": 0.9, "cast": 0.3, "cd": [105, -14], "mana": [100, 0], "dmg": [200, 120], "ad": 1.0, "type": "phys", "stun": 1.0, "drop": true},
 		]},
+	"dieudonne": {
+		"name": "Dieudonné", "city": "kinshasa", "title": "Three Colours, Never Four", "role": "carry", "style": "marksman",
+		"blurb": "His suit has crossed more borders than he has. He does not fight, he corrects. Wear brown shoes with that and you will be corrected from a distance.",
+		"color": Color(0.72, 0.63, 1.0), "accent": Color(1.0, 0.76, 0.16),
+		"hp": [535, 87], "mana": [290, 36], "ad": [62, 3.6], "armor": [23, 3.7], "mr": [30, 1.3], "aspd": [0.70, 0.034],
+		"ms": 3.4, "range": 6.0, "hreg": 1.1, "mreg": 1.5,
+		"trick": "Never use the same colour twice. Three different abilities, then the glove: that is the outfit.",
+		"passive": {"id": "outfit", "name": "The Rule of Three", "desc": "Three different abilities in a row, none twice, and his next three attacks are always critical."},
+		"abilities": [
+			{"name": "Glove", "kind": "line", "desc": "Thrown, never handed. Whoever it hits first has been challenged and takes 10% more from him for 4s.", "range": 9.5, "width": 0.5, "speed": 20, "cast": 0.2, "cd": [9, -0.7], "mana": [45, 3], "dmg": [70, 42], "ad": 0.9, "type": "phys", "dare": [0.10, 4.0]},
+			{"name": "Turn on the Heel", "kind": "dash", "desc": "One spin aside. Nobody can touch the trousers while he turns, and the cane is ready again.", "range": 3.6, "speed": 14, "cd": [12, -1.0], "mana": [40, 0], "reset": true, "clean": true},
+			{"name": "Look at the Lining", "kind": "cone", "desc": "Open the jacket. Those who look cannot look at anything else.", "range": 5.5, "angle": 60, "cast": 0.25, "cd": [15, -1.2], "mana": [60, 0], "dmg": [55, 34], "ad": 0.4, "type": "magic", "slow": [0.5, 1.5]},
+			{"name": "Entrance", "kind": "buff", "desc": "He arrives, properly this time. For 6s he is faster, reaches 1m further, and every attack goes on to whoever stands behind the first, for 70%.", "cast": 0.3, "cd": [95, -12], "mana": [100, 0], "haste": [0.3, 6.0], "aspd": [0.35, 0.12], "dur": 6.0, "grand": 1.0},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

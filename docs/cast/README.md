@@ -1,30 +1,12 @@
-# Three heroes to come
+# Two heroes to come
 
-Drawings and abilities only, no models yet. Twelve of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`), Aurelia, who reads the weather ([drawing](aurelia.jpg), `tools/blender/aurelia.py`), and Mama Béa, undefeated since Sunday ([drawing](bea.jpg), `tools/blender/bea.py`). Together with the twenty-seven there are now, every place in a team would have six.
+Drawings and abilities only, no models yet. Thirteen of the fifteen can be played already: Signal, the traffic robot ([drawing](signal.jpg), `tools/make_robot.py`), Ngubu, the hippo ([drawing](ngubu.jpg), `tools/blender/ngubu.py`), Pelejo, the sloth ([drawing](pelejo.jpg), `tools/blender/pelejo.py`), Señor Bufeo, who is certainly not a dolphin ([drawing](bufeo.jpg), `tools/blender/bufeo.py`), Monsieur Kapi, who does not exist ([drawing](kapi.jpg), `tools/blender/kapi.py`), Lorita, who only repeats what she hears ([drawing](lorita.jpg), `tools/blender/lorita.py`), Don Eusebio, who wears his house ([drawing](eusebio.jpg), `tools/blender/eusebio.py`), Captain Casimiro, who is asleep ([drawing](casimiro.jpg), `tools/blender/casimiro.py`), Zoraida, who kept the motor ([drawing](zoraida.jpg), `tools/blender/zoraida.py`), Shapi, who knows a shorter way ([drawing](shapi.jpg), `tools/blender/shapi.py`), Aurelia, who reads the weather ([drawing](aurelia.jpg), `tools/blender/aurelia.py`), Mama Béa, undefeated since Sunday ([drawing](bea.jpg), `tools/blender/bea.py`), and Dieudonné, three colours, never four ([drawing](dieudonne.jpg), `tools/blender/dieudonne.py`). Together with the twenty-eight there are now, every place in a team would have six.
 Names, stories and numbers live in `data/cast.json`, in the same words as `data/heroes.gd`, so that a hero can be moved over as it is. **New** marks what the rules cannot do yet.
 The numbers are first guesses taken from heroes of the same kind; nothing has been played. The drawings come from `tools/make_cast.sh`.
 
 ## Kinshasa, on the Congo
 
 ![Kinshasa, on the Congo](kinshasa.jpg)
-
-### Dieudonné, Three Colours, Never Four
-
-<img src="dieudonne.jpg" width="260" align="right" alt="Dieudonné">
-
-*Carry, marksman*
-
-His suit has crossed more borders than he has. He does not fight, he corrects. Wear brown shoes with that and you will be corrected from a distance.
-
-- **The Rule of Three** (always): Using three different abilities in a row makes the next three attacks always critical. **New.**
-- **Q, Glove**: Thrown, never handed. The hero it hits has been challenged and takes 10% more from him for 4s. *damage 70/112/154/196/238, ready after 9/8.3/7.6/6.9/6.2 s.* **New:** a mark for his own damage.
-- **W, Turn on the Heel**: One spin aside. Nothing touches the trousers, and the cane is ready again. *ready after 12/11/10/9/8 s.*
-- **E, Look at the Lining**: Open the jacket. Those who look cannot look at anything else. *damage 55/89/123/157/191, ready after 15/13.8/12.6/11.4/10.2 s.*
-- **R, Entrance**: He arrives, properly this time. Faster, further, and every attack passes through to whoever is behind. *ready after 95/83/71 s.* **New:** attacks pierce.
-
-Worth knowing: Never use the same colour twice. Three different abilities, then the glove: that is the outfit.
-
-<br clear="right">
 
 ### Merveille, Ten Thousand Bottle Caps
 

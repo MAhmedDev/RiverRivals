@@ -5,7 +5,7 @@ import os, sys
 import cast_lib, icon_lib as L
 from cast_lib import *
 W, H, TALL = (1200, 1500, 1.25) if "DRAFT" not in os.environ else (400, 500, 1.25)            # the same frame for every view: 100 units wide, 125 high, soles at y = 118
-VIEWS, GROUND = {}, dict(ngubu="58b46e", dieudonne="5cb8a0", merveille="e8a8b0", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
+VIEWS, GROUND = {}, dict(ngubu="58b46e", tonton="86c070", dieudonne="5cb8a0", merveille="e8a8b0", pelejo="6aa8e8", bufeo="4aa872", kapi="6a9ad8", lorita="9a86d8", eusebio="d8a0c8", casimiro="8ac890", zoraida="b8b4e0", shapi="e0a8a0", aurelia="9ab8e8", bea="7cc070")
 def view(hero, name):
     def deco(f): VIEWS.setdefault(hero, {})[name] = f; return f
     return deco
@@ -487,6 +487,48 @@ def _(s):
     s.put(limb((50, 50), (50, 44), w=(12, 11)), MUND, fat=5, low=MUNL); s.put(smooth((35, 29), (38, 16), (50, 10), (62, 16), (65, 29), (62, 38), (50, 45), (38, 38)), MUND, fat=9, low=MUNL); [m_cap(s, x, y, 4.3, i) for x, y, i in ((40, 24, 0), (46.6, 17, 4), (53.4, 17, 1), (60, 24, 2), (50, 25.6, 5), (44, 32.6, 3), (56, 32.6, 0))]
 @view("merveille", "slingshot")
 def _(s): s.put([limb((50, 112), (50, 66), w=(11, 10)), limb((50, 68), (34, 48), (30, 22), w=(10, 9, 9)), limb((50, 68), (66, 48), (70, 22), w=(10, 9, 9))], "a8683a", fat=5, low="5e3420", shine=.6); [s.put(box(x - 6, 24, x + 6, 32, 2), MUNL, fat=2, ink=1.1) for x in (30.4, 69.6)]; s.put(limb((31, 28), (50, 46), (69, 28), w=(3.2, 3, 3.2)), "2a2030", fat=1.4, ink=1); s.put(box(43, 41, 57, 50, 2), "7a3a22", fat=2, ink=1.1); m_cap(s, 50, 92, 6.4, 0)
+
+# ---------------------------------------------------------------- Tonton: evening dress from a taller man, two different socks, a cloud of white hair, and a double bass that used to be his front door
+TSK, TLO, TCO, TCL, TWH, TWL, THA, THL, TRED, TRL = "8e5a3c", "5c382c", "343a6c", "181a38", "fffaf4", "b8b4d0", "f2f2fa", "a4a6c8", "f0442e", "9a1a24"; TSOCK = (("f0442e", "9a1a24"), ("2fa8d8", "1a5a9a"))
+def t_leg(s, x, i, side=False):
+    s.put(smooth((x - 5.8, 74), (x + 5.8, 74), (x + 4.8, 90), (x + 4.8, 101), (x - 4.8, 101), (x - 4.8, 90)), TCO, fat=6, low=TCL); s.flat(tape(pts((x + (3 if side else 0), 80), (x + (3 if side else 0), 100)), .7), "14162e", .8, s.last); s.put(box(x - 3.8, 99, x + 3.8, 108, 1), TSOCK[i][0], fat=3, low=TSOCK[i][1], ink=1.2)
+    s.put(smooth((x - 6.6, 108), (x + 2, 106.6), (x + 9, 110), (x + 16, 112.6), (x + 16.4, 116.4), (x - 7, 116.4)) if side else smooth((x - 4.8, 106.6), (x + 4.8, 106.6), (x + 6.4, 113), (x + 5.6, 116.6), (x - 5.6, 116.6), (x - 6.4, 113)), "24223a", fat=4, low="0e0c1c", shine=1)
+def t_arm(s, k): X = lambda x: 50 + k * (x - 50); s.put(limb((X(62), 52), (X(70), 64), (X(76.4), 75), w=(10.4, 9, 8.2)), TCO, fat=5, low=TCL); s.put(limb((X(76.4), 75), (X(78), 78), w=(8.6, 8.4)), TWH, fat=2.4, ink=1.1, low=TWL); s.put(limb((X(79.2), 80), (X(82), 88), w=(7.4, 5.8)), TSK, fat=4, low=TLO); s.put(limb((X(76.4), 81), (X(75.8), 86), w=(3.5, 2.7)), TSK, fat=2, ink=1.1, low=TLO)
+def t_neck(s): s.put(limb((50, 49), (50, 42), w=(8.4, 8)), TLO, fat=4)
+def t_coat(s):
+    s.put([smooth((36, 70), (44, 72), (43, 92), (37, 97), (33, 90)), smooth((64, 70), (56, 72), (57, 92), (63, 97), (67, 90))], TCL, fat=4, low="0e1024")
+    s.put(smooth((42, 48), (58, 48), (60, 62), (58, 76), (50, 79), (42, 76), (40, 62)), TWH, fat=7, low=TWL); [s.put(oval(50, y, 1.3), TCO, fat=1, ink=.6, drop=False, shine=.8) for y in (59, 65, 71)]
+    for k in (-1, 1): q = lambda *L: [(50 + k * u, v) for u, v in L]; s.put(smooth(*q((5.4, 47.6), (13, 50), (14.2, 58), (12.6, 68), (13.6, 77.4), (8, 77), (4.4, 72.6), (7.4, 62), (7.8, 54))), TCO, fat=6, low=TCL); s.put(pts(*q((4.6, 47), (9.6, 49.6), (10.8, 57), (7.6, 66), (6.4, 56))), "4a5290", fat=2, low=TCL, ink=.8, drop=False)
+def t_bow(s, x=50, w=1.0): s.put([smooth((x, 50.4), (x - 8 * w, 46.8), (x - 8.4 * w, 54.4)), smooth((x, 50.4), (x + 8 * w, 46.8), (x + 8.4 * w, 54.4))], TRED, fat=3, low=TRL, ink=1.1); s.put(oval(x, 50.6, 2.1 * w, 2.3), TRED, fat=2, low=TRL, ink=.9, drop=False)
+def t_cloud(s, L): s.put([oval(x, y, r) for x, y, r in L], THA, fat=5, low=THL, ink=1.3)
+def t_shut(s, x, w=2.9): s.put(tape(f"M {x - w} 28.4 C {x - w * .5} 31 {x + w * .5} 31 {x + w} 28.4", .7, 1.5, .7), "2a141a", fat=.5, ink=.3, drop=False)
+def t_spec(s, L): [s.put(oval(x, 28.8, rx, ry), "ffe9b0", cut=oval(x, 28.8, rx - 1.0, ry - 1.0), fat=1, ink=.5, drop=False, shine=.8) for x, rx, ry in L]
+@view("tonton", "front")
+def _(s):
+    [t_leg(s, x, i) for i, x in enumerate((43, 57))]; [t_arm(s, k) for k in (-1, 1)]; t_neck(s); t_coat(s); t_bow(s)
+    t_cloud(s, ((36.4, 24, 5), (38.4, 16.6, 5.6), (45, 11.6, 6), (55, 11.6, 6), (61.6, 16.6, 5.6), (63.6, 24, 5), (50, 14, 7))); [s.put(oval(50 + 13.2 * k, 30.4, 2.5, 3.9), TSK, fat=2, ink=1.1, low=TLO) for k in (-1, 1)]; s.put(smooth((37.4, 28), (40, 20), (50, 18), (60, 20), (62.6, 28), (60.6, 37), (55, 44), (50, 45.4), (45, 44), (39.4, 37)), TSK, fat=11, low="74482f")
+    t_cloud(s, ((41, 17.4, 3.6), (46.8, 15.6, 4), (53.2, 15.6, 4), (59, 17.4, 3.6))); [t_shut(s, x) for x in (43.8, 56.2)]; t_spec(s, ((43.8, 5.3, 4.9), (56.2, 5.3, 4.9))); s.flat(tape("M 48.8 28 C 49.4 27 50.6 27 51.2 28", 1), "ffe9b0")
+    [s.put(tape(d, 1.0, 2.4, .9), THA, fat=1, low=THL, ink=.6, drop=False) for d in ("M 38.6 23.6 C 41 20.6 45 20.8 47.6 23", "M 52.4 23 C 55 20.8 59 20.6 61.4 23.6")]; s.put(smooth((48, 28.6), (52, 28.6), (54, 35), (50, 37), (46, 35)), "9a6648", fat=3, ink=.8, drop=False)
+    s.put(tape("M 44.6 41.6 C 48 43.4 52 43.4 55.4 41.6", .5, 1.2, .5), "4a141c", fat=.6, ink=.4, drop=False); s.put(smooth((42, 39.6), (45, 36.8), (50, 37.4), (55, 36.8), (58, 39.6), (54, 40.8), (50, 39.6), (46, 40.8)), THA, fat=2, low=THL, ink=.8, drop=False)
+@view("tonton", "side")
+def _(s):
+    s.put(smooth((40, 66), (47, 68), (45, 88), (37, 98), (33, 92)), TCL, fat=4, low="0e1024"); t_leg(s, 49, 0, True); t_neck(s); s.put(smooth((52, 48), (57, 51), (59.4, 60), (58, 74), (52, 77)), TWH, fat=5, low=TWL); s.put(smooth((41.6, 50), (49, 47), (55, 49.6), (56.4, 58), (54, 68), (55, 77), (46, 78), (39.8, 72), (41, 64), (39.6, 57)), TCO, fat=11, low=TCL); t_bow(s, 57.2, .42)
+    t_cloud(s, ((38, 26, 5.4), (39, 18, 6), (46, 12, 6.4), (54.4, 12.6, 5.8), (47, 19, 8), (40.6, 32.6, 4))); s.put(smooth((42, 30), (47, 20), (57, 18.6), (61.4, 23), (62.2, 30), (61, 37), (58.6, 43), (54.6, 45), (49.4, 41.6), (44, 38)), TSK, fat=10, low="74482f"); s.put(oval(48.6, 30.4, 2.9, 4.1), TSK, fat=2, ink=1.1, low=TLO); t_cloud(s, ((50, 18.4, 4.4), (56.6, 16.6, 3.8), (45.6, 24.4, 4)))
+    t_shut(s, 58.4, 2.2); t_spec(s, ((59, 3.9, 4.9),)); s.flat(tape(pts((55, 28), (48.6, 27.4)), .9), "ffe9b0"); s.put(tape("M 62.4 23 C 60.2 20.8 57.4 21 55.2 23", .9, 2.3, 1), THA, fat=1, low=THL, ink=.6, drop=False); s.put(smooth((61, 28), (64.6, 32), (66, 35.4), (60.6, 37)), "9a6648", fat=2.4, ink=.8); s.put(tape("M 61.8 41.8 C 60 42.8 58 42.4 57 41.4", .5, 1.1, .5), "4a141c", fat=.6, ink=.4, drop=False); s.put(smooth((64.4, 38), (60, 36.8), (54.8, 39.6), (58, 40.8), (63.4, 40.6)), THA, fat=2, low=THL, ink=.8, drop=False)
+    s.put(limb((48.6, 53), (47.2, 64), (49.4, 75), w=(10.4, 9, 8.2)), TCO, fat=5, low=TCL); s.put(limb((49.4, 75), (50, 78), w=(8.6, 8.4)), TWH, fat=2.4, ink=1.1, low=TWL); s.put(limb((50.8, 80), (52, 88), w=(7.4, 5.8)), TSK, fat=4, low=TLO); s.put(limb((54, 81), (55, 86), w=(3.5, 2.7)), TSK, fat=2, ink=1.1, low=TLO)
+@view("tonton", "back")
+def _(s):
+    [t_leg(s, x, 1 - i) for i, x in enumerate((43, 57))]; [t_arm(s, k) for k in (-1, 1)]; t_neck(s); [s.put(smooth((50, 66), (50 + k * 13, 68), (50 + k * 15, 86), (50 + k * 12, 97), (50 + k * 4, 92), (50 + k * 1, 78)), TCO, fat=6, low=TCL) for k in (-1, 1)]; b = s.put(smooth((36.6, 50), (50, 46.6), (63.4, 50), (62.6, 59), (60.6, 67), (62, 73), (50, 74), (38, 73), (39.4, 67), (37.4, 59)), TCO, fat=12, low=TCL); s.flat(tape("M 50 49 L 50 73", .8), "14162e", .9, b)
+    [s.put(oval(x, 71, 1.4), "ffe9b0", fat=1, ink=.7, drop=False, shine=.9) for x in (45, 55)]; s.put(box(44, 45.4, 56, 49.6, 2), TWH, fat=2, low=TWL, ink=1.1); [s.put(oval(50 + 13.2 * k, 30.4, 2.5, 3.9), TSK, fat=2, ink=1.1, low=TLO) for k in (-1, 1)]; s.put(smooth((39, 30), (50, 26), (61, 30), (58, 40), (50, 43), (42, 40)), TSK, fat=8, low=TLO)
+    t_cloud(s, ((36.4, 24, 5), (38.4, 16.6, 5.6), (45, 11.6, 6), (55, 11.6, 6), (61.6, 16.6, 5.6), (63.6, 24, 5), (50, 20, 9), (42, 27, 6.4), (58, 27, 6.4), (50, 31, 6.4), (43.4, 33.4, 4), (56.6, 33.4, 4)))
+@view("tonton", "bass")
+def _(s):
+    s.put(limb((50, 104), (50, 113), w=(3, 3)), "c8d0e8", fat=1, ink=1); s.put(oval(50, 114, 6), "2c2c40", fat=3, cut=oval(50, 114, 3.6), shine=.7); s.put(oval(50, 114, 1.6), "c8d0e8", fat=1, ink=.7)
+    b = s.put(smooth((50, 46), (61, 48), (67, 56), (64, 64.6), (66, 71), (75, 80), (75, 95), (65, 104), (50, 106), (35, 104), (25, 95), (25, 80), (34, 71), (36, 64.6), (33, 56), (39, 48)), "e8813a", fat=8, low="9a3a1c", shine=.7); s.flat(smooth((25, 80), (34, 71), (37, 78), (34, 92), (30, 100), (24.6, 94)), "2f8ae0", .95, b); s.flat(smooth((75, 80), (66, 71), (63, 80), (66, 94), (70, 100), (75.4, 94)), "ffce3a", .95, b)
+    [s.put(oval(x, y, 1), "ffe0b0", fat=.8, ink=.4, drop=False) for x, y in ((39, 52), (61, 52), (37.6, 68), (62.4, 68), (40, 101), (60, 101))]; [s.put(tape(d, .8, 1.8, .8), "2a1020", fat=1, ink=0, drop=False, shine=0) for d in ("M 41 75 C 38 79 45 83 42 88", "M 59 75 C 62 79 55 83 58 88")]; s.put(oval(68.4, 86, 2.4), "d8b04a", fat=1.6, ink=.8, shine=1)
+    s.put(pts((47.4, 10), (52.6, 10), (54, 73), (46, 73)), "4a2a20", fat=2.4, shine=.6, low="2a1614"); [s.flat(tape(pts((48.2 + 1.2 * i, 11), (47 + 2 * i, 93)), .55), "fff2d0") for i in range(4)]; s.put(smooth((43, 86), (57, 86), (58, 91), (42, 91)), "ffe0a8", fat=2, ink=1); s.put(oval(50, 6, 5), "4a2a20", fat=3, shine=.7); s.put(oval(50, 6, 2), "e8813a", fat=1.4, ink=.8, drop=False); [s.put(limb((50 + k * 3, y), (50 + k * 11, y - 1.4), w=(2.2, 3)), "c8d0e8", fat=1.2, ink=.9) for k, y in ((-1, 13), (1, 15), (-1, 18), (1, 20))]
+@view("tonton", "bow")
+def _(s): s.put(limb((48, 14), (52, 60), (49, 108), w=(3, 3.2, 4)), "8a4a2a", fat=1.6, ink=1.2, low="4a2420"); s.put(tape("M 45.4 15 L 44.6 106", 1.6), TWH, fat=.8, ink=.8, low=TWL); s.put(box(43, 98, 51, 107, 1.4), "2c2c40", fat=2, ink=1); s.put(oval(49, 110, 2.6), "d8b04a", fat=1.6, ink=.9, shine=1)
 
 def one(hero, out):
     canvas(W, TALL, 2); L.EDGE = 1.5; L.FIT = (.92, 4.0, 9.4); [m.__dict__.update({v: getattr(L, v) for v in ("N", "SS", "S", "T", "U", "yy", "xx", "EDGE", "FIT")}) for m in (cast_lib, sys.modules[__name__])]

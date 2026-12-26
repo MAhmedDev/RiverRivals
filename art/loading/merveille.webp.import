@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk7whhbjte1hr"
-path="res://.godot/imported/tonton.webp-776a24e0c8b26aade94b71189ed5d349.ctex"
+uid="uid://bbp0qdnqr66ld"
+path.bptc="res://.godot/imported/merveille.webp-f910de6e8fbcec8fbbf81981428a21e0.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://art/cast/tonton.webp"
-dest_files=["res://.godot/imported/tonton.webp-776a24e0c8b26aade94b71189ed5d349.ctex"]
+source_file="res://art/loading/merveille.webp"
+dest_files=["res://.godot/imported/merveille.webp-f910de6e8fbcec8fbbf81981428a21e0.bptc.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=true
-compress/lossy_quality=0.95
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

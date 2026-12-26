@@ -499,7 +499,7 @@ func _sync_shots(alpha: float) -> void:
 
 ## What each hero's straight shots look like: a sculpted object inside a streaming glow.
 const SHOT_LOOK := {"concetta": "p_cheese", "nunzia": "p_cutter", "carmela": "p_ball", "gaetano": "p_rocket", "fiammetta": "p_shard", "pasquale": "p_writ",
-	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop", "dieudonne": "p_tchalk", "merveille": "p_cap"}
+	"munaciello": "p_keys", "assunta": "p_card", "mimi": "p_note", "sasa": "p_lemon", "signal": "p_whistle", "ngubu": "p_wave", "bufeo": "p_rose", "lorita": "p_word", "zoraida": "p_wave", "shapi": "p_thorns", "aurelia": "p_drop", "dieudonne": "p_tchalk", "merveille": "p_cap", "tonton": "p_low"}
 
 const CAP_LOOK := ["p_cap", "p_cap_y", "p_cap_b", "p_cap_g"]
 
@@ -917,6 +917,13 @@ func _consume_events() -> void:
 			"refract":
 				if _seen(e.pos):
 					fx.ring(e.pos, 2.2, Heroes.DB[e.u.key].accent, 0.4)
+			"beat":
+				for h in world.allies_of(e.u.team, e.u.pos, 9.0):
+					if shown(h):
+						fx.scraps(h.pos, "tonton", 5, 2.2, 0.5)
+				if shown(e.u):
+					fx.ring(e.u.pos, 2.2, Heroes.DB.tonton.color, 0.4)
+					sfx.at("tonton_beat", e.u.pos, 1.0, 1.0 + 0.06 * mini(e.u.beats, 6))
 			"found":
 				if shown(e.u):
 					fx.sparks(e.pos, Color(1.0, 0.85, 0.35), 7, 3.5)

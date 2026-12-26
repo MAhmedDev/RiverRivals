@@ -16,7 +16,7 @@ const LEVELS := {
 const SKILL_ORDER := {
 	"gennaro": [0, 1, 2], "concetta": [0, 1, 2], "nunzia": [0, 2, 1], "ciuccio": [0, 1, 2], "fiammetta": [0, 1, 2],
 	"pasquale": [0, 1, 2], "carmela": [0, 1, 2], "gaetano": [0, 2, 1], "rosaria": [1, 2, 0], "pulcinella": [0, 1, 2],
-	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1], "aurelia": [0, 1, 2], "bea": [0, 2, 1], "dieudonne": [0, 2, 1], "merveille": [0, 1, 2]}
+	"totonno": [0, 1, 2], "munaciello": [0, 2, 1], "assunta": [0, 1, 2], "mimi": [0, 1, 2], "sasa": [1, 0, 2], "signal": [0, 2, 1], "ngubu": [0, 1, 2], "pelejo": [2, 0, 1], "bufeo": [0, 1, 2], "kapi": [0, 1, 2], "lorita": [0, 2, 1], "eusebio": [0, 2, 1], "casimiro": [0, 1, 2], "zoraida": [0, 2, 1], "shapi": [0, 2, 1], "aurelia": [0, 1, 2], "bea": [0, 2, 1], "dieudonne": [0, 2, 1], "merveille": [0, 1, 2], "tonton": [1, 0, 2]}
 
 var brain: TeamBrain
 var world: World
@@ -841,7 +841,10 @@ func _support_allies() -> void:
 				continue
 			var hot := t - h.last_hurt < 1.0 and h.last_combat > t - 1.5
 			var s := 0.0
-			if a.has("heal"):
+			if a.has("again"):                      # only for somebody who is waiting for something
+				if h != me and hot and h.last_slot >= 0:
+					s = clampf((h.cd[h.last_slot] - t) / 6.0, 0.0, 1.0) * (1.5 if h.last_slot == 3 else 1.0)
+			elif a.has("heal"):
 				s = (0.75 - h.hp_frac()) * (1.6 if hot else 0.8)
 				if me.mana < me.max_mana * 0.4 and h.hp_frac() > 0.45:
 					s -= 0.3

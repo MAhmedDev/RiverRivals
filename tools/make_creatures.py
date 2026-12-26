@@ -903,6 +903,10 @@ def p_bolt():
     s = Creature({}, floor=-9); y = s.mat((1.0, .93, .45), GLOW, rough=.3, glow=1.0); P = [V(0, 0, 0), V(.10, .75, 0), V(-.22, .92, 0), V(.06, 1.75, 0), V(-.24, 1.95, 0), V(.10, 2.75, 0), V(-.10, 2.88, 0), V(.12, 3.6, 0)]; w = [.006, .070, .055, .100, .075, .120, .090, .13]
     [s.limb(P[i], P[i + 1], w[i], w[i + 1], y, "root", .01, flat=(1, 1, .55)) for i in range(7)]; s.limb(P[3], V(.48, 1.18, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); s.limb(P[5], V(.52, 2.10, 0), .055, .005, y, "root", .01, flat=(1, 1, .55)); return s, dict(voxel=.022, faces=1500)
 ALL.update(p_drop=(p_drop, None), p_cloud=(p_cloud, None), p_bolt=(p_bolt, None))
+def p_low(_=0):
+    """A low note: two fat heads, wood-coloured, a beam as thick as a door."""
+    s = Creature({}, floor=-9); b, g = s.mat((.96, .42, .08), LEATHER, rough=.18, glow=.15), s.mat((.99, .90, .62), CLOTH, glow=.15); [s.ball(V(x, -.18, 0), V(.170, .125, .095), b, "root", 0, rot(Z, 24)) or s.limb(V(x + .135, -.14, 0), V(x + .135, .28, 0), .034, .034, b, "root", 0) for x in (-.26, .20)]; s.limb(V(-.125, .25, 0), V(.335, .33, 0), .070, .070, b, "root", 0, flat=(1, 1, 1.4)); s.limb(V(-.10, .12, 0), V(.31, .20, 0), .032, .032, g, "root", 0); return s, dict(voxel=.0125, faces=1500)
+ALL.update(p_low=(p_low, None))
 def p_cap(c=(.90, .12, .08), k=(.97, .96, .98)):
     """A bottle cap, its painted side looking along +X, big enough to be missed by nobody."""
     s = Creature({}, floor=-9); m, i = s.mat(c, METAL, rough=.22, metal=.25, glow=.16), s.mat(k, CLOTH, rough=.6, glow=.12); [s.ring(V(-.012, 0, 0), r, .036, m, "root", R=rot(Z, 90)) for r in (.135, .090, .045)]; s.ball(V(-.004, 0, 0), V(.040, .150, .150), m, "root", .006); s.ball(V(.030, 0, 0), V(.022, .095, .095), i, "root", .003)

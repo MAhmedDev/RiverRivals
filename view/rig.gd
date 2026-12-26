@@ -298,7 +298,7 @@ func _make_arms() -> void:
 
 ## Joints that no pose moves are cloth, hair, straps and tails: found by following the bones, so new ones need no code.
 func _make_chains() -> void:
-	var known := (["spin"] if key == "zoraida" else ["ear_r", "ear_l", "lamp"] if key == "shapi" else ["hair", "lead2", "cloud"] if key == "aurelia" else ["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
+	var known := (["bass", "wheel"] if key == "tonton" else ["spin"] if key == "zoraida" else ["ear_r", "ear_l", "lamp"] if key == "shapi" else ["hair", "lead2", "cloud"] if key == "aurelia" else ["hair"] if key in ["bufeo", "casimiro"] else ["tail1", "tail2", "hair"] if key == "lorita" else []) + ["root", "hips", "spine", "spine2", "chest", "neck", "neck2", "head", "jaw", "prop", "prop_l", "grip", "float", "skirt_f", "skirt_b", "skirt_r", "skirt_l"]
 	var limb := RegEx.create_from_string("^(clav|arm|armtwist|fore|foretwist|hand|leg|legtwist|shin|foot|toe|eye|lid|brow|thumb\\d|index\\d|middle\\d|ring\\d|pinky\\d)_[rl]$")
 	var loose := func(n: String) -> bool: return not known.has(n) and not n.begins_with("wear") and limb.search(n) == null and not n.begins_with("shard") and not n.begins_with("page")
 	for n: String in id:
@@ -1498,6 +1498,8 @@ func _weapon(dt: float) -> void:
 	_face("prop", held)
 	if key == "mimi":
 		_play(dt)
+	elif key == "tonton":
+		_double_bass(dt)
 	else:
 		_second_hand(dt, held)
 
@@ -1565,6 +1567,45 @@ func _play(dt: float) -> void:
 	sk.set_bone_pose_rotation(id.prop, loose.slerp(want_at.basis.get_rotation_quaternion(), off_grip))
 	turned.erase("prop")
 
+## Tonton's bass stands beside him on a bicycle wheel. On the move he pushes it along by its neck; standing, and for every ability, the
+## bow lies across the strings. If he falls, it falls the other way.
+var wheel_turn := 0.0
+func _double_bass(dt: float) -> void:
+	var down := _ease(0.0, 0.55, dead_t) if dead_t >= 0.0 else 0.0
+	off_grip = lerpf(off_grip, 0.0 if dead_t >= 0.0 or stunned else 1.0, 1.0 - exp(-dt * 14.0))
+	var go := run * moving
+	var act := maxf(atk_w, cst_w)
+	var blow := _recoil()
+	var stand := Basis(Vector3.UP, deg_to_rad(-20.0 + 12.0 * go)) * Basis(Vector3.RIGHT, deg_to_rad(4.0 + 1.5 * sin(clock * 1.6) - 86.0 * down)) * Basis(Vector3.BACK, deg_to_rad(5.0 + 17.0 * go - 9.0 * blow))
+	var foot := Vector3(0.25 + 0.05 * go, 0.012 * absf(sin(clock * 11.0)) * go + 0.05 * down, -0.45)
+	sk.set_bone_pose_position(id.bass, foot)
+	sk.set_bone_pose_rotation(id.bass, stand.get_rotation_quaternion())
+	wheel_turn = wrapf(wheel_turn - dt * 13.0 * go, 0.0, TAU)
+	sk.set_bone_pose_rotation(id.wheel, Quaternion(Vector3.BACK, wheel_turn))
+	var it := Transform3D(stand, foot)
+	if off_grip < 0.02:
+		return
+	# the left hand walks up and down the neck
+	var fret := 1.20 + 0.09 * sin(clock * 1.3) * (1.0 - go) + 0.12 * act * sin(clock * 9.0)
+	_bring(arms[1], it * Vector3(0.075, fret, -0.02), off_grip, 0.28 * arms[1].l2, Vector3(-0.1, -0.7, -1.0))
+	# the right hand draws the bow: slowly for himself, right across for everybody else, four times for Beethoven
+	var play_w := off_grip * maxf(1.0 - moving, act)
+	if play_w < 0.02:
+		return
+	var load_ := _aiming() * (1.0 - _ease(swing_wind * 0.70, swing_wind, swing_t) * (1.0 - _ease(cast_len * 0.7, cast_len, cast_t)))
+	var draw := lerpf(0.40 + 0.09 * sin(clock * 1.6), 0.30, load_) + 0.20 * blow
+	if cast_slot == 3 and cst_w > 0.05:
+		draw = 0.40 + 0.11 * sin(cast_t / maxf(cast_len, 0.1) * TAU * 2.0)
+	var wants := it * Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), Vector3(0.158, 0.78, draw))
+	_bring(arms[0], wants.origin, play_w, 0.28 * arms[0].l2, Vector3(0.0, -0.35, 1.0))
+	var now := sk.get_bone_global_pose(id.prop)
+	var held := now.basis.get_rotation_quaternion().slerp(wants.basis.get_rotation_quaternion(), play_w)
+	_hand(arms[0], held, Vector3.UP, play_w)
+	var at := sk.get_bone_global_pose(id.hand_r).affine_inverse() * Transform3D(Basis(held), now.origin.lerp(wants.origin, play_w))
+	sk.set_bone_pose_position(id.prop, sk.get_bone_rest(id.prop).origin.lerp(at.origin, play_w))
+	sk.set_bone_pose_rotation(id.prop, at.basis.get_rotation_quaternion())
+	turned.erase("prop")
+
 # ---------------------------------------------------------------- face
 
 ## Eyes go to the target first and the head follows; lids blink; brows, jaw and lids show effort, pain, triumph and defeat.
@@ -1612,6 +1653,8 @@ func _face_and_eyes(dt: float) -> void:
 		sk.set_bone_pose_scale(id.lead2, Vector3.ONE * maxf(0.01, cloud_w))
 		_add("hair", 1.6 * sin(clock * 1.9), 0, 1.6 * sin(clock * 2.3) + 3.0 * moving * sin(clock * 9.0))
 		_add("head", 0, 0, -19.0 if from_above and dead_t < 0.0 else 0.0)
+	if key == "tonton":              # he hears it before he plays it
+		_add("head", 5.0 * sin(clock * 0.8), 0, 3.0 * sin(clock * 1.6) - (12.0 if from_above and dead_t < 0.0 else 0.0))
 	if key in ["merveille", "bea", "dieudonne"] and from_above and dead_t < 0.0:
 		_add("head", 0, 0, -16.0 if key == "dieudonne" else -20.0)
 	if key == "merveille":           # five wires nod on their own, and all of it rattles when she shakes

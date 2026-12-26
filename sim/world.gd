@@ -651,6 +651,11 @@ func cast(u: Unit, slot: int, aim: Vector2, tgt: Unit = null) -> bool:
 		u.spellblade = true
 		u.atk_ready = minf(u.atk_ready, t)
 	emit({"t": "cast", "u": u, "slot": slot, "aim": aim, "target": tgt})
+	if slot < 4:
+		if not a.has("again"):
+			u.last_slot = slot
+		if u.passive() == "beat":
+			_beat(u)
 	if slot < 4 and u.passive() == "outfit":
 		_dressed(u, slot)
 	if slot < 4:
@@ -988,6 +993,8 @@ func _update_hero(u: Unit) -> void:
 	_status(u)
 	if not u.alive:
 		return
+	if tick % 15 == 0 and t < u.tune_until + 0.05:
+		heal(u.tune_by, u, u.tune_rate * 0.5, true)
 	if tick % 30 == 0:
 		if u.passive() == "regen" and t - u.last_combat > 5.0:
 			heal(u, u, u.max_hp * 0.02, true)
@@ -1459,6 +1466,14 @@ func _fire(u: Unit, slot: int, aim: Vector2, tgt: Unit) -> void:
 			var mult := 1.2 if u.has_unique("healpower") else 1.0
 			if a.has("heal"):
 				heal(u, ally, _ability_power(u, slot, "heal") * mult, false)
+				if a.has("after"):                # the same tune, more quietly
+					ally.tune_by = u
+					ally.tune_until = t + 3.0
+					ally.tune_rate = _ability_power(u, slot, "heal") * mult * float(a.after) / 3.0
+			if a.has("again"):                    # once more, from the beginning
+				if ally.last_slot >= 0:
+					ally.cd[ally.last_slot] = maxf(t, ally.cd[ally.last_slot] - float(a.again))
+				add_effect(ally, Unit.Fx.HASTE, a.haste[1], a.haste[0], u)
 			if a.has("shield"):
 				add_effect(ally, Unit.Fx.SHIELD, a.dur, (_ability_power(u, slot, "shield") + u.max_hp * a.get("shield_hp", 0.0)) * mult, u)
 				if a.get("sway", false) and ally.kind == Unit.Kind.HERO:
@@ -1847,6 +1862,19 @@ func _put_behind(u: Unit, a: Dictionary, v: Unit) -> void:
 const GRAND := 1.0      # how much further he reaches once everybody is looking
 
 ## Three colours, never four, and never the same one twice: then the cane does not miss a thing.
+## Three to five seconds after the last one: on the beat, and everybody near him plays along.
+const BEAT := Vector2(3.0, 5.0)
+func _beat(u: Unit) -> void:
+	var since := t - u.played_at
+	u.played_at = t
+	if since < BEAT.x or since > BEAT.y:
+		u.beats = 0
+		return
+	u.beats += 1
+	for h in allies_of(u.team, u.pos, 9.0):
+		add_effect(h, Unit.Fx.ASPD, 4.0, 0.12, u)
+	emit({"t": "beat", "u": u})
+
 func _dressed(u: Unit, slot: int) -> void:
 	if u.worn.has(slot):
 		u.worn.clear()

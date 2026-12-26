@@ -36,6 +36,7 @@ func _init() -> void:
 	_sunday()
 	_three_colours()
 	_caps()
+	_in_time()
 	_touches()
 	_registered()
 	_steps()
@@ -1195,4 +1196,35 @@ func _caps() -> void:
 	ok("the jar lid hits on the way there and on the way back", blows == 2 and n < 200, str([blows, n]))
 	w._fire(me, 3, me.pos, null)
 	ok("carnival leaves five of them within reach", w.caps.filter(func(c: Cap) -> bool: return c.pos.distance_to(me.pos) < 4.5).size() >= 4, str(w.caps.size()))
+	w.dispose()
+
+## Tonton: on the beat the whole team plays along, his tune goes on after the first bar, and he hands back three seconds.
+func _in_time() -> void:
+	var w := World.new(7)
+	var me := w.add_hero("tonton", 0)
+	var pal := w.add_hero("mimi", 0)
+	w.next_wave = INF
+	w.t = 100.0
+	for i in 4:
+		me.ranks[i] = 1
+		pal.ranks[i] = 1
+	me.pos = w.map.lane_point(1, 40.0)
+	pal.pos = w.map.settle(me.pos + Vector2(2.0, 0.0))
+	me.mana = 999.0
+	var fast := func() -> bool: return pal.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.ASPD)
+	pal.max_hp = 2000.0
+	pal.hp = 500.0
+	w.cast(me, 1, pal.pos, pal)
+	var first := pal.hp
+	var before: bool = fast.call()
+	for i in 120:                                    # four seconds
+		w.step()
+	var later := pal.hp
+	pal.last_slot = 0
+	pal.cd[0] = w.t + 5.0
+	me.mana = 999.0
+	w.cast(me, 2, pal.pos, pal)
+	ok("the tune goes on for three seconds after the first bar", first > 550.0 and later > first + (first - 500.0) * 0.35, "%.0f, %.0f" % [first, later])
+	ok("four seconds later is on the beat, straight away is not", fast.call() and not before and me.beats == 1, str([before, fast.call(), me.beats]))
+	ok("from the top: three seconds sooner", absf(pal.cd[0] - w.t - 2.0) < 0.05, str(pal.cd[0] - w.t))
 	w.dispose()

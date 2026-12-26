@@ -434,6 +434,20 @@ const DB := {
 			{"name": "Rattle", "kind": "buff", "desc": "Shake everything. A shield of tin, and a head start while the others hold their ears.", "cast": 0.0, "cd": [16, -1.2], "mana": [50, 0], "shield": [60, 35], "dur": 3.0, "haste": [0.2, 2.0]},
 			{"name": "Carnival", "kind": "nova", "desc": "All ten thousand, in every direction. Five of them stay close by; she will be picking up the others until Thursday.", "radius": 7.0, "cast": 0.45, "cd": [100, -13], "mana": [100, 0], "dmg": [190, 115], "ad": 1.0, "type": "phys", "slow": [0.4, 1.75], "caps": 5},
 		]},
+	"tonton": {
+		"name": "Tonton", "city": "kinshasa", "title": "Self-Taught, Self-Built", "role": "support", "style": "healer",
+		"blurb": "The orchestra had forty players and no double bass, so he looked at a picture of one for a while and then took his door off its hinges. The door is in B flat.",
+		"color": Color(1.0, 0.71, 0.35), "accent": Color(0.20, 0.23, 0.45),
+		"hp": [540, 88], "mana": [400, 50], "ad": [48, 2.8], "armor": [24, 3.7], "mr": [31, 1.5], "aspd": [0.6, 0.016],
+		"ms": 3.35, "range": 5.0, "hreg": 1.3, "mreg": 2.4,
+		"trick": "Keep the beat: use an ability every four seconds and the whole team plays along.",
+		"passive": {"id": "beat", "name": "Keep the Beat", "desc": "An ability used 3 to 5s after the last one gives allies near him 12% attack speed for 4s."},
+		"abilities": [
+			{"name": "Low Note", "kind": "line", "desc": "You feel it in the knees first.", "range": 9.0, "width": 1.2, "speed": 11, "pierce": true, "cast": 0.3, "cd": [9, -0.7], "mana": [55, 5], "dmg": [65, 40], "ap": 0.55, "type": "magic", "slow": [0.35, 1.5]},
+			{"name": "Slow Movement", "kind": "ally", "desc": "A long bow over all four strings. Heals an ally, and four tenths as much again over the next 3s.", "range": 7.5, "cast": 0.0, "cd": [9, -0.7], "mana": [70, 8], "heal": [65, 36], "ap": 0.5, "after": 0.4},
+			{"name": "Take It From the Top", "kind": "ally", "desc": "An ally's last used ability is ready 3s sooner.", "range": 7.0, "cast": 0.0, "cd": [20, -1.8], "mana": [60, 0], "haste": [0.15, 2.0], "again": 3.0},
+			{"name": "Beethoven, More or Less", "kind": "nova", "desc": "Four notes. Everybody knows them. Heals allies, stuns enemies on the last one.", "radius": 6.5, "cast": 0.7, "cd": [120, -15], "mana": [100, 0], "dmg": [130, 80], "ally_heal": [140, 80], "ap": 0.6, "type": "magic", "stun": 1.0},
+		]},
 }
 
 const BLINK := {"name": "Shortcut", "kind": "blink", "desc": "There is a door here if you know the family. Instantly appear a short distance away, even in the middle of a cast.", "anytime": true, "range": 4.2, "cd": [240, 0], "mana": [0, 0]}

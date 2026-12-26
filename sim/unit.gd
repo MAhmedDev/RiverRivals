@@ -160,6 +160,12 @@ var slip_until := -1.0        # Shapi: walks away from his likeness, and nobody 
 var astray := -1.0            # Shapi: until when his next hit is worth more
 var turned := -1.0            # sent the way they came from
 var dim_until := -1.0         # sees only a few steps
+var played_at := -99.0        # Tonton: his last ability, for the beat
+var beats := 0                # how often in a row he has kept it
+var last_slot := -1           # everybody: the ability used last
+var tune_until := -1.0        # a slow movement goes on for a while
+var tune_rate := 0.0
+var tune_by: Unit
 var found := 0                # Merveille: caps picked up of late, and until when they count
 var found_until := -1.0
 var worn: Array[int] = []    # Dieudonné: which abilities, in a row, none twice

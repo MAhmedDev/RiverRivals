@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://k1jp5qlj5a0u"
-path.bptc="res://.godot/imported/casimiro.webp-8e3a552a2b44b51b00eb3befd6af1206.bptc.ctex"
+path="res://.godot/imported/casimiro.webp-8e3a552a2b44b51b00eb3befd6af1206.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/loading/big/casimiro.webp"
-dest_files=["res://.godot/imported/casimiro.webp-8e3a552a2b44b51b00eb3befd6af1206.bptc.ctex"]
+dest_files=["res://.godot/imported/casimiro.webp-8e3a552a2b44b51b00eb3befd6af1206.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

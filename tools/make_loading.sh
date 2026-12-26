@@ -18,3 +18,7 @@ if [ "$what" = all ] || [ "$what" = places ]; then
 		shot tools/make_loading_places.gd -- hero=carmela auto=1 natale=0 quality=1 seed=3 town=${l%%:*} out="$raw/p" only=${l#*:} & done; wait
 fi
 uv run --quiet --isolated --no-project --with numpy --with pillow --with opencv-python-headless python -I tools/make_loading.py "$raw/p" art/loading "$what" && du -sh art/loading
+# Godot packs new pictures for the graphics card, which makes these heavy and their edges blocky: kept as WebP, like the rest
+godot --headless --path . --import > /dev/null 2>&1
+sed -i 's#^compress/mode=.*#compress/mode=1#; s#^compress/lossy_quality=.*#compress/lossy_quality=0.92#' art/loading/*.import art/loading/big/*.import
+godot --headless --path . --import > /dev/null 2>&1

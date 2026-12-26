@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkiyfvd18u7db"
-path.bptc="res://.godot/imported/dieudonne.webp-2a6dc44278a040f1554db4bd65c3636d.bptc.ctex"
+path="res://.godot/imported/dieudonne.webp-2a6dc44278a040f1554db4bd65c3636d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/loading/big/dieudonne.webp"
-dest_files=["res://.godot/imported/dieudonne.webp-2a6dc44278a040f1554db4bd65c3636d.bptc.ctex"]
+dest_files=["res://.godot/imported/dieudonne.webp-2a6dc44278a040f1554db4bd65c3636d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

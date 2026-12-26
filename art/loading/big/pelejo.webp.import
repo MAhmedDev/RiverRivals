@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0627d5cii1jc"
-path.bptc="res://.godot/imported/pelejo.webp-8a4cd667f7cd9ac46b3e143b682a18df.bptc.ctex"
+path="res://.godot/imported/pelejo.webp-8a4cd667f7cd9ac46b3e143b682a18df.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/loading/big/pelejo.webp"
-dest_files=["res://.godot/imported/pelejo.webp-8a4cd667f7cd9ac46b3e143b682a18df.bptc.ctex"]
+dest_files=["res://.godot/imported/pelejo.webp-8a4cd667f7cd9ac46b3e143b682a18df.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

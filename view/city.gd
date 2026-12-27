@@ -375,18 +375,20 @@ func _pitched(c: Vector2, half: Vector2, y: float) -> void:
 	var e := half + Vector2(0.20, 0.20)
 	var up := 0.42 * minf(e.x, e.y)
 	var col := Color(0.70, 0.34, 0.20).lerp(Color(0.62, 0.42, 0.28), rng.randf())
+	var age := floorf(fposmod(sin(c.x * 41.3 + c.y * 17.9) * 9631.7, 1.0) * 31.99)          # by the place, so the dice fall as before
+	var slope := func() -> float: return (age + 0.02 + 0.96 * rng.randf()) / 32.0
 	var p := func(x: float, z: float, k: float) -> Vector3: return Vector3(c.x + x, y + k, c.y + z)
 	if e.x >= e.y:
 		var w := e.y * 1.08
-		_quad(p.call(-e.x, e.y, 0.0), p.call(e.x, e.y, 0.0), p.call(e.x, 0.0, up), p.call(-e.x, 0.0, up), col, TILES, rng.randf(), e.x * 2, w)
-		_quad(p.call(e.x, -e.y, 0.0), p.call(-e.x, -e.y, 0.0), p.call(-e.x, 0.0, up), p.call(e.x, 0.0, up), col, TILES, rng.randf(), e.x * 2, w)
+		_quad(p.call(-e.x, e.y, 0.0), p.call(e.x, e.y, 0.0), p.call(e.x, 0.0, up), p.call(-e.x, 0.0, up), col, TILES, slope.call(), e.x * 2, w)
+		_quad(p.call(e.x, -e.y, 0.0), p.call(-e.x, -e.y, 0.0), p.call(-e.x, 0.0, up), p.call(e.x, 0.0, up), col, TILES, slope.call(), e.x * 2, w)
 		for s: float in [-1.0, 1.0]:
 			_quad(p.call(s * half.x, half.y * s, 0.0), p.call(s * half.x, -half.y * s, 0.0), p.call(s * half.x, 0.0, up), p.call(s * half.x, 0.0, up), Color(0.78, 0.62, 0.44), PLAIN)
 		_ridge(p.call(-e.x, 0.0, up), p.call(e.x, 0.0, up), col)
 	else:
 		var w := e.x * 1.08
-		_quad(p.call(e.x, e.y, 0.0), p.call(e.x, -e.y, 0.0), p.call(0.0, -e.y, up), p.call(0.0, e.y, up), col, TILES, rng.randf(), e.y * 2, w)
-		_quad(p.call(-e.x, -e.y, 0.0), p.call(-e.x, e.y, 0.0), p.call(0.0, e.y, up), p.call(0.0, -e.y, up), col, TILES, rng.randf(), e.y * 2, w)
+		_quad(p.call(e.x, e.y, 0.0), p.call(e.x, -e.y, 0.0), p.call(0.0, -e.y, up), p.call(0.0, e.y, up), col, TILES, slope.call(), e.y * 2, w)
+		_quad(p.call(-e.x, -e.y, 0.0), p.call(-e.x, e.y, 0.0), p.call(0.0, e.y, up), p.call(0.0, -e.y, up), col, TILES, slope.call(), e.y * 2, w)
 		_quad(p.call(-half.x, half.y, 0.0), p.call(half.x, half.y, 0.0), p.call(0.0, half.y, up), p.call(0.0, half.y, up), Color(0.78, 0.62, 0.44), PLAIN)
 		_ridge(p.call(0.0, -e.y, up), p.call(0.0, e.y, up), col)
 	var q := c + Vector2(rng.randf_range(-0.5, 0.5) * half.x, rng.randf_range(-0.5, 0.5) * half.y)

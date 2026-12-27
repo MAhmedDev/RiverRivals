@@ -264,6 +264,8 @@ func sync(alpha: float, dt: float, shown: bool) -> void:
 			body.position.x = sin(dying * 60.0) * 0.05
 			mob.set_instance_shader_parameter("state", Vector4(0, 0, maxf(0.0, 1.0 - dying * 3.0), 0))
 			air.visible = false
+			if mob.has_node("Fires"):
+				Creatures.burn(mob.get_node("Fires"), maxf(0.0, 1.0 - dying * 3.0))
 		else:
 			mob.set_instance_shader_parameter("state", Vector4(0, clampf(dying / 1.5, 0.001, 1.0), maxf(0.0, 1.0 - dying * 2.5), 0))
 			visible = visible and dying < 1.5

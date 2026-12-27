@@ -179,6 +179,7 @@ func _terrain() -> void:
 	Scenery.view_quality(get_tree().root, int(settings.get("quality", 1)))
 	scenery.build(map, int(settings.get("quality", 1)), ImageTexture.create_from_image(img))
 	scenery.plant_mats.append(UnitView.air_mat())
+	scenery.plant_mats.append(Creatures.flame_mat())
 	UnitView.air_mat().set_shader_parameter("dusk", maxf(scenery.dusk, 0.0))
 
 # ---------------------------------------------------------------- frame

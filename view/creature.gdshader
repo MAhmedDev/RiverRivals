@@ -18,6 +18,7 @@ uniform float curl = 0.0;         // asleep it rolls up: how far round, in radia
 uniform float chin = 0.0;         // how far it lifts its head while it stands about, so that a face can be seen from above
 uniform float beast = 0.0;        // strikes with the head instead of an arm
 uniform float moss = 0.0;
+uniform float painted = 0.0;      // its fires are painted (flame.gdshader), the sculpted ones fold up
 uniform float building = 0.0;     // dims under fog of war like the ground does
 uniform vec3 fires[6];            // x and z of the foot, height
 uniform vec4 lids = vec4(0.0);     // where one eye is, before anything moves, and how big; the other one is its mirror image
@@ -61,7 +62,7 @@ void vertex() {
 		d.y *= (1.0 + 0.10 * sin(t * 13.0) + 0.07 * sin(t * 7.7)) * mix(0.05, 1.0, state.z);
 		d.xz *= (1.0 + 0.06 * sin(t * 9.0)) * mix(0.05, 1.0, state.z);
 		d.x += (lick * 0.10 - st * 0.55) * h; d.z += (sin(t * 8.3 + h * 7.0) * 0.09) * h;
-		v = piv + d; flame = 1.0;
+		v = piv + d * (1.0 - painted); flame = 1.0;
 	}
 	if (ch > 0.5 && ch != 4.0 && ch != 5.0 && ch != 10.0) {        // the body leans into walking and striking, breathes and sways
 		mat3 b = rz(-0.10 * st + raise * 0.10 - hit * 0.22 * (1.0 - beast * 0.5) - state.w * 0.12 * sin(t * 3.0)); vec3 c = vec3(0.0, hip, 0.0);

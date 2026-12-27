@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Fire** (`oven_fire.jpg`): an oven's fire before (left) and after (right), from the match camera, enlarged.
+
+**A cloth for each city** (`washing_day_cities.jpg`): Iquitos above, Kinshasa below.
+
 **Washing day** (`washing_day.jpg`): Mimì waits behind the washing, his first blow throws a sheet over Zoraida's head, the line hangs empty, the sheet slides off.
 
 **Faces from above**: Concetta, Totonno and Sasà before (top) and after (below), as the match camera sees them.

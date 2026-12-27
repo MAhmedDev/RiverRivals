@@ -15,7 +15,7 @@ const LOOK := {
 	"yacumama": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "isla": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.32, "grain": 0.6}, "goat": {"lids": Vector4(0.6, 1.155, 0.116, 0.068), "lid": Vector3(0.23, 0.052, 0.006), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "shoebill": {"lids": Vector4(0.29, 1.465, 0.114, 0.062), "lid": Vector3(0.1, 0.15, 0.21), "beast": 1.0, "bob": 0.05, "leg_swing": 0.45}, "pangolin": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45},
 	"mokele": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "engine": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.30, "grain": 0.6}, "minibus": {}, "buspark": {"building": 1.0}, "busload": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02},
 	"mototaxi": {}, "motopark": {"building": 1.0}, "aboard": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02},
-	"tower": {"building": 1.0, "moss": 0.12, "grain": 0.75}, "core": {"building": 1.0, "moss": 0.08, "grain": 0.7}, "post": {"building": 1.0}, "lotto": {"building": 1.0},
+	"tower": {"painted": 1.0, "building": 1.0, "moss": 0.12, "grain": 0.75}, "core": {"painted": 1.0, "building": 1.0, "moss": 0.08, "grain": 0.7}, "post": {"building": 1.0}, "lotto": {"building": 1.0},
 	"baker": {"building": 1.0, "leg_swing": 0.7, "bob": 0.03}, "customer": {"building": 1.0}, "taxi": {"building": 1.0}, "p_box": {}, "p_whistle": {}, "p_wave": {}, "p_parcel": {}, "p_rose": {}, "p_heart": {}, "p_spout": {}, "p_lick": {}, "p_tongue": {}, "p_news": {}, "p_coat": {}, "p_word": {}, "p_word_y": {}, "p_word_r": {}, "p_front": {}, "p_wall": {}, "p_wall_w": {}, "p_anchor": {}, "p_rope": {}, "p_hammock": {}, "p_nightboat": {}, "p_paw": {}, "p_reach": {}, "lights": {}, "lamp_r": {}, "lamp_a": {}, "lamp_g": {}, "zebra": {}, "glove": {}, "sweeper": {"building": 1.0, "leg_swing": 0.1, "bob": 0.01}, "signora": {"building": 1.0, "leg_swing": 0.0, "bob": 0.0}, "panaro": {"building": 1.0}, "player": {"building": 1.0, "hip": 0.26}, "musician": {"building": 1.0, "leg_swing": 0.15, "bob": 0.03}, "zampognaro": {"building": 1.0, "leg_swing": 0.12, "bob": 0.03}, "supporter": {"building": 1.0, "leg_swing": 0.2}, "scooter": {}, "strillone": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02}, "tourist": {"building": 1.0, "leg_swing": 0.0, "bob": 0.01}, "kid": {"building": 1.0, "leg_swing": 0.95, "bob": 0.10}, "parked": {"building": 1.0}, "riders": {"building": 1.0, "leg_swing": 0.0, "bob": 0.025}, "chandelier": {}, "drum": {}, "hoof": {},
 	"p_cheese": {}, "p_sheet": {}, "p_ball": {}, "p_tomato": {}, "p_calzone": {}, "p_cutter": {}, "p_rocket": {}, "p_shard": {}, "p_writ": {}, "p_keys": {}, "p_card": {}, "p_thorns": {}, "p_drop": {}, "p_cloud": {}, "p_bolt": {}, "p_low": {}, "p_cap": {}, "p_cap_y": {}, "p_cap_b": {}, "p_cap_g": {}, "p_lid": {}, "p_tchalk": {}, "p_glove": {}, "p_carpet": {}, "p_note": {}, "p_lemon": {}, "coatman": {"building": 1.0}, "brick": {}, "p_mozzarella": {}, "p_anchovies": {}, "p_clams": {}, "piano": {}, "horn": {}, "haunt": {}, "pot": {}}
 
@@ -65,6 +65,15 @@ static func _load(key: String) -> Dictionary:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	m.custom_aabb = m.get_aabb().grow(0.6)   # limbs reach past the resting shape
 	_mesh[key] = {"mesh": m, "hip": head.hip, "top": head.top, "fires": head.get("fires", [])}
+	if LOOK.get(key.rstrip("01"), {}).get("painted", 0.0) > 0.0:        # where the foot of each fire is
+		var feet := []
+		var pin: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM1]
+		for fire: Array in head.fires:
+			for i in n:
+				if floori(pin[i * 4 + 3] + 0.005) == 7 and absf(pin[i * 4] - fire[0]) + absf(pin[i * 4 + 2] - fire[1]) < 0.01:
+					feet.append(Vector3(pin[i * 4], pin[i * 4 + 1], pin[i * 4 + 2]))
+					break
+		_mesh[key].feet = feet
 	return _mesh[key]
 
 static var _still: Dictionary = {}        # the same materials without settings for each single object
@@ -106,7 +115,43 @@ static func spawn(key: String, never_moves := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _load(key + "-" + town if town != "naples" and key in NATIVES else key).mesh
 	mi.material_override = still(key) if never_moves else material(key)
+	if _load(key).has("feet"):
+		mi.add_child(_painted(key))
 	return mi
+
+static var _flame: ShaderMaterial
+## One for all painted fires; the scenery tells it where heroes stand.
+static func flame_mat() -> ShaderMaterial:
+	if _flame == null:
+		_flame = Fx.shader_mat("flame")
+	return _flame
+
+static func _painted(key: String) -> MultiMeshInstance3D:
+	var feet: Array = _load(key).feet
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var q := QuadMesh.new()
+	q.size = Vector2(2.0, 1.16)
+	q.center_offset = Vector3(0.0, 0.42, 0.0)
+	mm.mesh = q
+	mm.instance_count = feet.size()
+	for i in feet.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, feet[i]))
+	var out := MultiMeshInstance3D.new()
+	out.name = "Fires"
+	out.multimesh = mm
+	out.material_override = flame_mat()
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out.set_meta("key", key)
+	burn(out, 1.0)
+	return out
+
+## How strongly painted fires burn, 0 to 1.
+static func burn(fires_: MultiMeshInstance3D, power: float) -> void:
+	var key: String = fires_.get_meta("key")
+	for i in fires_.multimesh.instance_count:
+		fires_.multimesh.set_instance_custom_data(i, Color(_load(key).fires[i][2], fposmod(i * 0.618 + fires_.get_instance_id() % 97 * 0.31, 1.0), power, 0.0))
 
 ## How high its tallest fire burns.
 static func flame(key: String) -> float:

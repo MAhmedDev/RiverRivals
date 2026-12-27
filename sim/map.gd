@@ -473,6 +473,16 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 			return false
 	return true
 
+## How many metres of the way from a to b lie on ground nobody can walk on: pavement, stalls, houses.
+func built_over(a: Vector2, b: Vector2) -> float:
+	var long := a.distance_to(b)
+	var n := maxi(1, ceili(long * 2.0))
+	var shut := 0
+	for i in range(1, n + 1):
+		var p := a.lerp(b, float(i) / n)
+		shut += 1 - walk[int(p.y) * W + int(p.x)]
+	return long * shut / n
+
 func crosses_danger(team: int, a: Vector2, b: Vector2) -> bool:
 	for d: Array in danger[team]:
 		var c: Vector2 = d[0]

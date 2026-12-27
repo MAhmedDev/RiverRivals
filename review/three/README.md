@@ -245,7 +245,7 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Eyes shut](eyes_shut.jpg)
 
-**The grandmother keeps watch**: on our side, with a green towel, she calls out Zoraida; on theirs, with an orange one, she calls us out and the eye beside our bar opens (this one still without the paper bubble)
+**The grandmother keeps watch**: on our side, with a green towel, she shows us Zoraida, and one of ours comes up out of the lid; on theirs, with an orange one, she calls us out and the eye beside our bar opens (this one still without the paper bubble)
 
 ![On watch](watch.jpg)
 

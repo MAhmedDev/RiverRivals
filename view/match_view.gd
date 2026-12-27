@@ -831,7 +831,10 @@ func _sync_fog(dt: float) -> void:
 				if not fog_static.has(k):
 					var b := PackedFloat32Array()
 					b.resize(FW * FH)
-					fog_static[k] = _cells(_stamp(world.watch[i].pos, World.WATCH_SIGHT, b))
+					for c in FW * FH:
+						@warning_ignore("integer_division")
+						b[c] = float(world._watched(world.watch[i], Vector2(c % FW * 2 + 1, c / FW * 2 + 1)))
+					fog_static[k] = _cells(b)
 				for c: int in fog_static[k]:
 					fog_goal[c] = 1.0
 		for h in world.heroes:

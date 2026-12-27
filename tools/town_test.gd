@@ -92,6 +92,22 @@ func check(town: String) -> void:
 		for side in 2:
 			var p: Vector2 = pair[side] + Vector2(0, 1.45)
 			if m.settle(p).distance_to(p) > World.BASKET_R - 0.4: bad.append("basket at %s hangs out of reach" % pair[side])
+	var world := World.new(1, m)                     # each grandmother sees most of her street, and about as much as the one across from her
+	var last := 0.0
+	for i in world.watch.size():
+		var x: Dictionary = world.watch[i]
+		var all := 0
+		var hers := 0
+		for k in 500:
+			var p: Vector2 = x.pos + Vector2.from_angle(k * 2.4) * 11.5 * sqrt(k / 500.0)
+			if Rect2(1, 1, GameMap.W - 2, GameMap.H - 2).has_point(p) and m.walkable(p):
+				all += 1
+				hers += int(world._watched(x, p))
+		var part := float(hers) / maxi(1, all)
+		if part < 0.5: bad.append("the grandmother at %s sees only %d%% of her street" % [x.pos, part * 100.0])
+		if i % 2 == 1 and absf(part - last) > 0.2: bad.append("the grandmother at %s sees %d%%, the one across from her %d%%" % [x.pos, part * 100.0, last * 100.0])
+		last = part
+	world.dispose()
 	# how long the ways are, at the usual speed
 	var from := m.fountain[0]
 	var line := "%-9s lanes %s m, open ground %d, water %d | seconds from the fountain:" % [town, m.lane_len, open, m.deep.count(1)]

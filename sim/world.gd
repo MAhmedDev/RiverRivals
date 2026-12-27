@@ -46,6 +46,7 @@ const BASKET_R := 1.9
 const BASKET_GOLD := 30.0
 const WATCH_FOR := 90.0          # so long the grandmother keeps an eye on her corner for whoever took her basket
 const WATCH_SIGHT := 12.0
+const WATCH_OVER := 4.0          # from up there she looks over pavement, stalls and the corner of a house, but not over a whole block
 const WATCH_AGAIN := 10.0        # and calls the same one out again after so long out of her sight
 ## The man with the coat: every few minutes in one of the alleys, one thing cheaper than in the shop, and gone when it is sold.
 const COAT_FIRST := 165.0
@@ -3676,7 +3677,7 @@ func _update_watch() -> void:
 			x.told[h.id] = t
 
 func _watched(x: Dictionary, p: Vector2) -> bool:
-	return p.distance_to(x.pos) < WATCH_SIGHT and map.clear_line(x.pos, p)
+	return p.distance_to(x.pos) < WATCH_SIGHT and map.built_over(x.pos, p) < WATCH_OVER
 
 ## Where the boat is now.
 func taxi_at(x: Dictionary) -> Vector2:

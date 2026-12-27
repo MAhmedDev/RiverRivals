@@ -513,6 +513,30 @@ func _seek(w: World, what: String) -> Vector2:
 				for i in 30:
 					w.step()
 				return m.pos
+	if what == "watch" and not w.wells.is_empty():      # until=watch: the grandmother by the north lid is on our side, a rival sneaks past her, and the lid opens for one of us
+		match_view.hud.shop_open = false
+		for c: Dictionary in w.camps: c.at = 0.0
+		for i in 40: w.step()
+		for b: Object in w.brains:
+			b.bots.clear()
+			b.camp_eta.fill(0.0)
+		var e: Array = w.wells[0].ends
+		var us := match_view.me
+		var them: Unit = w.heroes.filter(func(h: Unit) -> bool: return h.team != us.team)[0]
+		w.watch[2].merge({"team": us.team, "until": w.t + 600.0}, true)
+		w.wells[0].ready = 0.0
+		us.pos = e[1]
+		us.prev = us.pos
+		w.cmd_well(us, 0)
+		for i in 300:
+			w.step()
+			if us.below: break
+		them.pos = w.map.settle(w.watch[2].pos + Vector2(4.5, 1.0))
+		them.prev = them.pos
+		w.cmd_move(them, w.watch[2].pos + Vector2(1.0, 0.6))
+		while us.below and w.wells[0].until - w.t > 0.25:
+			w.step()
+		return e[0] + Vector2(1.0, -1.0)
 	if what == "crab":              # until=crab: our animal with the claws has just announced its blow, a rival has walked past with wet feet and looks at us
 		match_view.hud.shop_open = false
 		for c: Dictionary in w.camps: c.at = 0.0

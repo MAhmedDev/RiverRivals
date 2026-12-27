@@ -11,6 +11,7 @@ var walk := 0.0
 var swing := 1.0
 var dying := -1.0
 var halo: MeshInstance3D
+var outline: ShaderMaterial            # only the player's own: what shows them behind others, but not under the ground
 var has_up: MeshInstance3D        # outside the halo: shield arcs, and thorns while the next blow is heavier
 var shield_top := 1.0
 var light: OmniLight3D
@@ -107,6 +108,7 @@ func setup(u: Unit, my_team: int, town := "naples") -> void:
 			seen.render_priority = 10
 			through.render_priority = 11
 			seen.next_pass = through
+			outline = seen
 			for m in rig.skins:
 				m.material_overlay = seen
 		halo.position.y = 0.05
@@ -241,6 +243,9 @@ func _soon(ahead: float, v: Vector2) -> Vector2:
 	return p
 
 func sync(alpha: float, dt: float, shown: bool) -> void:
+	if outline and (rig.skins[0].material_overlay == null) != (unit.inside == unit):
+		for m in rig.skins:
+			m.material_overlay = null if unit.inside == unit else outline
 	if dying >= 0.0:
 		dying += dt
 		if rig:

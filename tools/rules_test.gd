@@ -58,6 +58,7 @@ func _init() -> void:
 	_arrival()
 	_laundry()
 	_loud_gull()
+	_bridges_wet()
 	_watch()
 	_wade()
 	_hunt()
@@ -415,6 +416,21 @@ func _arrival() -> void:
 	w.cmd_move(me, w.map.settle(foe.pos + Vector2(-2, 18)))
 	for i in 60: w.step()
 	ok("a person who turns round is no longer expected", not brain.visits.has(foe) or brain.visits[foe].u != me)
+
+## Beside the bridges the channel comes through under the road, and slows whoever stands in it. The road and the steps stay dry.
+func _bridges_wet() -> void:
+	for town: String in Towns.DB:
+		var map := GameMap.new(town)
+		var wet := 0
+		var dry := true
+		for b: Array in map.bridges:
+			var across: Vector2 = b[1].orthogonal()
+			for side: float in [-1.0, 1.0]:
+				dry = dry and not map.wading(b[0] + b[1] * side * 2.0 + across * 3.5) and not map.wading(b[0] + b[1] * side * 4.0)
+				for hand: float in [-1.0, 1.0]:
+					var p: Vector2 = b[0] + b[1] * side * 4.5 + across * hand * 3.8
+					wet += int(map.wading(p) or not map.walkable(p))
+		ok(town + ": water beside the bridges, dry road and steps", dry and wet == map.bridges.size() * 4, "%d of %d wet" % [wet, map.bridges.size() * 4])
 
 ## The gull leaves over the roofs and gives away who beat it, to those who are near enough; the others go quietly.
 func _loud_gull() -> void:

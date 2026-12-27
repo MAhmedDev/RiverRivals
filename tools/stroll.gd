@@ -67,8 +67,9 @@ func _walk(team: int, every: int, town: String) -> void:
 		var stuck := false
 		while u.path_i < u.path.size() and w.t - t0 < due * 2.0 + 5.0:
 			var was := u.pos
+			u.max_hp = 1e6                             # ovens still throw things, and two may hit in the same instant
+			u.hp = u.max_hp
 			w.step()
-			u.hp = u.max_hp                            # ovens still throw things
 			w.events.clear()
 			metres += was.distance_to(u.pos)
 			var left := map.toil(u.pos, u.path.slice(u.path_i))

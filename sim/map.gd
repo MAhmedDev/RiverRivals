@@ -337,8 +337,12 @@ func _make_deep(isle: Array) -> void:
 			wet = far > isle[1] and (wet or walk[i] == 1 and far < isle[2])
 		for b: Array in bridges:
 			var q: Vector2 = p - b[0]
-			if absf(q.cross(b[1])) < 2.5 and absf(q.dot(b[1])) <= 4.6:
+			var off := absf(q.cross(b[1]))
+			var out := absf(q.dot(b[1]))
+			if off < 2.5 and out <= 4.6:
 				wet = false
+			elif off < 5.0 and out > 3.0 and out < 6.0 and walk[i] == 1:      # right and left of the steps the channel comes through below the road
+				wet = true
 		deep[i] = 1 if wet else 0
 		if wet:
 			_wet = _wet.expand(p) if _wet.size.x >= 0.0 else Rect2(p, Vector2.ZERO)

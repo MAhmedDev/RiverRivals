@@ -241,7 +241,7 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
-**The Mountain's island** (`isle.jpg`): left before, right after, from the match camera and close up; below, its great move lies on top of the columns.
+**The Mountain's island** (`isle.jpg`): left before, right after, from the match camera, close up, and the bank opposite; below, its great move lies on top of the columns.
 
 ![The island](isle.jpg)
 

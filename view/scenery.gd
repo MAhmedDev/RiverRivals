@@ -220,9 +220,11 @@ func _sculpt() -> void:
 			var d := _lerp2(dist, gw, gh, fx, fy)
 			var bend := broad.get_noise_2d(fx * 7.0, fy * 7.0) * 1.7
 			var w := _lerp2(wet, gw, gh, fx, fy) if naples else _lerp2(wet, gw, gh, fx + bend, fy + broad.get_noise_2d(fx * 7.0 + 300.0, fy * 7.0) * 2.2)
-			shore[y * hw + x] = w
 			var wx := fx + 0.5
 			var wy := fy + 0.5
+			if naples:                     # the channel round the Mountain's island has the same quay as the rest of the canal
+				w = maxf(w, clampf(0.47 + (7.75 - Vector2(wx - MARGIN, wy - MARGIN).distance_to(map.mountain_pit)) * 0.22, 0.0, 1.0))
+			shore[y * hw + x] = w
 			var h := 0.0
 			if d > 0.35:                                             # a kerb, then level ground for the houses
 				h = 0.20 * smoothstep(0.30, 0.50, d) + broad.get_noise_2d(wx, wy) * 0.02
@@ -263,9 +265,7 @@ func _sculpt() -> void:
 			h = lerpf(h, minf(h, -0.55), wet_)
 			return maxf(h, 0.30 * smoothstep(7.0, 3.0, off)) if e < 3.0 else h)
 	if naples: _shape(Rect2(70, 20, 20, 20), func(p: Vector2, h: float) -> float:      # the volcano: a round island of black rock, with the channel running past it on both sides
-		var a := (p - map.mountain_pit).angle()
 		var far := p.distance_to(map.mountain_pit)
-		h = lerpf(h, minf(h, -0.70), smoothstep(8.1, 7.5, far + 0.18 * sin(a * 7.0)))
 		return maxf(minf(h, 0.14), Basalt.ground(far)) if far < 6.9 else h)
 	for c: Array in places.clearings:
 		if c[2] < 0.0:

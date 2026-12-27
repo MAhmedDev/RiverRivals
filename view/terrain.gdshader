@@ -265,9 +265,25 @@ void fragment() {
 #elif defined(TOWN_IQUITOS)
 	vec3 rim = mix(vec3(0.205, 0.145, 0.092), vec3(0.260, 0.190, 0.120), mid.r) * (0.70 + 0.6 * grit.g);      // a bank of trodden earth
 #else
-	vec3 rim = vec3(0.300, 0.275, 0.235) * (0.75 + 0.5 * mid.r);
+	// Naples: blocks of lava stone, all of one width whichever way the wall runs, worn round and pale along the outer edge
+	vec3 rim = vec3(0.262, 0.236, 0.196) * (0.75 + 0.5 * mid.r); vec2 kpx = fwidth(p); kerb_ = 0.0;
+	if (land > -0.2 && land < 1.6) {
+		vec2 u_ = (p + margin) / area; vec2 du = vec2(0.5, 0.0) / area.x; vec2 dv = vec2(0.0, 0.5) / area.y;
+		vec2 gr_ = vec2(textureLod(plan, u_ + du, 0.0).b - textureLod(plan, u_ - du, 0.0).b, textureLod(plan, u_ + dv, 0.0).b - textureLod(plan, u_ - dv, 0.0).b);
+		float len = max(length(gr_), 0.35); float off_ = (land - 0.36) / len; float px = kpx.x + kpx.y; float aa = px * 0.6 + 0.004;      // metres inwards from the outer edge
+		float along = abs(gr_.x) > abs(gr_.y) ? p.y : p.x + 40.0; float bl = along / 1.15; float id = floor(bl); float cut = smoothstep(0.022 + px, 0.010, 0.575 - abs(fract(bl) - 0.5) * 1.15);
+		kerb_ = smoothstep(-aa, aa, off_) * smoothstep(0.46 + aa, 0.46 - aa, off_) * inside;
+		rim *= 0.80 + 0.36 * hash(vec2(id, 5.0)); rim *= 0.80 + 0.42 * smoothstep(0.17, 0.03, off_);
+		rim = mix(rim, vec3(0.058, 0.050, 0.042), max(cut * 0.75, smoothstep(0.045 + aa, 0.015, abs(off_ - 0.44)) * 0.8));
+		yard = smoothstep(0.46 - aa, 0.46 + aa, off_) * inside; ca = mix(ca, brick, yard * step(land, 0.60));
+		ca *= 1.0 - 0.55 * smoothstep(-0.30, -0.02, off_) * (1.0 - smoothstep(-aa, aa, off_));      // dirt and shade in the gutter
+	}
 #endif
+#if defined(TOWN_KINSHASA) || defined(TOWN_IQUITOS)
 	ca = mix(ca, rim, kerb_ * 0.85); ca *= 1.0 - 0.35 * smoothstep(0.32, 0.20, land) * smoothstep(0.02, 0.20, land);
+#else
+	ca = mix(ca, rim, kerb_ * 0.96); cn = mix(cn, vec3(0.5, 0.5, 1.0), kerb_ * 0.85);
+#endif
 	// The quay's edge: long blocks of pale lava stone, worn by ropes
 	float by = min(min(abs(p.y - 12.0), abs(p.y - 50.0)), abs(p.y - 88.0)); float quay = 0.0; float off_ = 9.0;
 #if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)

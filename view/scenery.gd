@@ -13,6 +13,7 @@ var hw := 0
 var hh := 0
 var height := PackedFloat32Array()
 var wall_dist := PackedFloat32Array()
+var deep := PackedFloat32Array()         # the same by whole cells, in Naples only: the houses stand by it
 var shore := PackedFloat32Array()      # how much of what is around is water: 0.47 is the edge of a quay
 var plant_mats: Array[ShaderMaterial] = []
 var leaves: GeometryInstance3D        # GPUParticles3D, and in a browser Drift
@@ -172,6 +173,7 @@ func _sculpt() -> void:
 		height = _kept[map.town][0]
 		wall_dist = _kept[map.town][1]
 		shore = _kept[map.town][2]
+		deep = _kept[map.town][3]
 		return
 	var naples := map.town == "naples"
 	var dist := PackedFloat32Array()
@@ -188,6 +190,11 @@ func _sculpt() -> void:
 			dist[y * gw + x] = Vector2(x - MARGIN - n % GameMap.W, y - MARGIN - n / GameMap.W).length()
 			if x - MARGIN == cx and y - MARGIN == cy:
 				wet[y * gw + x] = map.water[i]
+	var cells := dist
+	if naples:
+		cells = dist.duplicate()
+		_round(dist, gw, gh)
+		deep.resize(hw * hh)
 	for pass_ in (6 if naples else 2):          # a quay runs smoothly, a riverbank does not
 		var soft := wet.duplicate()
 		for y in range(1, gh - 1):
@@ -232,6 +239,8 @@ func _sculpt() -> void:
 			h -= smoothstep(0.47, 0.53 if naples else 0.60, w) * (0.62 + 0.25 * fine.get_noise_2d(wx * 0.7, wy * 0.7))
 			height[y * hw + x] = h
 			wall_dist[y * hw + x] = d
+			if naples:
+				deep[y * hw + x] = _lerp2(cells, gw, gh, fx, fy)
 	if naples: _shape(Rect2(70, 0, 20, 10), func(p: Vector2, h: float) -> float:      # the channel below the aqueduct, and the hill behind it
 		var off := absf(p.x - 80.0)
 		if p.y > 6.0:
@@ -267,7 +276,7 @@ func _sculpt() -> void:
 		var r: float = c[1]
 		_shape(Rect2(at - Vector2.ONE * (r + 2.0), Vector2.ONE * (r + 2.0) * 2.0), func(p: Vector2, h: float) -> float:
 			return h if dist_at(p) < 0.3 else lerpf(h, minf(c[2], 0.25 + dist_at(p) * 0.7), smoothstep(r + 1.6, r * 0.8, p.distance_to(at))))
-	_kept[map.town] = [height, wall_dist, shore]
+	_kept[map.town] = [height, wall_dist, shore, deep]
 
 func _shape(area: Rect2, f: Callable) -> void:
 	for y in range(maxi(0, int((area.position.y + MARGIN) * RES)), mini(hh, int((area.end.y + MARGIN) * RES) + 1)):
@@ -276,6 +285,26 @@ func _shape(area: Rect2, f: Callable) -> void:
 
 ## What the ground shader needs to lay the roads: how far along its lane a point is, how far from the middle, how deep into blocked
 ## ground, and which way the lane runs there.
+## The blocks of houses are made of cells of a metre, and every slanting side was a staircase. Now their outline is drawn through the middle of
+## the steps: the distance goes below 0 on the street, is evened out, and stays within a hand's breadth of where one can really walk.
+func _round(dist: PackedFloat32Array, gw: int, gh: int) -> void:
+	var shut := dist.duplicate()
+	for y in range(1, gh - 1):
+		for x in range(1, gw - 1):
+			var i := y * gw + x
+			if dist[i] > 0.0: continue
+			if shut[i - 1] > 0.0 or shut[i + 1] > 0.0 or shut[i - gw] > 0.0 or shut[i + gw] > 0.0: continue
+			dist[i] = -0.41 if shut[i - gw - 1] > 0.0 or shut[i - gw + 1] > 0.0 or shut[i + gw - 1] > 0.0 or shut[i + gw + 1] > 0.0 else -1.0
+	for pass_ in 4:
+		var was := dist.duplicate()
+		for y in range(1, gh - 1):
+			for x in range(1, gw - 1):
+				var i := y * gw + x
+				if absf(was[i]) > 3.5: continue
+				dist[i] = (was[i] * 4.0 + (was[i - 1] + was[i + 1] + was[i - gw] + was[i + gw]) * 2.0 + was[i - gw - 1] + was[i - gw + 1] + was[i + gw - 1] + was[i + gw + 1]) / 16.0
+	for i in gw * gh:
+		dist[i] = maxf(dist[i], 0.26) if shut[i] > 0.0 else minf(dist[i], 0.48)
+
 func _plan() -> ImageTexture:
 	var px := PackedFloat32Array()
 	px.resize(hw * hh * 4)
@@ -344,6 +373,10 @@ func height_at(p: Vector2) -> float:
 
 func dist_at(p: Vector2) -> float:
 	return _lerp2(wall_dist, hw, hh, (p.x + MARGIN) * RES - 0.5, (p.y + MARGIN) * RES - 0.5)
+
+## How far into the block, for whoever builds there.
+func deep_at(p: Vector2) -> float:
+	return _lerp2(wall_dist if deep.is_empty() else deep, hw, hh, (p.x + MARGIN) * RES - 0.5, (p.y + MARGIN) * RES - 0.5)
 
 ## Where a unit's feet go: on the ground, over the hump of a bridge and its side walls, or wading knee-deep through the channel.
 func foot_y(p: Vector2) -> float:
@@ -530,6 +563,8 @@ func _plant() -> void:
 			continue                                   # nothing may hide the basket; after the dice, so that the other trees stay
 		if firs.has(p):
 			places.put("albero", p, height_at(p) - 0.03, rng_free(p) * 360.0)
+			continue
+		if firs.any(func(q: Vector2) -> bool: return q.distance_to(p) < 1.9):      # and nothing grows through a dressed one
 			continue
 		if not bins.has(key):
 			bins[key] = [k, []]

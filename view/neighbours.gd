@@ -79,7 +79,7 @@ func _seen(p: Vector2) -> bool:
 	for i in range(1, 7):
 		var c := p + Vector2(0, 0.32 * i)
 		var at := floori(c.y + City.M) * city.gw + floori(c.x + City.M)
-		if game.scenery.dist_at(c) > 1.35 and city.free[at] == 0:
+		if game.scenery.deep_at(c) > 1.35 and city.free[at] == 0:
 			return false
 	return not city.trees.any(func(t: Array) -> bool:
 		var d: Vector2 = t[0] - p

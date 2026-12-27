@@ -138,7 +138,7 @@ func _lay(s: Scenery) -> void:
 	scn = s
 	town = s.map.town
 	ground = s.height_at
-	street = s.dist_at
+	street = s.deep_at
 	rng.seed = 21
 	_survey()
 	for size: Vector2i in [Vector2i(6, 5), Vector2i(5, 5), Vector2i(6, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(4, 4), Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 4), Vector2i(3, 3), Vector2i(4, 2), Vector2i(3, 2), Vector2i(2, 3), Vector2i(2, 2)]:
@@ -185,7 +185,7 @@ func _survey() -> void:
 			var walk := p.x > 0 and p.y > 0 and p.x < GameMap.W and p.y < GameMap.H and scn.map.walkable(p)
 			since = 0.0 if walk else since + 1.0
 			cap[i] = 0.35 + (since - 1.0) * SEE
-			free[i] = 1 if not walk and scn.dist_at(p) > 1.35 and _allowed(p) else 0
+			free[i] = 1 if not walk and scn.deep_at(p) > 1.35 and _allowed(p) else 0
 
 func _allowed(p: Vector2) -> bool:
 	if p.y > 93.6 or p.y < -28.0 or p.x < -26.0 or p.x > GameMap.W + 26.0:
@@ -647,10 +647,12 @@ func _street() -> void:
 			var i := y * gw + x
 			if p.y > 90.0 and lido.any(func(q: Vector2) -> bool: return absf(q.x - p.x) < 1.5 and absf(q.y - p.y) < 1.3):
 				continue
-			var d := scn.dist_at(p)
+			var d := scn.deep_at(p)
 			var kept := free[i] == 1
 			if not kept and (d < 0.62 or d > 1.5 or not _allowed(p)):
 				continue
+			if town == "naples":
+				p = _behind_kerb(p)
 			var g: float = ground.call(p)
 			if g < 0.02 or g > 0.7 and p.y > 0.0:
 				continue
@@ -701,6 +703,18 @@ func _street() -> void:
 				bare.append(p)
 			if room > 0.0:
 				busy.append(Vector3(p.x, p.y, room))
+
+## Back onto the pavement, where the kerb runs further in than the cells of the map.
+func _behind_kerb(p: Vector2) -> Vector2:
+	for i in 3:
+		var d := scn.dist_at(p)
+		if d >= 0.95:
+			break
+		var out := Vector2(scn.dist_at(p + Vector2(0.4, 0)) - scn.dist_at(p - Vector2(0.4, 0)), scn.dist_at(p + Vector2(0, 0.4)) - scn.dist_at(p - Vector2(0, 0.4)))
+		if out.length() < 0.05:
+			break
+		p += out.normalized() * (1.0 - d)
+	return p
 
 ## What stands on a bit of pavement in the other cities; t is the roll of the dice. Returns how much room it takes, 0 for nothing.
 func _furnish(_p: Vector2, _g: float, _kept: bool, _tall: bool, _t: float, _d: float) -> float:
@@ -825,7 +839,7 @@ func _room(p: Vector2, r: float) -> bool:
 		var y := floori(q.y + M)
 		if x < 0 or y < 0 or x >= gw or y >= gh or q.y < 1.0 or scn.dist_at(q) < 0.45 or not _allowed(q) or ground.call(q) < 0.02 or absf(ground.call(q) - ground.call(p)) > 0.12:
 			return false
-		if scn.dist_at(q) > 1.35 and free[y * gw + x] == 0:
+		if scn.deep_at(q) > 1.35 and free[y * gw + x] == 0:
 			return false
 	return busy.all(func(b: Vector3) -> bool: return p.distance_to(Vector2(b.x, b.y)) > b.z + r + 0.06) \
 		and trees.all(func(t: Array) -> bool: return t[0].distance_to(p) > r + 0.5) and tables.all(func(t: Vector2) -> bool: return t.distance_to(p) > r + 1.0)

@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Kerbs of cut stone**: three places in the alleys, before on the left, after on the right
+
+![Kerbs](kerbs.jpg)
+
 **The city under the city**: just gone down, the lid closed again; at the far end the lid glows; coming up; and then the pair rests
 
 ![Wells](wells.jpg)

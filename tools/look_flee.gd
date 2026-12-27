@@ -1,8 +1,8 @@
 extends SceneTree
 ## Beaten animals run for it: four moments each from the match camera.
-## tools/screen.sh godot --path . --resolution 900x506 --audio-driver Dummy -s tools/look_flee.gd -- hero=mimi town=naples out=/dir [keys=gatto,gabbiano,granchio] [zoom=16]
+## tools/screen.sh godot --path . --resolution 900x506 --audio-driver Dummy -s tools/look_flee.gd -- hero=mimi town=naples out=/dir [keys=gatto,gabbiano,granchio] [zoom=16] [when=0.16,0.45] [rival=1: beaten by somebody else, as you see it from 20 m away]
 func _initialize() -> void:
-	var o := {"out": "", "keys": "gatto,gabbiano,granchio", "zoom": "16", "at": "0.16,0.45,0.75,1.05"}
+	var o := {"out": "", "keys": "gatto,gabbiano,granchio", "zoom": "16", "when": "0.16,0.45,0.75,1.05"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2: o[kv[0]] = kv[1]
@@ -13,7 +13,7 @@ func _initialize() -> void:
 	var g: MatchView = main.match_view
 	var w := g.world
 	g.intro = 0.0
-	g.hud.visible = false
+	g.hud.visible = o.has("rival")
 	g.hud.shop_open = false
 	for b: Object in w.brains: b.bots.clear()
 	for c: Dictionary in w.camps: c.at = 0.0
@@ -34,9 +34,20 @@ func _initialize() -> void:
 		m.facing = (u.pos - m.pos).normalized()
 		var till := w.t + 0.3
 		while w.t < till: await process_frame
-		w.damage(u, m, 99999.0, "true", {})
+		var by := u
+		if o.has("rival"):
+			for h in w.heroes:
+				if h.team != u.team: by = h
+			by.pos = u.pos
+			by.prev = by.pos
+			u.pos = w.map.settle(m.home + Vector2(-8.0, 13.0))
+			u.prev = u.pos
+			g.focus = m.home + Vector2(-1.0, 3.0)
+			var then := w.t + 0.4
+			while w.t < then: await process_frame
+		w.damage(by, m, 99999.0, "true", {})
 		var view: UnitView = g.views[m.id]
-		for t: String in o.at.split(","):
+		for t: String in o.when.split(","):
 			while is_instance_valid(view) and view.dying < float(t): await process_frame
 			await _shot(g, "%s/%s_%s.png" % [o.out, key, t.replace(".", "")])
 	quit()

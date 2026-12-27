@@ -42,7 +42,7 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 	var casts := 0
 	var open := []             # visits out of the alleys that have arrived: {b, f, t, two}
 	var sheeted := {}
-	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0, "called_out": 0, "went_round": 0, "flock": 0, "flock_told": 0, "flock_gank": 0, "visit": [0, 0], "visit_kill": [0, 0], "visit_loss": [0, 0], "visit_two": [0, 0], "sheet": [0, 0], "sheet_kill": [0, 0]}
+	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0, "called_out": 0, "went_round": 0, "flock": 0, "flock_told": 0, "flock_gank": 0, "visit": [0, 0], "visit_kill": [0, 0], "visit_loss": [0, 0], "visit_two": [0, 0], "fled": 0, "sheet": [0, 0], "sheet_kill": [0, 0]}
 	var up := {}                       # who came out of a well, and when
 	while world.winner < 0 and world.t < max_t:
 		world.step()
@@ -87,6 +87,7 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 						for bo: Bot in bb.bots:
 							if bo.me == e.u: stat["called_" + bo.mode] = int(stat.get("called_" + bo.mode, 0)) + 1
 				"well_out": up[e.u] = world.t
+				"fled": stat.fled += int(e.told[1 - e.team])
 				"sheet":
 					stat.sheet[e.u.team] += 1
 					sheeted[e.v] = world.t

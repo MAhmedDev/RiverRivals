@@ -445,7 +445,7 @@ func _sync_units(alpha: float, dt: float) -> void:
 					v.halo.visible = false
 				if v.light:
 					v.light.light_energy = 0.0
-				if not shown(v.unit) or v.unit.like != null:
+				if not (shown(v.unit) or (v.unit.seen_off >> my_team) & 1 == 1) or v.unit.like != null:
 					v.visible = false
 			v.sync(alpha, dt, true)
 			if v.dying > 2.2:
@@ -1173,6 +1173,11 @@ func _consume_events() -> void:
 			"sheet":
 				fx.ring(e.v.pos, 1.2, Color(0.93, 0.93, 0.88), 0.35)
 				sfx.at("flutter", e.v.pos, 1.0, 0.7)
+			"fled":
+				if me != null and e.team != my_team and e.told[my_team]:
+					hud.pings.append({"pos": e.pos, "t": 0.0, "birds": true})
+					sfx.at("flutter", e.pos, 0.8, 0.75)
+					hud.hints.tell("fled")
 			"flock":
 				pigeons.news(e)
 			"basket_down", "basket_taken", "called_out":

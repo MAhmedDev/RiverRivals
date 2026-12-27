@@ -120,20 +120,28 @@ func _birds() -> void:
 		if f.up <= float(birds_at.get(i, -99.0)):
 			continue
 		birds_at[i] = f.up
-		if f.team == team or not f.told[team]:
+		if f.team != team and f.told[team]:
+			_somebody_at(f)
+	var g: Dictionary = world.fled
+	if g.up > fled_at and w.get("loud", 1.0) > 0.0:
+		fled_at = g.up
+		if g.team != team and g.told[team]:
+			_somebody_at(g)
+
+var fled_at := -99.0
+func _somebody_at(f: Dictionary) -> void:
+	var who: Unit = null
+	var least := INF
+	for h in _living_foes():
+		var age := unseen_for(h)
+		var far := last_pos(h).distance_to(f.pos)
+		if age < 1.0 or far > h.ms * age * 1.2 + 8.0:
 			continue
-		var who: Unit = null
-		var least := INF
-		for h in _living_foes():
-			var age := unseen_for(h)
-			var far := last_pos(h).distance_to(f.pos)
-			if age < 1.0 or far > h.ms * age * 1.2 + 8.0:
-				continue
-			if far - (40.0 if h.role == "alleys" else 0.0) < least:
-				least = far - (40.0 if h.role == "alleys" else 0.0)
-				who = h
-		if who:
-			seen[who.id] = {"pos": f.pos, "t": f.up, "hp": last_hp(who)}
+		if far - (40.0 if h.role == "alleys" else 0.0) < least:
+			least = far - (40.0 if h.role == "alleys" else 0.0)
+			who = h
+	if who:
+		seen[who.id] = {"pos": f.pos, "t": f.up, "hp": last_hp(who)}
 
 ## Who of us is on the way to which rival, and how long until they are upon them: rival -> {u, eta, t}. A person is not asked, one looks where they walk.
 var visits := {}

@@ -57,6 +57,7 @@ func _init() -> void:
 	_flocks()
 	_arrival()
 	_laundry()
+	_loud_gull()
 	_watch()
 	_wade()
 	_hunt()
@@ -414,6 +415,25 @@ func _arrival() -> void:
 	w.cmd_move(me, w.map.settle(foe.pos + Vector2(-2, 18)))
 	for i in 60: w.step()
 	ok("a person who turns round is no longer expected", not brain.visits.has(foe) or brain.visits[foe].u != me)
+
+## The gull leaves over the roofs and gives away who beat it, to those who are near enough; the others go quietly.
+func _loud_gull() -> void:
+	for key: String in ["gabbiano", "gatto"]:
+		for far: bool in [false, true]:
+			var w := World.new(5, GameMap.new("naples"))
+			var me := w.add_hero("carmela", 0)
+			var foe := w.add_hero("gennaro", 1)
+			for c: Dictionary in w.camps: c.at = 0.0
+			for i in 40: w.step()
+			var beast: Unit = null
+			for m in w.monsters:
+				if m.key == key: beast = m
+			me.pos = w.map.settle(beast.pos + Vector2(1.5, 0))
+			foe.pos = w.map.fountain[1] if far and beast.pos.x < 80.0 else (w.map.fountain[0] if far else w.map.settle(beast.pos + Vector2(20, 0)))
+			w.events.clear()
+			w.damage(me, beast, 99999.0, "true", {})
+			var told: bool = w.fled.told[1]
+			ok("%s beaten, rival %s: %s" % [key, "far away" if far else "20 m away", "they see it leave" if key == "gabbiano" and not far else "nobody notices"], told == (key == "gabbiano" and not far) and not beast.alive)
 
 ## The first blow out of the washing throws a sheet over them, once, and then the line hangs empty and hides nobody.
 func _laundry() -> void:

@@ -2753,6 +2753,8 @@ func _monster_down(killer: Unit, v: Unit) -> void:
 				recalc(h)
 		emit({"t": "objective", "key": v.key, "team": team, "u": killer})
 	else:
+		if v.key == "gabbiano":
+			_over_the_roofs(v, killer)
 		if killer.kind == Unit.Kind.HERO:
 			if killer.role == "alleys":
 				killer.lent = v.key
@@ -3721,6 +3723,16 @@ const FLOCK_BACK := 20.0
 const FLOCK_CALM := 6.0
 const FLOCK_TOLD := 30.0           # somebody of that side has to be this near, or nobody looks up
 var flocks: Array[Dictionary] = []      # {pos, away, up: when they last flew, team: who did it, told: which side noticed, from: the way they go}
+
+## The animal of the blue floors leaves over the roofs, and that is seen just the same: quick feet, but not in secret.
+var fled := {"pos": Vector2.ZERO, "up": -99.0, "team": -1, "told": [false, false]}
+
+func _over_the_roofs(v: Unit, by: Unit) -> void:
+	fled = {"pos": v.pos, "up": t, "team": by.team, "told": [false, false]}
+	for side in 2:
+		fled.told[side] = heroes.any(func(h: Unit) -> bool: return h.team == side and h.alive and h.pos.distance_to(v.pos) < FLOCK_TOLD)
+	v.seen_off = int(fled.told[0]) + 2 * int(fled.told[1])
+	emit({"t": "fled", "pos": v.pos, "team": by.team, "u": by, "v": v, "told": fled.told})
 
 func _update_flocks() -> void:
 	for i in flocks.size():

@@ -165,6 +165,7 @@ var slip_until := -1.0        # Shapi: walks away from his likeness, and nobody 
 var astray := -1.0            # Shapi: until when his next hit is worth more
 var turned := -1.0            # sent the way they came from
 var dim_until := -1.0         # sees only a few steps
+var seen_off := 0             # a beaten animal in the air: bit for each side that sees it
 var lurk := 0                 # everybody: the hiding place they stand in,
 var lurk_from := 0.0          # since when,
 var sheet_until := -1.0       # and until when their next blow on a hero brings the washing down on them

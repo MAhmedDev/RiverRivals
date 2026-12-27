@@ -96,9 +96,9 @@
   // 4. Things with values of their own ("instance uniform": how far a step is, how high a fire burns) find them in one long list, 16 places each.
   //    The engine writes 4096 places, but its shaders for browsers say the list has 256, "arbitrary for now": from the 17th thing on they read
   //    nothing but zeros. Ovens were cold and kitchen hands slid along without moving their legs. The programs that use the list get the whole of it.
-  const LIST = '#define MAX_GLOBAL_SHADER_UNIFORMS 256\n', OWN = /global_shader_uniforms\[[^\]]*instance_offset/; let room = 0;
+  const LIST = '#define MAX_GLOBAL_SHADER_UNIFORMS 256\n', OWN = /global_shader_uniforms\[[^\]]*instance_offset/, short = new URLSearchParams(location.search).has('short'); let room = 0;      // ?short=1 leaves it as it was, to measure what it costs
   const widen = (gl, i) => {
-    if (!i.v.includes(LIST) || !i.f.includes(LIST) || !(OWN.test(i.v) || OWN.test(i.f))) return false;
+    if (short || !i.v.includes(LIST) || !i.f.includes(LIST) || !(OWN.test(i.v) || OWN.test(i.f))) return false;
     room = room || Math.min(4096, Math.floor(gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE) / 16));
     for (const k of ['v', 'f']) i[k] = i[k].replace(LIST, LIST.replace('256', room));
     stats.widened++; return true;

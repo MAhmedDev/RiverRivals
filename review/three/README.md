@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The crab's floor and its warning**: before, after, and by night
+
+![Crab](crab_floor.jpg)
+
 **Rosaria**: from the match camera before and after, from another side, from the front
 
 ![Rosaria](rosaria.jpg)

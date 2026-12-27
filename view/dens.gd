@@ -1,7 +1,7 @@
 class_name Dens extends Node3D
 ## Makes the animals in the alleys easy to find: each has a floor of its own with its sign on it, and sits there to be seen from far off.
 ## Shows only what the player's side knows, as the bots do: somebody of theirs has to walk past to see that an animal is gone.
-const HUE := {"gatto": Color(1.0, 0.62, 0.12), "gabbiano": Color(0.16, 0.52, 0.95), "granchio": Color(0.95, 0.20, 0.10)}
+const HUE := {"gatto": Color(1.0, 0.62, 0.12), "gabbiano": Color(0.16, 0.52, 0.95), "granchio": Color(0.64, 0.27, 0.68)}      # none of them red: the animals warn in red, and on a red floor nobody saw it
 const KINDS := ["gatto", "gabbiano", "granchio"]
 const SIZE := {"gatto": 1.75, "gabbiano": 1.55, "granchio": 1.35}      # how much larger than their sculptures the animals are drawn
 var game: MatchView

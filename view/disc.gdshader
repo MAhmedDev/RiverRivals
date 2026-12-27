@@ -37,6 +37,7 @@ void fragment() {
 		float front = stroke(d - fill * reach + stray(m), 0.10, px) * step(d, reach); float chalk = max(max(line, front * 0.9), lines * 0.85) * mix(0.30, 1.0, g);
 		float under = (0.16 + 0.12 * in_ + 0.30 * smoothstep(0.42, 0.05, abs(d - reach + 0.05))) * step(d, radius);
 		if (inner > 0.0) { float h_ = d - inner * radius; chalk = max(chalk * step(0.0, h_), max(stroke(h_ - 0.09 + stray(m), 0.18, px), stroke(h_ - 0.30 + stray(m.yx + 3.0), 0.05, px) * 0.8) * mix(0.45, 1.0, g)); under = max(under * step(0.0, h_), 0.42 * smoothstep(0.42, 0.05, abs(h_ - 0.05))); }
+		if (wedge < 6.2) { float side = d * sin(clamp(wedge * 0.5 - ang, -1.5, 1.5)); float to = stroke(side - 0.10 + stray(m), 0.16, px) * step(d, reach) * mix(0.45, 1.0, g); chalk = max(chalk, to); under = max(under, 0.42 * smoothstep(0.40, 0.05, side) * step(d, radius)); }      // the two straight sides: they say which way to dodge
 		vec3 stick = c * (0.86 + 0.24 * g); al = max(chalk * 0.96, under); c = mix(c * 0.20, stick, smoothstep(0.0, 0.5, chalk));
 	} else if (style < 2.5) {
 		float v = smoothstep(0.42, 0.74, n * 0.6 + n2 * 0.55); al = clamp((body * 0.9 + v * 0.55) * smoothstep(1.0, 0.75, r + (n - 0.5) * 0.25), 0.0, 0.9) * 0.48; c *= 0.75 + v * 1.7;

@@ -11,6 +11,7 @@ class Effect:
 	var amount: float
 	var src: Unit
 	var born := 0.0
+	var why := ""              # what lit a burn: the same thing keeps it going, something else burns beside it
 	var catch_slot := -1       # ability slot of a shield that rewards perfect timing, -1 once used or not special
 
 ## What the minions of one wave share: how far along the march they are on average.

@@ -40,6 +40,7 @@ func _init() -> void:
 	_touches()
 	_promises()
 	_passives()
+	_cards()
 	_registered()
 	_steps()
 	_taxi()
@@ -1195,6 +1196,41 @@ func _passives() -> void:
 	d = _four("signal", "pasquale"); d.w.sunset = 9999.0; near.call("Runs on Sunshine: twice by day", d.w.mana_back(d.me) / d.me.mreg, 2.0); d.w.sunset = 0.0; near.call("Runs on Sunshine: as usual by night", d.w.mana_back(d.me) / d.me.mreg, 1.0)
 	d.me.pos = d.w.cafes[0].pos; d.w.cafes[0].team = 0; near.call("Runs on Sunshine: three times beside a lit coffee bar", d.w.mana_back(d.me) / d.me.mreg, 3.0)
 	d = _four("sasa", "pasquale"); d.w.add_effect(d.pal, Unit.Fx.SLOW, 5.0, 0.4, d.foe); d.w._fire(d.me, 1, d.pal.pos, d.pal); ok("That Wakes You Up: no slow is left", not d.pal.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.SLOW and e.until > d.w.t))
+
+## What each topping's card says, measured. The second helping is measured in _toppings().
+func _cards() -> void:
+	var seen := {"seconds": true}
+	var near := func(id: String, what: String, got: float, want: float) -> void:
+		seen[id] = true
+		ok("%s: %s" % [Toppings.DB[id].name, what], absf(got - want) <= 0.02 * absf(want), "%.3f, should be %.3f" % [got, want])
+	var amounts := func(u: Unit, kind: int) -> Array: return u.effects.filter(func(e: Unit.Effect) -> bool: return e.kind == kind).map(func(e: Unit.Effect) -> float: return e.amount)
+	var on := func(key: String, id: String) -> Dictionary:
+		var one := _four(key, "pasquale")
+		one.me.ad = 100.0; one.me.ap = 50.0; one.foe.mr = 0.0; one.foe.hreg = 0.0; one.foe.max_hp = 9000.0; one.foe.hp = 9000.0
+		one.me.toppings[0] = [id] if id != "" else []
+		return one
+	var burn := 12.0 + 5.0 * 11 + 0.12 * 150.0
+	var d: Dictionary = on.call("carmela", "chilli"); d.w._ability_hit(d.me, 0, d.foe, 10.0)
+	near.call("chilli", "so much over three seconds", amounts.call(d.foe, Unit.Fx.DOT)[0] * 3.0, burn)
+	for i in 5: d.w._ability_hit(d.me, 0, d.foe, 10.0)
+	ok("Chilli: hit six times, it still burns once", amounts.call(d.foe, Unit.Fx.DOT).size() == 1)
+	d = on.call("gaetano", "chilli"); d.foe.pos = d.me.pos + Vector2(1.2, 0); d.me.windup_target = d.foe; d.w._release_attack(d.me)
+	for i in 10: d.w.step()
+	d.me.ad = 100.0; d.me.ap = 50.0; d.w._ability_hit(d.me, 0, d.foe, 10.0); var both: Array = amounts.call(d.foe, Unit.Fx.DOT)
+	near.call("chilli", "burns beside Gaetano's own fuse", (both.max() as float) * 3.0 if both.size() == 2 else 0.0, burn)
+	d = on.call("carmela", "mozzarella"); d.foe.effects.clear(); d.w._top_hit(d.me, 0, d.foe, 10.0); near.call("mozzarella", "a quarter slower", amounts.call(d.foe, Unit.Fx.SLOW)[0], 0.25)
+	near.call("mozzarella", "for 1.2 seconds", d.foe.effects.back().until - d.w.t, 1.2)
+	d = on.call("carmela", "anchovy"); d.me.hp = 300.0; d.w._ability_hit(d.me, 0, d.foe, 100.0); near.call("anchovy", "20% of what a hero loses", (d.me.hp - 300.0) / (9000.0 - d.foe.hp), 0.20)
+	d.me.hp = 300.0; d.w._top_hit(d.me, 0, d.w.structures[0], 100.0); near.call("anchovy", "8% of the rest", d.me.hp - 300.0, 8.0)
+	d = on.call("carmela", "garlic"); var free: float = d.w.damage(d.foe, d.me, 10.0, "true", {}); d.w._ability_hit(d.me, 0, d.foe, 10.0); near.call("garlic", "12% less from whom it hit", d.w.damage(d.foe, d.me, 10.0, "true", {}) / free, 0.88)
+	near.call("garlic", "for three seconds", d.foe.jinx_until - d.w.t, 3.0)
+	d = on.call("carmela", "oil"); d.w._top_cast(d.me, 0); near.call("oil", "a quarter faster", amounts.call(d.me, Unit.Fx.HASTE)[0], 0.25); near.call("oil", "for 1.5 seconds", d.me.effects.back().until - d.w.t, 1.5)
+	d = on.call("carmela", "crust"); d.w._top_cast(d.me, 0); near.call("crust", "a shield for 2.5 seconds", d.me.effects.back().until - d.w.t, 2.5); ok("Thick Crust: the shield is there", d.me.shield > 80.0, "%.0f" % d.me.shield)
+	near.call("basil", "18% sooner", Heroes.val(Toppings.change({"cd": [10.0, 0.0]}, ["basil"]).cd, 1), 8.2)
+	var wide := Toppings.change({"cd": 1.0, "range": 10.0, "radius": 2.0, "width": 1.0}, ["truffle"]); near.call("truffle", "15% more range", wide.range, 11.5)
+	ok("Truffle: more ground too", wide.radius > 2.0 and wide.width > 1.0)
+	var never := Toppings.DB.keys().filter(func(id: String) -> bool: return not seen.has(id))
+	ok("every topping is measured", never.is_empty(), str(never))
 
 ## What only one hero's body does really happens: once an early way out in the rig left six of them without it, and no still picture showed it.
 func _touches() -> void:

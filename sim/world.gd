@@ -533,7 +533,7 @@ func _top_hit(u: Unit, slot: int, v: Unit, dealt: float) -> void:
 		if v.kind != Unit.Kind.HERO or not v.alive:
 			continue
 		match id:
-			"chilli": add_effect(v, Unit.Fx.DOT, 3.0, (12.0 + 5.0 * u.level + 0.12 * (u.ad + u.ap)) / 3.0, u)
+			"chilli": add_effect(v, Unit.Fx.DOT, 3.0, (12.0 + 5.0 * u.level + 0.12 * (u.ad + u.ap)) / 3.0, u, id)
 			"mozzarella": add_effect(v, Unit.Fx.SLOW, 1.2, 0.25, u)
 			"garlic": v.jinx_until = maxf(v.jinx_until, t + 3.0)
 
@@ -1680,7 +1680,7 @@ func _ability_hit(u: Unit, slot: int, v: Unit, dmg: float, light := false) -> vo
 	if u.has_unique("chill") and v.kind == Unit.Kind.HERO:
 		add_effect(v, Unit.Fx.SLOW, 1.0, 0.2, u)
 
-func add_effect(v: Unit, kind: int, dur: float, amount: float, src: Unit) -> void:
+func add_effect(v: Unit, kind: int, dur: float, amount: float, src: Unit, why := "") -> void:
 	if v.kind == Unit.Kind.TOWER or v.kind == Unit.Kind.CORE or (v.inside != null and (src == null or src.team != v.team)):
 		return
 	if v.kind == Unit.Kind.MONSTER and (v.key == "siren" or v.key == "mountain") and kind in [Unit.Fx.STUN, Unit.Fx.ROOT, Unit.Fx.SLOW]:
@@ -1707,8 +1707,9 @@ func add_effect(v: Unit, kind: int, dur: float, amount: float, src: Unit) -> voi
 		_:
 			if kind == Unit.Fx.DOT:
 				for e in v.effects:
-					if e.kind == Unit.Fx.DOT and e.src == src:
+					if e.kind == Unit.Fx.DOT and e.src == src and e.why == why:
 						e.until = t + dur
+						e.amount = amount
 						return
 			var e2 := Unit.Effect.new()
 			e2.kind = kind
@@ -1716,6 +1717,7 @@ func add_effect(v: Unit, kind: int, dur: float, amount: float, src: Unit) -> voi
 			e2.amount = amount
 			e2.src = src
 			e2.born = t
+			e2.why = why
 			v.effects.append(e2)
 			if kind == Unit.Fx.SHIELD:
 				v.shield += amount

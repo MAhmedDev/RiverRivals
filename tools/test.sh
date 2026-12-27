@@ -10,23 +10,24 @@ out=${1:-$(mktemp -d)}; mkdir -p "$out"
 G=${GODOT:-godot}
 $G --headless --path . --import > "$out/import.log" 2>&1
 if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load' "$out/import.log"; then grep -E -A3 'SCRIPT ERROR|Parse Error|Failed to load' "$out/import.log" | head -40; echo "IMPORT FAILED"; exit 1; fi
+# The longest go first (nice): the controls, then whole matches, texts and moves, then everything short.
 tools/screen.sh timeout 200 $G --path . --resolution 1600x900 --audio-driver Dummy -s tools/play_test.gd -- hero="${HERO:-carmela}" seed=3 enemy=normal quality=0 > "$out/controls.log" 2>&1 &
-for s in 1 5 9 13; do timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=$s quick=$((s == 13)) > "$out/match_$s.log" 2>&1 & done
-timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=${WILD:-1} quick=1 wild=1 > "$out/wild.log" 2>&1 &
-timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=2 speed=8 secs=20 > "$out/view.log" 2>&1 &
-for t in iquitos kinshasa; do timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=4 speed=16 secs=40 rounds=1 town=$t > "$out/view_$t.log" 2>&1 & done
-for p in 0 1; do timeout 200 $G --headless --path . --audio-driver Dummy --fixed-fps 30 -s tools/moves_test.gd -- part=$p > "$out/moves_$p.log" 2>&1 & done
-timeout 200 $G --headless --path . -s tools/look_text.gd > "$out/text.log" 2>&1 &
-for shape in 2100x900 1600x1200; do timeout 200 $G --headless --path . -s tools/look_text.gd -- shape=$shape > "$out/text_$shape.log" 2>&1 & done          # ultrawide and 4:3
-timeout 200 $G --headless --path . -s tools/rules_test.gd > "$out/rules.log" 2>&1 &
-timeout 200 $G --headless --path . -s tools/yard_test.gd > "$out/yard.log" 2>&1 &
-for t in naples iquitos kinshasa; do timeout 200 $G --headless --path . -s tools/overlap_test.gd -- town=$t > "$out/overlap_$t.log" 2>&1 & done
-timeout 200 $G --headless --path . -s tools/town_test.gd > "$out/towns.log" 2>&1 &
-for t in naples iquitos kinshasa; do timeout 200 $G --headless --path . -s tools/stroll.gd -- part=walk town=$t > "$out/walk_$t.log" 2>&1 & done
-for t in iquitos kinshasa; do timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=3 town=$t > "$out/match_$t.log" 2>&1 & done
-timeout 200 $G --headless --path . -s tools/power_table.gd > "$out/power.log" 2>&1 &
-timeout 200 $G --headless --path . -s tools/same_match.gd -- seed=1 n=1 minutes=5 > "$out/same.log" 2>&1 &
-timeout 200 $G --headless --path . --audio-driver Dummy -s tools/look_steps.gd -- hero=carmela seed=3 > "$out/steps.log" 2>&1 &
+for s in 1 5 9 13; do nice -n 5 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=$s quick=$((s == 13)) > "$out/match_$s.log" 2>&1 & done
+nice -n 5 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=${WILD:-1} quick=1 wild=1 > "$out/wild.log" 2>&1 &
+nice -n 15 timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=2 speed=8 secs=20 > "$out/view.log" 2>&1 &
+for t in iquitos kinshasa; do nice -n 15 timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=4 speed=16 secs=40 rounds=1 town=$t > "$out/view_$t.log" 2>&1 & done
+for p in 0 1; do nice -n 5 timeout 200 $G --headless --path . --audio-driver Dummy --fixed-fps 30 -s tools/moves_test.gd -- part=$p > "$out/moves_$p.log" 2>&1 & done
+nice -n 5 timeout 200 $G --headless --path . -s tools/look_text.gd > "$out/text.log" 2>&1 &
+for shape in 2100x900 1600x1200; do nice -n 5 timeout 200 $G --headless --path . -s tools/look_text.gd -- shape=$shape > "$out/text_$shape.log" 2>&1 & done          # ultrawide and 4:3
+nice -n 15 timeout 200 $G --headless --path . -s tools/rules_test.gd > "$out/rules.log" 2>&1 &
+nice -n 15 timeout 200 $G --headless --path . -s tools/yard_test.gd > "$out/yard.log" 2>&1 &
+for t in naples iquitos kinshasa; do nice -n 15 timeout 200 $G --headless --path . -s tools/overlap_test.gd -- town=$t > "$out/overlap_$t.log" 2>&1 & done
+nice -n 15 timeout 200 $G --headless --path . -s tools/town_test.gd > "$out/towns.log" 2>&1 &
+for t in naples iquitos kinshasa; do nice -n 15 timeout 200 $G --headless --path . -s tools/stroll.gd -- part=walk town=$t > "$out/walk_$t.log" 2>&1 & done
+for t in iquitos kinshasa; do nice -n 5 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=3 town=$t > "$out/match_$t.log" 2>&1 & done
+nice -n 15 timeout 200 $G --headless --path . -s tools/power_table.gd > "$out/power.log" 2>&1 &
+nice -n 5 timeout 200 $G --headless --path . -s tools/same_match.gd -- seed=1 n=1 minutes=5 > "$out/same.log" 2>&1 &
+nice -n 15 timeout 200 $G --headless --path . --audio-driver Dummy -s tools/look_steps.gd -- hero=carmela seed=3 > "$out/steps.log" 2>&1 &
 wait
 echo "took $SECONDS s"
 bad=0

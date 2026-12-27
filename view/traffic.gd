@@ -43,6 +43,9 @@ func _process(_dt: float) -> void:
 	var now := w.t + game.acc
 	tracks.set_shader_parameter("warn", clampf(1.0 - absf(now - warned - 2.2) / 3.0, 0.0, 1.0))
 	tracks.set_shader_parameter("clock", now)
+	var over := 1 if now - warned < 5.2 else -1      # the worn paint lies under an animal's floor, the warning runs over it
+	if tracks.render_priority != over:
+		tracks.render_priority = over
 	var here := {}
 	for sc in w.scooters:
 		if sc.s < 0.0:

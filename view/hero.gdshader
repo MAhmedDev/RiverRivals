@@ -30,11 +30,11 @@ void fragment() {
 		float f = fract(print_); float aa = clamp(fwidth(print_), 0.01, 0.5); float s = smoothstep(0.0, aa, f) * smoothstep(0.45 + aa, 0.45, f); s = mix(s, 0.45, smoothstep(0.35, 0.5, aa));
 		c = mix(c, IN(ink.rgb) * (0.80 + 0.35 * nz), s);
 	} else if (print_ < -2.5) {      // moons and stars, in gold thread
-		vec2 q = vec2(atan(rest.z, rest.x) * 2.4, rest.y / 0.105); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 cell = floor(q); float h = fract(abs(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5)); float aa = clamp(fwidth(q.x) + fwidth(q.y), 0.02, 0.4);
+		vec2 q = vec2(atan(rest.z, rest.x) * 2.4, rest.y / 0.105); float aa = clamp(fwidth(q.x) + fwidth(q.y), 0.02, 0.4); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 cell = floor(q); float h = fract(abs(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5));
 		vec2 o = fract(q) - 0.5; o.x *= 1.15; float r = length(o); float a = atan(o.y, o.x) + h * 6.0; float star = r - 0.17 * (1.0 + 0.55 * cos(a * 5.0)); float moon = max(r - 0.27, 0.25 - length(o - vec2(0.13, 0.05)));
 		float gold = smoothstep(aa * 0.4, -aa * 0.4, h < 0.68 ? star : moon); c = mix(c, vec3(0.90, 0.56, 0.12), gold); rough = mix(rough, 0.35, gold); metal = mix(metal, 0.5, gold);
 	} else if (print_ < -1.5) {      // lemons, each with a leaf
-		vec2 q = rest.yz / 0.105; q.x += 0.5 * mod(floor(q.y), 2.0); vec2 cell = floor(q); float h = fract(abs(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5)); float aa = clamp(fwidth(q.x) + fwidth(q.y), 0.02, 0.4);
+		vec2 q = rest.yz / 0.105; float aa = clamp(fwidth(q.x) + fwidth(q.y), 0.02, 0.4); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 cell = floor(q); float h = fract(abs(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5));
 		vec2 o = fract(q) - 0.5; float a = h * 2.4 - 1.2; o = mat2(vec2(cos(a), -sin(a)), vec2(sin(a), cos(a))) * o; float tip = length(o * vec2(1.0, 1.45)) - 0.05 * smoothstep(0.10, 0.0, abs(o.y)); vec2 l = o - vec2(0.25, 0.13); l = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * l;
 		c = mix(c, vec3(0.03, 0.17, 0.03), smoothstep(0.13 + aa * 0.5, 0.13 - aa * 0.5, length(l * vec2(1.0, 2.6)))); c = mix(c, vec3(0.93, 0.60, 0.03) * (0.85 + 0.5 * smoothstep(0.1, -0.1, o.y - 0.05)), smoothstep(0.25 + aa * 0.5, 0.25 - aa * 0.5, tip));
 	} else if (print_ < -0.5) {      // little flowers

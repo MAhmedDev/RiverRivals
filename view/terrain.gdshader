@@ -157,9 +157,16 @@ void fragment() {
 		} else if (zone < 63.0) {
 			r = vec2(t, s) / 6.4; rx = dFdx(r); ry = dFdy(r); ra = IN(textureGrad(slab_a, r, rx, ry).rgb); rn = textureGrad(slab_n, r, rx, ry).rgb; ro = SLAB_O(r, rx, ry);
 			ra = mix(ra, vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.02, 0.98, 0.93), 0.45); ra = mix(vec3(0.115, 0.100, 0.082), ra * 0.74, 0.78); float at = abs(t); float aa = fwidth(t);
-			float spine = smoothstep(0.44 + aa, 0.44 - aa, at); float kerb = smoothstep(2.72 - aa, 2.72 + aa, at); float cut = kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.46)) + smoothstep(0.05, 0.02, abs(at - 2.70)) + spine * smoothstep(0.04, 0.015, abs(fract(s / 1.25) - 0.5) * 1.25);
-			ra = mix(ra, mix(vec3(0.175, 0.152, 0.120), vec3(0.128, 0.118, 0.108), kerb) * (0.80 + 0.35 * hash(vec2(floor(s / mix(1.25, 1.7, kerb) + 0.5), kerb))) * (0.85 + 0.3 * mid.g), max(spine, kerb) * 0.85); rn = mix(rn, vec3(0.5, 0.5, 1.0), max(spine, kerb) * 0.7);
-			ra = mix(ra, vec3(0.075, 0.066, 0.050), clamp(cut, 0.0, 1.0) * 0.7); road = edge; firm = 0.85;
+			float spine = smoothstep(0.62 + aa, 0.62 - aa, at); float kerb = smoothstep(2.72 - aa, 2.72 + aa, at); float cut = kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.46)) + smoothstep(0.05, 0.02, abs(at - 2.70)) + spine * smoothstep(0.04, 0.015, abs(fract(s / 1.25) - 0.5) * 1.25);
+			vec2 set_ = vec2(t / 0.30, s / 0.24); float px = max(fwidth(set_.x), fwidth(set_.y)); set_.x += 0.5 * mod(floor(set_.y), 2.0);      /* in this order: the shift jumps, and measured after it the edge of every row flickered */ float soft = smoothstep(0.8, 0.25, px); vec2 sq = abs(fract(set_) - 0.5); float sj = smoothstep(0.38 - px * 0.5, 0.48, max(sq.x, sq.y)) * soft; float sid = mix(0.5, hash(floor(set_)), soft);
+			// Mended here and there: where a slab broke, somebody put small stones in
+			vec2 hole_ = vec2((t + 1.60) / 1.05, s / 1.45 + 0.35); float who_ = hash(floor(hole_) + 3.7); vec2 hq = abs(fract(hole_) - 0.5); float mend = step(who_, 0.17) * smoothstep(0.47 + 0.01, 0.47 - 0.02, max(hq.x, hq.y) + (mid.b - 0.5) * 0.10) * step(at, 2.62) * step(0.68, at);
+			vec3 small_ = mix(vec3(0.205, 0.150, 0.105), vec3(0.092, 0.092, 0.100), step(0.075, who_)) * (0.55 + 0.72 * sid); small_ = mix(small_, vec3(0.060, 0.052, 0.040), sj * 0.75); ra = mix(ra, small_, mend * 0.92); rn = mix(rn, vec3(0.5, 0.5, 1.0), mend * 0.8);
+			// Polished by a few hundred years of wheels: two tracks that shine a little
+			float worn = (exp(-pow((at - 1.30) * 2.4, 2.0)) * 0.85 + 0.15) * smoothstep(0.30, 0.62, big.b * 0.4 + mid.g * 0.6) * (1.0 - mend); ra *= 0.90 + 0.62 * worn; ro.g = mix(ro.g, 0.46, worn * 0.65);
+			vec3 strip = vec3(0.290, 0.250, 0.190) * (0.64 + 0.50 * sid) * (0.85 + 0.3 * mid.g); strip = mix(strip, vec3(0.085, 0.072, 0.054), sj * 0.8); vec3 stone_ = vec3(0.300, 0.272, 0.226) * (0.70 + 0.46 * hash(vec2(floor(s / 1.7 + 0.5), 1.0))) * (0.85 + 0.3 * mid.g);
+			ra = mix(ra, mix(strip, stone_, kerb), max(spine, kerb) * 0.92); rn = mix(rn, vec3(0.5, 0.5, 1.0), max(spine, kerb) * 0.8); ra *= 1.0 - 0.50 * smoothstep(0.45, 0.0, abs(at - 2.56)) * (1.0 - kerb);      // dirt collects along the kerb
+			cut = clamp(kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.64)) + smoothstep(0.05, 0.02, abs(at - 2.70)), 0.0, 1.0); ra = mix(ra, vec3(0.055, 0.047, 0.036), cut * 0.75); road = edge; firm = 0.85;
 		} else {
 			r = vec2(t, s) / 5.4; rx = dFdx(r); ry = dFdy(r); ra = IN(textureGrad(slab_a, r, rx, ry).rgb); rn = textureGrad(slab_n, r, rx, ry).rgb; ro = SLAB_O(r, rx, ry);
 			ra = vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.62, 1.50, 1.30) + 0.045; float aa = fwidth(t) + 0.01; float wave = t - 0.55 * sin(s * 1.15); float dark = smoothstep(0.30 + aa, 0.30 - aa, abs(abs(wave) - 0.62)); ra = mix(ra, vec3(0.105, 0.115, 0.130) * (0.8 + 0.4 * mid.g), dark * INLAY);

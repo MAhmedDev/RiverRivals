@@ -233,6 +233,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Mountain](mountain.jpg)
 
+**The middle street and the roofs**: left before, right after
+
+![Street](naples_street.jpg)
+
 **The capitone**: the Christmas eel that got away, by day and by night. Whoever catches it is not slowed by water for a minute
 
 ![Capitone](capitone.jpg)

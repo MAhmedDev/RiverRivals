@@ -78,7 +78,29 @@ void fragment() {
 		float r = u.x / 0.17; float x = fract(r) * 2.0 - 1.0; float course = u.y / 0.24 + 0.08 * hash(vec2(floor(r), f.y)); float id = hash(vec2(floor(r), floor(course))); float round_ = sqrt(max(0.0, 1.0 - x * x)); float px = fwidth(r);
 		float soft = smoothstep(0.9, 0.35, px); c *= (0.72 + 0.50 * id * soft + 0.2 * (1.0 - soft)) * mix(0.80, 0.42 + 0.66 * round_, soft); c *= 1.0 - 0.35 * smoothstep(0.86, 1.0, fract(course)) * soft; c = mix(c, vec3(0.44, 0.42, 0.24) * 0.62, smoothstep(0.52, 0.64, textureLod(noise_tex, wp.xz / 9.0, 3.5).g + (id - 0.5) * 0.14 * soft) * 0.38); add = vec3(x * 0.55 * soft, 0.0, 0.0);
 	} else if (kind == 2) {   // roof terrace
-		vec2 g = u / 0.34; vec2 q = abs(fract(g) - 0.5); float px = max(fwidth(g.x), fwidth(g.y)); float joint = smoothstep(0.5 - 0.05 - px, 0.5, max(q.x, q.y)) * smoothstep(0.7, 0.2, px); c *= (0.80 + 0.26 * hash(floor(g) + f.y)) * (0.68 + 0.55 * nz.r); c = mix(c, c * 0.55, joint); vec2 edge = min(u, vec2(f.z, f.w) - u); ao = 0.55 + 0.45 * smoothstep(0.0, 0.7, min(edge.x, edge.y));
+#if defined(TOWN_IQUITOS) || defined(TOWN_KINSHASA)
+		const float sort = 0.0;
+#else
+		float sort = f.y <= 0.0 ? 0.0 : fract(f.y * 5.0 + 0.11);      // every house its own floor
+#endif
+		vec2 edge = min(u, vec2(f.z, f.w) - u); float rim = min(edge.x, edge.y); float dirt = 0.68 + 0.55 * nz.r;
+		if (sort < 0.40) {            // square tiles of baked clay
+			vec2 g = u / 0.34; vec2 q = abs(fract(g) - 0.5); float px = max(fwidth(g.x), fwidth(g.y)); float joint = smoothstep(0.5 - 0.05 - px, 0.5, max(q.x, q.y)) * smoothstep(0.7, 0.2, px); c *= (0.80 + 0.26 * hash(floor(g) + f.y)) * dirt; c = mix(c, c * 0.55, joint);
+		} else if (sort < 0.62) {     // riggiole: painted tiles, four of them make a star, with a plain border round the room
+			vec2 g = (u - vec2(f.z, f.w) * 0.5) / 0.50; vec2 t = abs(fract(g) - 0.5) * 2.0; float px = max(fwidth(g.x), fwidth(g.y)) * 2.0; float soft = smoothstep(0.55, 0.12, px); float w = px * 0.6 + 0.02;
+			bool blue = fract(f.y * 23.0) < 0.6; vec3 pale = vec3(0.46, 0.41, 0.30); vec3 one = blue ? vec3(0.060, 0.120, 0.235) : vec3(0.085, 0.175, 0.095); vec3 two = vec3(0.44, 0.255, 0.060);
+			float d = t.x + t.y; float star = smoothstep(w, -w, max(t.x, t.y) + 0.55 * min(t.x, t.y) - 0.62); float heart = smoothstep(w, -w, length(t) - 0.24); float corner = smoothstep(w, -w, 2.0 - d - 0.52); float band = smoothstep(w, -w, abs(d - 1.24) - 0.055);
+			vec3 pat = mix(mix(mix(mix(pale, one, star), two, heart), two, corner), one, band * (1.0 - star)); c = mix(pale * 0.60 + one * 0.26 + two * 0.14, pat, soft) * (0.88 + 0.18 * hash(floor(g * 2.0) + f.y)) * dirt;
+			c = mix(c, vec3(0.30, 0.135, 0.070) * dirt, smoothstep(0.42 + 0.02, 0.42 - 0.02, rim)); c *= 1.0 - 0.45 * smoothstep(0.035, 0.015, abs(rim - 0.42)); rough = mix(0.88, 0.45, soft);
+		} else if (sort < 0.80) {     // screed under old whitewash: tarred seams, and a line of dust where the puddle dried
+			vec2 g = u / vec2(1.15, 1.9); vec2 q = abs(fract(g + vec2(f.y * 3.0, 0.3)) - 0.5) * vec2(1.15, 1.9); float seam = smoothstep(0.045, 0.02, min(0.575 - q.x, 0.95 - q.y) + (fine.g - 0.5) * 0.03); vec3 white = vec3(0.47, 0.445, 0.385);
+			float worn = smoothstep(0.50, 0.66, fine.r * 0.45 + nz.b * 0.55); c = mix(white, vec3(0.235, 0.215, 0.190), worn * 0.75) * dirt; float pool = nz.g * 0.7 + fine.b * 0.3; c *= 1.0 - 0.24 * smoothstep(0.52, 0.56, pool); c = mix(c, vec3(0.50, 0.46, 0.37), 0.5 * smoothstep(0.022, 0.0, abs(pool - 0.53))); c = mix(c, vec3(0.070, 0.066, 0.068), seam * 0.62);
+		} else {                      // brick on edge, laid in a herringbone
+			vec2 g = mat2(vec2(0.7071, 0.7071), vec2(-0.7071, 0.7071)) * u / 0.155; float px = max(fwidth(g.x), fwidth(g.y)); vec2 cell = floor(g); float k = mod(cell.x - cell.y, 4.0); vec2 o = fract(g); vec2 at; vec2 which;
+			if (k < 0.5) { at = vec2(o.x, o.y); which = cell; } else if (k < 1.5) { at = vec2(o.x + 1.0, o.y); which = cell - vec2(1.0, 0.0); } else if (k < 2.5) { at = vec2(o.y + 1.0, o.x); which = cell - vec2(0.0, 1.0); } else { at = vec2(o.y, o.x); which = cell; }
+			float gap = min(min(at.x, 2.0 - at.x), min(at.y, 1.0 - at.y)); float soft = smoothstep(0.7, 0.2, px); c = mix(vec3(0.36, 0.165, 0.085), paint, 0.25) * mix(1.0, 0.70 + 0.55 * hash(which + f.y), soft) * dirt; c = mix(c, vec3(0.30, 0.255, 0.195) * dirt, smoothstep(0.07 + px * 0.5, 0.02, gap) * 0.75 * soft);
+		}
+		c = mix(c, vec3(0.105, 0.120, 0.050), smoothstep(0.32, 0.0, rim) * smoothstep(0.42, 0.62, fine.g) * 0.55); ao = 0.55 + 0.45 * smoothstep(0.0, 0.7, rim);      // moss along the parapet
 	} else if (kind == 3) { c *= 0.84 + 0.28 * fine.r;
 	} else if (kind == 4 || kind == 9) {   // washing: hems, stripes on some, light coming through
 #ifdef TOWN_KINSHASA

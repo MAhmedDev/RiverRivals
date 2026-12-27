@@ -995,6 +995,13 @@ func _go(p: Vector2, avoid := true) -> void:
 		return
 	if me.boat >= 0 or me.pos.distance_to(p) < 0.35:
 		return
+	var down := world.well_for(me, p) if skill.tech > 0.0 else -1      # or the way below?
+	if down >= 0:
+		var up: Array = world.wells[down].ends
+		if brain.threat(up[0] if me.pos.distance_to(up[0]) > me.pos.distance_to(up[1]) else up[1], 5.0) < 1.0:
+			if me.hail != World.WELL_HAIL + down:
+				world.cmd_well(me, down)
+			return
 	var x := world.taxi_for(me, p)      # a boat is quicker?
 	if x >= 0:
 		if me.hail != x:
@@ -1445,9 +1452,9 @@ func _consider_gank() -> void:
 		if f.team == me.team or not f.alive or not world.sees(me.team, f):
 			continue
 		var d := f.pos.distance_to(me.pos)
-		if d < 10.0 or d > (55.0 if role == "alleys" else 38.0) or brain._enemy_tower_guard(f):
+		var travel := world.trip(me, f.pos)
+		if d < 10.0 or travel * me.ms_now > (55.0 if role == "alleys" else 38.0) or brain._enemy_tower_guard(f):
 			continue
-		var travel := d / me.ms_now
 		var s: float = brain.visit_worth(me, f) - skill.gank
 		if s > bs:
 			bs = s

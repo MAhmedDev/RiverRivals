@@ -117,7 +117,7 @@ func _bars() -> void:
 	var view := Rect2(Vector2(-60, -40), size + Vector2(120, 80))
 	for l: Array in [hud.game.world.minions, hud.game.world.monsters, hud.game.world.structures, hud.game.world.heroes]:
 		for u: Unit in l:
-			if not u.alive or not hud.game.shown(u):
+			if not u.alive or u.below or not hud.game.shown(u):
 				continue
 			var hero := u.kind == Unit.Kind.HERO
 			if not hero and u.kind != Unit.Kind.MINION and u.hp >= u.max_hp and u.kind != Unit.Kind.TOWER and u.kind != Unit.Kind.CORE:

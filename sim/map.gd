@@ -35,6 +35,7 @@ var nearest := PackedInt32Array()
 const WADE := 0.75                    # wading through water: this share of the usual speed
 var deep := PackedByteArray()         # per cell: 1 where one wades
 var taxi_ways: Array[Curve2D] = []
+var wells: Array = []                # pairs of places joined under the ground
 var gap := PackedFloat32Array()    # per cell: distance from its middle to the nearest wall; negative inside walls
 var fine := PackedByteArray()      # the same, sampled 4 times per unit, 128 = the wall's face
 var lanes: Array[PackedVector2Array] = []
@@ -61,6 +62,9 @@ func _init(town_ := "naples") -> void:
 	lotto_spots = d.lotto
 	basket_houses = d.baskets
 	coat_spots = d.coats
+	for pair: Array in d.get("wells", []):
+		wells.append(pair)
+		wells.append([mirror(pair[0]), mirror(pair[1])])
 	order_spots = d.orders
 	_make_lanes(d.lanes)
 	_make_shortcuts(d.shortcut)

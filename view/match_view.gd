@@ -29,6 +29,7 @@ var cafe_views: Array = []
 var lottery: Lottery
 var delivery: Delivery
 var taxi: Taxi
+var wells: Wells
 var panaro: Panaro
 var weather: Weather
 var tally := {"coffee": {}, "basket": {}, "paid": {}, "bonk": {}, "lotto": {}, "order": {}}      # hero id -> how often, for the prizes at the end
@@ -101,6 +102,9 @@ func _ready() -> void:
 	delivery = Delivery.new()
 	delivery.game = self
 	add_child(delivery)
+	wells = Wells.new()
+	wells.game = self
+	add_child(wells)
 	taxi = Taxi.new()
 	taxi.game = self
 	add_child(taxi)
@@ -473,6 +477,8 @@ func _aloft(u: Unit) -> float:
 	var down := (u.inside_until - world.t - acc) / 0.30
 	if me != null and u.team != my_team and (fog_at_point(u.pos) < 0.4 or (up < 1.0 and (u.vis_mask >> my_team) & 1 == 0)):
 		return GONE
+	if u.below:                                # down the steps, up the steps
+		return -2.2 * up if up < 1.0 else (-2.2 * down if down < 1.0 else GONE)
 	if u.key == "bufeo":                       # down like a diver, up like a cork
 		return -2.3 * up * up if up < 1.0 else (-2.3 * (1.0 - sin(minf(1.0, 1.0 - down) * PI * 0.5) * 1.0) if down < 1.0 else GONE)
 	if up < 1.0:
@@ -820,7 +826,7 @@ func _sync_fog(dt: float) -> void:
 				for c: int in fog_static[k]:
 					fog_goal[c] = 1.0
 		for h in world.heroes:
-			if h.alive and h.team == my_team:
+			if h.alive and h.team == my_team and not h.below:
 				fog_goal = _stamp(h.pos, h.sight, fog_goal)
 		for l in 3:
 			var last := Vector2(-99, -99)
@@ -1138,6 +1144,8 @@ func _consume_events() -> void:
 				if e.t == "order_done":
 					_count("order", e.u)
 				delivery.news(e)
+			"well", "well_out":
+				wells.news(e)
 			"taxi", "taxi_off":
 				taxi.news(e)
 			"lent":
@@ -1319,6 +1327,9 @@ func _mouse(e: InputEventMouseButton) -> void:
 			if u and world.can_target(me, u):
 				world.cmd_attack(me, u)
 				pointer.click(u.pos, Game.foe(Pointer.FOE), u)
+			elif wells.under(p) >= 0 and world.t > World.WELL_FIRST:
+				world.cmd_well(me, wells.under(p))
+				pointer.click(me.goal, Pointer.GO)
 			elif taxi.under(p) >= 0 and me.boat < 0:
 				world.cmd_board(me, taxi.under(p))
 				pointer.click(world.taxi_at(world.taxis[taxi.under(p)]), Pointer.GO)

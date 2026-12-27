@@ -53,6 +53,7 @@ func _init() -> void:
 	_registered()
 	_steps()
 	_taxi()
+	_wells()
 	_wade()
 	_hunt()
 	_cook()
@@ -321,6 +322,34 @@ func _wade() -> void:
 		if w.map.walk_line(a, b):
 			worst = maxf(worst, w.map.toil(a, way) - w.map.toil(a, PackedVector2Array([b])))
 	ok("never a slower way than straight ahead", worst < 0.6, "worst %.2f" % worst)
+
+## Down in one well, up in the other: unseen and out of reach on the way, not with a fresh wound, and then the pair rests.
+func _wells() -> void:
+	var w := world()
+	w.brains.clear()
+	var h := w.heroes[0]
+	while w.t < World.WELL_FIRST: w.step()
+	var e: Array = w.wells[0].ends
+	h.pos = w.map.settle(e[0] + Vector2(2.0, 1.0)); h.prev = h.pos
+	h.last_hurt = w.t
+	w.cmd_well(h, 0)
+	var t0 := w.t
+	var down := -1.0
+	var hit := 0.0
+	var seen := false
+	while w.t < t0 + 15.0 and (down < 0.0 or h.below):
+		w.step()
+		if h.below:
+			if down < 0.0: down = w.t
+			hit += w.damage(null, h, 50.0, "true", {})
+			seen = seen or w.sees(1 - h.team, h)
+	ok("a well: in at one end, out at the other", down > 0.0 and h.pos.distance_to(e[1]) < 1.0 and h.inside == null, "down after %.1f s, up after %.1f s" % [down - t0, w.t - t0])
+	ok("not with a fresh wound", down - t0 >= World.WELL_CALM, "%.1f s" % (down - t0))
+	ok("below nobody sees or hurts them", hit == 0.0 and not seen)
+	w.cmd_well(h, 0)
+	for i in 90: w.step()
+	ok("and then the pair rests", not h.below and w.wells[0].ready > w.t)
+	w.dispose()
 
 func _taxi() -> void:
 	for line in 2:

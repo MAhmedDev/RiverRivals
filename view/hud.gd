@@ -787,6 +787,12 @@ func _minimap() -> void:
 	if w.coat.spot >= 0:
 		var p: Vector2 = map_rect.position + w.coat_pos() * k
 		round_face(p, 10.0 + sin(w.t * 5.0), portraits.get("coatman"), Color(0.30, 0.05, 0.08), CoatMan.WARM, Color.WHITE, 0.16)
+	for x: Dictionary in w.wells:
+		for e: Vector2 in x.ends:
+			var p: Vector2 = map_rect.position + e * k
+			dot(p, 4.4, Color(0.05, 0.05, 0.08, 0.85))
+			dot(p, 3.3, Color(0.92, 0.90, 0.82) if w.t >= x.ready and x.who == null else Color(0.42, 0.42, 0.46))
+			dot(p, 1.8, Color(0.05, 0.05, 0.08))
 	for x: Dictionary in w.taxis:
 		var p: Vector2 = map_rect.position + w.taxi_at(x) * k
 		draw_rect(Rect2(p - Vector2(4.0, 2.6), Vector2(8.0, 5.2)), Color(0, 0, 0, 0.75))

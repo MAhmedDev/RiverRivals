@@ -73,6 +73,8 @@ func check(town: String) -> void:
 		var n := 0
 		for c in m.reeds: n += int(c == i + 1)
 		if n < 10: bad.append("hiding place %s covers only %d cells" % [m.reeds_mid[i], n])
+	for pair: Array in m.wells:
+		for p: Vector2 in pair: stand(m, "well at %s" % p, p)
 	for l in m.taxi_ways.size():
 		for p in m.taxi_ways[l].get_baked_points():
 			if m.water[m.cell(p)] == 0 and m.deep[m.cell(p)] == 0 and p.distance_to(m.taxi_ways[l].sample_baked(0.0)) > 1.5:

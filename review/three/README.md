@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The city under the city**: just gone down, the lid closed again; at the far end the lid glows; coming up; and then the pair rests
+
+![Wells](wells.jpg)
+
 **Animals keep hours**: the cat awake at night, the cat asleep by day, the gull asleep at night; below the tigrillo, the river wolf and the goat asleep
 
 ![Asleep](asleep.jpg)

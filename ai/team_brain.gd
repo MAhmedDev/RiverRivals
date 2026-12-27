@@ -189,7 +189,7 @@ func think() -> void:
 
 ## What it would bring if u paid that enemy a visit: 0.46 is worth the walk.
 func visit_worth(u: Unit, f: Unit) -> float:
-	var travel := f.pos.distance_to(u.pos) / u.ms_now
+	var travel := world.trip(u, f.pos)
 	var depth := f.pos.x if f.team == 1 else GameMap.W - f.pos.x
 	var over := clampf((110.0 - depth) / 60.0, 0.0, 1.0)   # how far they are from home
 	var mine := world.allies_of(u.team, f.pos, 12.0)
@@ -206,13 +206,13 @@ func call_for(by: Unit) -> Dictionary:
 	for b in bots:
 		if b.me == by or not b.me.alive:
 			continue
-		var cost: float = b.me.pos.distance_to(by.pos) / b.me.ms_now - (8.0 if b.role == "alleys" else 0.0) + (0.0 if b.excuse() == "" else 60.0)
+		var cost: float = world.trip(b.me, by.pos) - (8.0 if b.role == "alleys" else 0.0) + (0.0 if b.excuse() == "" else 60.0)
 		if cost < least:
 			least = cost
 			best = b
 	if best == null:
 		return {}
-	var secs: float = best.me.pos.distance_to(by.pos) / best.me.ms_now * 1.2       # nobody walks through houses
+	var secs: float = world.trip(best.me, by.pos) * 1.2       # nobody walks through houses
 	var why := best.excuse()
 	if why == "" and secs > 20.0:
 		why = "Too far away."

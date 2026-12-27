@@ -48,6 +48,8 @@ const DB := {
 		# balconies a basket comes down from: the middle of the foot of a house front in the west, and one like it in the east
 		"baskets": [[Vector2(72.5, 81.89), Vector2(88, 81.9)], [Vector2(55.5, 29.9), Vector2(104.5, 29.88)], [Vector2(49, 80.82), Vector2(110.5, 80.91)], [Vector2(68, 27.93), Vector2(90.5, 28.93)]],
 		"coats": [Vector2(72, 33.5), Vector2(72, 67.5), Vector2(45, 36), Vector2(45, 61.5)],
+		# ways down into the city under the city, in the west half, north and south; the same in the east
+		"wells": [[Vector2(52.5, 31.5), Vector2(52.5, 68.0)]],
 		"orders": [Vector2(80, 23.5), Vector2(80, 76.5)]},      # a rowing boat on the channel, as far from one kitchen as from the other
 	# The river splits round an island in the middle of the map and meets again in a lagoon south of it: whoever fights in the middle has
 	# water behind them. Four boats, one on each side of the island to either end.

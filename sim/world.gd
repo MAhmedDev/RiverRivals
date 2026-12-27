@@ -59,6 +59,13 @@ const ORDER_R := 2.8
 const KITCHEN_R := 11.0          # this close to your own Great Oven there is always a box ready
 const ORDER_TIP := 110.0
 const ORDER_SHARE := 30.0
+const WELL_FIRST := 60.0         # the wells: down in one, up in the other, unseen; but there one hears it
+const WELL_R := 1.3              # how near the lid to stand
+const WELL_BOARD := 0.8          # and for how long,
+const WELL_CALM := 2.5           # not within this long of a wound
+const WELL_DOWN := 2.5           # the way below
+const WELL_REST := 30.0          # until the pair can be used again, by anybody
+const WELL_HAIL := 100           # `hail` from here on means a well, below it a boat
 const TAXI_FIRST := 45.0         # the water taxis: one from the middle bridge to the top lane, one to the bottom lane
 const TAXI_PACE := 10.0          # three times as fast as walking
 const TAXI_R := 1.6              # how near the boat to stand
@@ -147,6 +154,7 @@ var lotto := {"at": LOTTO_FIRST, "lane": -1, "n": 0, "open": false, "by": -1, "p
 var baskets := {"at": BASKET_FIRST, "pair": -1, "left": [false, false], "until": 0.0}     # one on each half; left: still hanging there
 var coat := {"at": COAT_FIRST, "spot": -1, "east": false, "until": 0.0, "item": "", "trick": false, "met": false}      # spot: -1 while he is not there; trick is not known to anybody
 var order := {"at": ORDER_FIRST, "spot": -1, "until": 0.0}     # spot is known while somebody waits for a pizza
+var wells: Array = []             # {"ends", "who", "at", "to", "until", "out", "ready", "board", "next"}
 var taxis: Array = []             # {"line", "s": metres from end 0, "end": 0 or 1, -1 under way, "to", "rider", "ready", "board", "caller"}
 var mad_until := [-1.0, -1.0]      # by team: quick hands and feet
 var fear_until := [-1.0, -1.0]     # by team: its kitchen hands are too frightened to hit properly
@@ -182,6 +190,8 @@ func _init(seed_value: int = 1, shared_map: GameMap = null) -> void:
 	for p: Vector2 in map.cafes:
 		cafes.append({"pos": p, "team": -1, "until": 0.0, "progress": 0.0, "by": -1, "cups": 0, "brewed": 0.0, "paid": -1})
 		bars.append(_body(p, CAFE_BODY))
+	for pair: Array in map.wells:
+		wells.append({"ends": [map.settle(pair[0]), map.settle(pair[1])], "who": null, "at": 0, "to": 0, "until": 0.0, "out": -9.0, "ready": WELL_FIRST, "board": 0.0, "next": null})
 	for line in map.taxi_ways.size():
 		taxis.append({"line": line, "s": 0.0, "end": 0, "to": 0, "rider": null, "ready": TAXI_FIRST, "board": 0.0, "since": 0.0})
 
@@ -491,6 +501,12 @@ func cmd_board(u: Unit, line: int) -> void:
 	cmd_move(u, map.taxi_stop(line, 0 if u.pos.distance_to(c.sample_baked(0.0)) < u.pos.distance_to(c.sample_baked(c.get_baked_length())) else 1))
 	u.hail = line
 
+## Walk to the nearer well of a pair and climb down.
+func cmd_well(u: Unit, i: int) -> void:
+	var e: Array = wells[i].ends
+	cmd_move(u, e[0] if u.pos.distance_to(e[0]) < u.pos.distance_to(e[1]) else e[1])
+	u.hail = WELL_HAIL + i
+
 func cmd_attack_move(u: Unit, p: Vector2) -> void:
 	if not u.alive:
 		return
@@ -755,7 +771,8 @@ func _swallow(u: Unit, v: Unit, slot: int) -> void:
 func _let_out(v: Unit) -> void:
 	var u := v.inside
 	v.inside = null
-	if u == v:                                # down from the branch
+	if u == v:                                # down from the branch, or up from the well
+		v.below = false
 		v.pos = v.drop_to
 		v.prev = v.pos
 		v.path.clear()
@@ -861,6 +878,7 @@ func step() -> void:
 	_update_zones()
 	_update_traffic()
 	_update_taxis()
+	_update_wells()
 	_update_mouths()
 	if not shoved.is_empty():
 		_step_shoves()
@@ -3650,6 +3668,70 @@ func taxi_for(u: Unit, p: Vector2) -> int:
 			return x.line
 	return -1
 
+## Which pair of wells would get someone there sooner than their own feet, or -1.
+func well_for(u: Unit, p: Vector2) -> int:
+	var pace := 1.1 / maxf(1.0, u.ms)
+	for i in wells.size():
+		var x: Dictionary = wells[i]
+		var near := 0 if u.pos.distance_to(x.ends[0]) < u.pos.distance_to(x.ends[1]) else 1
+		var here := u.pos.distance_to(x.ends[near]) * pace
+		if x.who == null and t + here > x.ready and t - u.last_hurt > WELL_CALM and here + WELL_BOARD + WELL_DOWN + x.ends[1 - near].distance_to(p) * pace + 1.5 < u.pos.distance_to(p) * pace:
+			return i
+	return -1
+
+## How many seconds it is to there, through the wells if that is quicker.
+func trip(u: Unit, p: Vector2) -> float:
+	var i := well_for(u, p)
+	if i < 0:
+		return u.pos.distance_to(p) / maxf(1.0, u.ms_now)
+	var e: Array = wells[i].ends
+	var near := 0 if u.pos.distance_to(e[0]) < u.pos.distance_to(e[1]) else 1
+	return (u.pos.distance_to(e[near]) + e[1 - near].distance_to(p)) / maxf(1.0, u.ms_now) + WELL_BOARD + WELL_DOWN
+
+func _update_wells() -> void:
+	for i in wells.size():
+		var x: Dictionary = wells[i]
+		if x.who != null:
+			if t >= x.until or x.who.inside != x.who:
+				x.out = t
+				x.ready = t + WELL_REST
+				emit({"t": "well_out", "u": x.who, "pos": x.ends[x.to]})
+				x.who = null
+			continue
+		if t < x.ready:
+			continue
+		var first: Unit = null
+		for h in heroes:
+			if h.hail == WELL_HAIL + i and h.alive and minf(h.pos.distance_to(x.ends[0]), h.pos.distance_to(x.ends[1])) < WELL_R and (first == null or h == x.next) and can_act(h) and t - h.last_hurt > WELL_CALM and h.push_until < t:
+				first = h
+		x.board = x.board + DT if first != null and x.next == first else 0.0
+		x.next = first
+		if first == null:
+			continue
+		x.at = 0 if first.pos.distance_to(x.ends[0]) < WELL_R else 1
+		if x.board < WELL_BOARD:
+			continue
+		x.board = 0.0
+		x.next = null
+		x.who = first
+		x.to = 1 - x.at
+		x.until = t + WELL_DOWN
+		first.hail = -1
+		first.path.clear()
+		first.order = Unit.Order.IDLE
+		first.order_at = t
+		first.target = null
+		_cancel_windup(first)
+		first.below = true
+		first.inside = first
+		first.inside_until = x.until
+		first.drop_from = first.pos
+		first.drop_to = x.ends[x.to]
+		first.drop_since = t
+		first.push = Vector2.ZERO
+		shoved.erase(first)
+		emit({"t": "well", "u": first, "pos": x.ends[x.at], "to": x.ends[x.to]})
+
 func _update_taxis() -> void:
 	for x: Dictionary in taxis:
 		var far := map.taxi_ways[x.line].get_baked_length()
@@ -3768,7 +3850,7 @@ func _update_vision(team: int) -> void:
 	var bit := 1 << team
 	var eyes: Array[Unit] = []
 	for h in heroes:
-		if h.team == team and h.alive:
+		if h.team == team and h.alive and not h.below:
 			eyes.append(h)
 	for s in structures:
 		if s.team == team and s.alive:

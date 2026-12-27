@@ -517,7 +517,9 @@ func _seek(w: World, what: String) -> Vector2:
 		match_view.hud.shop_open = false
 		for c: Dictionary in w.camps: c.at = 0.0
 		for i in 40: w.step()
-		for b: Object in w.brains: b.bots.clear()
+		for b: Object in w.brains:
+			b.bots.clear()
+			b.camp_eta.fill(0.0)          # and both sides know that the animals are up
 		for m in w.monsters:
 			if m.key == "granchio" and m.alive:
 				var u := match_view.me

@@ -40,7 +40,8 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 	var by_hero := {}
 	var log_at := 60.0
 	var casts := 0
-	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}}
+	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0}
+	var up := {}                       # who came out of a well, and when
 	while world.winner < 0 and world.t < max_t:
 		world.step()
 		if not food:                       # food=0: to compare with matches without ingredients
@@ -71,8 +72,13 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 					stat.coat_brick += int(e.trick)
 					stat.coat_role[e.u.role] = int(stat.coat_role.get(e.u.role, 0)) + 1
 				"coffee": stat.coffee += 1
+				"well": stat.well[e.u.role] = int(stat.well.get(e.u.role, 0)) + 1
+				"well_out": up[e.u] = world.t
 				"bonk": stat.bonk += 1 if e.u.kind == Unit.Kind.HERO else 0
 				"kill":
+					if e.v.kind == Unit.Kind.HERO:      # within 15 seconds of coming up
+						stat.well_kill += int(e.by != null and world.t - up.get(e.by, -99.0) < 15.0 or e.assists.any(func(h: Unit) -> bool: return world.t - up.get(h, -99.0) < 15.0))
+						stat.well_death += int(world.t - up.get(e.v, -99.0) < 15.0)
 					if e.by and e.by.kind == Unit.Kind.TOWER:
 						stat.tower_deaths += 1
 					if verbose > 0:

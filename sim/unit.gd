@@ -143,6 +143,7 @@ var streak := 0
 var dmg_heroes := 0.0
 var respawn_at := 0.0
 var hail := -1                 # which water taxi they are walking to
+var below := false             # on the way from one well to the other: then `inside` is themselves
 var boat := -1                 # which one they sit in
 var inside: Unit = null        # in whose mouth they are: out of sight, out of reach, and out of action
 var inside_until := -1.0

@@ -1113,14 +1113,15 @@ func _barrel(p: Vector2, g: float) -> void:
 
 ## A cast-iron street lamp with two globes.
 func _lamp(p: Vector2, g: float) -> void:
-	var iron := Color(0.16, 0.19, 0.18)
+	var iron := Color(0.24, 0.30, 0.28)
+	var copper := Color(0.42, 0.60, 0.52)        # the lids: polished iron has nothing to mirror from above and was a black hole
 	_turned(p, g, [[0.0, 0.17], [0.10, 0.16], [0.30, 0.075], [0.36, 0.09], [0.42, 0.045]], 8, iron, STEEL)
 	_bar(Vector3(p.x, g + 0.4, p.y), Vector3(p.x, g + 2.75, p.y), 0.034, iron, STEEL)
 	_bar(Vector3(p.x - 0.34, g + 2.45, p.y), Vector3(p.x + 0.34, g + 2.45, p.y), 0.022, iron, STEEL)
 	for s: float in [-0.34, 0.34]:
 		_turned(p + Vector2(s, 0), g + 2.47, [[0.0, 0.05], [0.07, 0.115], [0.17, 0.125], [0.26, 0.08]], 8, Color(1.0, 0.74, 0.40), GLOW)
-		_turned(p + Vector2(s, 0), g + 2.71, [[0.0, 0.12], [0.07, 0.03], [0.13, 0.0]], 8, iron, STEEL)
-	_turned(p, g + 2.75, [[0.0, 0.05], [0.10, 0.0]], 6, iron, STEEL)
+		_turned(p + Vector2(s, 0), g + 2.71, [[0.0, 0.135], [0.06, 0.05], [0.13, 0.0]], 8, copper)
+	_turned(p, g + 2.75, [[0.0, 0.05], [0.10, 0.0]], 6, copper)
 	for s: float in [-0.34, 0.34]:
 		halos.append([Vector3(p.x + s, g + 2.62, p.y), Color(1.0, 0.57, 0.23), 1.5, 1.0])
 	lamps.append([p, 4.6, 1.0])

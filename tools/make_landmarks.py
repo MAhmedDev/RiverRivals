@@ -253,7 +253,7 @@ def wall(team):
     s.slab(V(0, .20, 0), V(.13, .32, .78), st, "root", bevel=.012); s.slab(V(0, .54, 0), V(.17, .030, .80), tr, "root", bevel=.014); s.slab(V(0, .36, -.80), V(.20, .48, .20), tr, "root", bevel=.02); s.slab(V(0, .86, -.80), V(.24, .035, .24), st, "root", bevel=.014)
     [s.slab(V(x, .40, z), V(.012, .055, .055), a if i % 2 else b, "root", .002, R=rot(X, 45), bevel=.004) for i, z in enumerate(np.linspace(-.50, .68, 9)) for x in (-.132, .132)]
     for z in (-.20, .40): s.lathe(V(0, .56, z), [(0, .075), (.13, .105), (.155, .105)], s.mat((.72, .38, .24), STONE), "root"); [s.ball(V(np.cos(k) * .06, .76, z + np.sin(k) * .06), V(.07, .06, .07), lf, "root", .02) for k in range(5)]
-    o = V(0, .89, -.80); s.limb(o, o + V(0, .30, 0), .026, .020, br, "root"); s.ball(o + V(0, .40, 0), V(.095, .115, .095), fl, "root"); s.lathe(o + V(0, .48, 0), [(0, .115), (.03, .10), (.10, .02)], br, "root"); s.lathe(o, [(.27, .03), (.31, .08)], br, "root"); s.lit = [(o + V(0, .38, 0), .22, .4)]; return s, dict(voxel=.0098, faces=4500)
+    o = V(0, .89, -.80); s.limb(o, o + V(0, .30, 0), .026, .020, br, "root"); s.ball(o + V(0, .40, 0), V(.095, .115, .095), fl, "root"); cu = s.mat((.27, .44, .37), METAL, rough=.6, metal=0.0); s.lathe(o + V(0, .475, 0), [(0, .122), (.02, .118), (.05, .070), (.10, .034)], cu, "root"); s.ball(o + V(0, .595, 0), V(.026, .032, .026), cu, "root"); s.lathe(o, [(.27, .03), (.31, .08)], cu, "root"); s.lit = [(o + V(0, .38, 0), .22, .4)]; return s, dict(voxel=.0098, faces=4500)
 
 def ruin(team):
     """What is left of an oven that has been put out: the foot of the wall, a heap of brick, ash, and one last ember. Low, because people walk through it."""

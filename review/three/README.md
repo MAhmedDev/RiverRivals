@@ -221,6 +221,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Naples](naples_ground.jpg)
 
+**Where they live**: the cat, the gull (twice), the crab
+
+![Dens](naples_dens.jpg)
+
 **The animals' own moves**: the cat jumps, the gull dives, the crab snaps, the mountain throws stones. Whoever leaves the chalk marks is not hurt
 
 ![Animals](animal_moves.jpg)

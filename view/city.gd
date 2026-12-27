@@ -146,6 +146,8 @@ func _lay(s: Scenery) -> void:
 	small = true
 	_lido()
 	_street()
+	if town == "naples":
+		_lairs()
 	_festoons()
 	small = false
 	_washing_lines()
@@ -759,6 +761,252 @@ func in_den(p: Vector2) -> bool:
 	if scn.map.coat_spots.any(func(c: Vector2) -> bool: return minf(p.distance_to(c), p.distance_to(GameMap.mirror(c))) < 3.4):      # nor where the man with the coat turns up
 		return true
 	return scn.map.camps_west.any(func(c: Vector2) -> bool: return minf(p.distance_to(c), p.distance_to(GameMap.mirror(c))) < 7.0)
+
+# ---------------------------------------------------------------- where the animals live
+
+const LAIR_SIZE := 1.55             # as much larger than life as the animals
+## What each animal has gathered about it, biggest first: [name, the room it takes, half its length if it is a long thing]. Low things, on the pavement, so that they hide nobody.
+const LAIR := {
+	"gatto": [["basket", 0.62], ["bowls", 0.42], ["wool", 0.30], ["box", 0.42], ["bowls", 0.42], ["bones", 0.34], ["wool", 0.30]],
+	"gabbiano": [["boat", 0.40, 0.55], ["net", 0.62], ["fish", 0.46], ["fish", 0.46], ["bollard", 0.34], ["fish", 0.46], ["net", 0.62]],
+	"granchio": [["tub", 0.66], ["tub", 0.66], ["pot", 0.42], ["tub", 0.66], ["pot", 0.42], ["pot", 0.42]]}
+
+## Rolls no dice: the rest of the city stays as it is.
+func _lairs() -> void:
+	for i in scn.map.camps_west.size():
+		var west: Vector2 = scn.map.camps_west[i]
+		var kind: String = ["gatto", "gabbiano", "granchio"][i % 3]        # as in World
+		for c: Vector2 in [west, GameMap.mirror(west)]:
+			var mine: Array[Vector3] = []
+			for t: Array in LAIR[kind]:
+				var best := Vector2.INF
+				var turn := 0.0
+				var room: float = t[1] * LAIR_SIZE
+				var long: float = t[2] * LAIR_SIZE if t.size() > 2 else 0.0
+				var least := INF
+				for k in 720:
+					var a := TAU * (k % 48) / 48.0
+					@warning_ignore("integer_division")
+					var p := c + Vector2.from_angle(a) * (4.9 + 0.33 * (k / 48))
+					if not _room(p, room):
+						continue
+					var way := 0.0
+					if long > 0.0:                       # which way it fits
+						var fits := range(6).filter(func(n: int) -> bool: return _room(p + Vector2.from_angle(n * PI / 6.0) * long, room) and _room(p - Vector2.from_angle(n * PI / 6.0) * long, room))
+						if fits.is_empty():
+							continue
+						way = fits[0] * PI / 6.0
+					var cost := p.distance_to(c) + 0.8 * _luck(p, 7.0) + 0.9 * maxf(0.0, sin(a))       # rather behind the animal than in front of it
+					for m in mine:
+						var d: float = p.distance_to(Vector2(m.x, m.y)) - m.z - room
+						cost += 1.2 * maxf(0.0, 0.5 - d) + 0.12 * maxf(0.0, d - 1.5)
+					if cost < least:
+						least = cost
+						best = p
+						turn = way
+				if best == Vector2.INF:
+					continue
+				mine.append(Vector3(best.x, best.y, room + long * 0.5))
+				for k: float in ([-1.0, 0.0, 1.0] if long > 0.0 else [0.0]):
+					var q := best + Vector2.from_angle(turn) * long * k
+					busy.append(Vector3(q.x, q.y, room))
+				_open(best)
+				var g: float = ground.call(best)
+				var from := buf.v.size()
+				call("_lair_" + t[0], best, g, turn if long > 0.0 else (_luck(best, 8.0) - 0.5) * 2.0)
+				var foot := Vector3(best.x, g, best.y)
+				for k in range(from, buf.v.size()):
+					buf.v[k] = foot + (buf.v[k] - foot) * LAIR_SIZE
+
+func _room(p: Vector2, r: float) -> bool:
+	for k in 9:
+		var q := p + (Vector2.from_angle(TAU * k / 8.0) * r if k < 8 else Vector2.ZERO)
+		var x := floori(q.x + M)
+		var y := floori(q.y + M)
+		if x < 0 or y < 0 or x >= gw or y >= gh or q.y < 1.0 or scn.dist_at(q) < 0.45 or not _allowed(q) or ground.call(q) < 0.02 or absf(ground.call(q) - ground.call(p)) > 0.12:
+			return false
+		if scn.dist_at(q) > 1.35 and free[y * gw + x] == 0:
+			return false
+	return busy.all(func(b: Vector3) -> bool: return p.distance_to(Vector2(b.x, b.y)) > b.z + r + 0.06) \
+		and trees.all(func(t: Array) -> bool: return t[0].distance_to(p) > r + 0.5) and tables.all(func(t: Vector2) -> bool: return t.distance_to(p) > r + 1.0)
+
+const WICKER := Color(0.74, 0.55, 0.32)
+
+## Rings of wicker, light over dark, from the ground up.
+func _woven(p: Vector2, g: float, rows: Array, squash := 1.0) -> void:
+	for k in rows.size() - 1:
+		_turned(p, g, [rows[k], [lerpf(rows[k][0], rows[k + 1][0], 0.72), lerpf(rows[k][1], rows[k + 1][1], 0.72) + 0.015], rows[k + 1]], 16, WICKER.darkened(0.28 * float(k % 2) + 0.04), PLAIN, 0.0, squash)
+
+func _lair_basket(p: Vector2, g: float, _n: float) -> void:
+	_woven(p, g, [[0.0, 0.42], [0.07, 0.50], [0.14, 0.55], [0.21, 0.58], [0.28, 0.59]], 0.8)
+	_turned(p, g + 0.28, [[0.0, 0.59], [0.035, 0.57], [0.0, 0.50], [-0.12, 0.46]], 16, WICKER.darkened(0.15), PLAIN, 0.0, 0.8)
+	_turned(p, g + 0.13, [[0.0, 0.47], [0.09, 0.40], [0.11, 0.26], [0.05, 0.10], [0.03, 0.0]], 16, Color(0.78, 0.20, 0.16), PLAIN, 0.0, 0.8)       # the hollow is where it sleeps
+	for k in 4:
+		var a := p + Vector2(0.30, 0).rotated(TAU * k / 4.0 + 0.4) * Vector2(1.0, 0.8)
+		_turned(a, g + 0.235, [[0.0, 0.035], [0.02, 0.0]], 6, Color(0.96, 0.84, 0.58))
+
+func _lair_bowls(p: Vector2, g: float, n: float) -> void:
+	for k in 2:
+		var q := p + Vector2(0.21 if k else -0.20, 0.07 * n * (1.0 if k else -1.0))
+		var r := 0.17 if k else 0.20
+		_turned(q, g, [[0.0, r * 0.72], [0.09, r], [0.10, r * 0.86], [0.065, r * 0.72]], 14, Color(0.20, 0.42, 0.74) if k else Color(0.86, 0.52, 0.16))
+		_turned(q, g + 0.065, [[0.0, r * 0.74], [0.002, 0.0]], 14, Color(0.97, 0.95, 0.90) if k else Color(0.52, 0.30, 0.18))         # milk, and what is left of dinner
+
+func _lair_wool(p: Vector2, g: float, n: float) -> void:
+	var red := Color(0.86, 0.16, 0.14) if n > 0.0 else Color(0.18, 0.56, 0.52)
+	_turned(p, g, [[0.0, 0.05], [0.04, 0.13], [0.11, 0.175], [0.18, 0.165], [0.25, 0.10], [0.285, 0.0]], 12, red)
+	for k in 5:                                                         # wound every which way
+		var a := TAU * k / 5.0
+		var last := Vector3.ZERO
+		for s in 7:
+			var b := (s - 3) * 0.42
+			var v := Vector3(sin(b) * cos(a), cos(b), sin(b) * sin(a)) * 0.166 + Vector3(p.x, g + 0.142, p.y)
+			if s:
+				_bar(last, v, 0.013, red.lightened(0.28))
+			last = v
+	var from := Vector3(p.x + 0.12, g + 0.012, p.y + 0.06)
+	for s in 9:                                                         # and the end of it across the pavement
+		var to := Vector3(p.x + 0.12 + 0.045 * s, g + 0.012, p.y + 0.10 + 0.075 * sin(s * 0.95 + n))
+		_bar(from, to, 0.012, red)
+		from = to
+
+func _lair_box(p: Vector2, g: float, n: float) -> void:
+	var card := Color(0.76, 0.58, 0.38)
+	var yaw := n * 0.5
+	_box(p, Vector2(0.33, 0.25), g, g + 0.30, card, PLAIN, -1, Color.BLACK, yaw)
+	_box(p, Vector2(0.30, 0.22), g + 0.301, g + 0.303, card.darkened(0.62), PLAIN, -1, Color.BLACK, yaw)
+	var u := Vector2.from_angle(yaw)
+	var w := u.orthogonal()
+	for k in 4:                                                         # four flaps, bent outwards
+		var out := u if k % 2 == 0 else w
+		var along := w if k % 2 == 0 else u
+		if k > 1: out = -out
+		var e := 0.33 if k % 2 == 0 else 0.25
+		var l := 0.25 if k % 2 == 0 else 0.33
+		var a := p + out * e - along * l
+		var b := p + out * e + along * l
+		var o := out * 0.17
+		_quad(Vector3(a.x, g + 0.30, a.y), Vector3(b.x, g + 0.30, b.y), Vector3(b.x + o.x, g + 0.36, b.y + o.y), Vector3(a.x + o.x, g + 0.36, a.y + o.y), card.lightened(0.10), PLAIN)
+
+func _lair_bones(p: Vector2, g: float, n: float) -> void:
+	for f in 2:
+		var u := Vector2.from_angle(n * 1.5 + f * 1.9)
+		var q := p + u.orthogonal() * (0.16 if f else -0.13)
+		var white := Color(0.95, 0.92, 0.84)
+		var y := g + 0.03
+		_bar(Vector3(q.x - u.x * 0.22, y, q.y - u.y * 0.22), Vector3(q.x + u.x * 0.2, y, q.y + u.y * 0.2), 0.013, white)
+		_turned(q + u * 0.25, y - 0.02, [[0.0, 0.03], [0.02, 0.065], [0.05, 0.05], [0.06, 0.0]], 8, white)
+		for s in 5:
+			var at := q + u * (0.13 - 0.075 * s)
+			var w := u.orthogonal() * (0.11 - 0.014 * s) - u * 0.03
+			var v := -u.orthogonal() * (0.11 - 0.014 * s) - u * 0.03
+			_bar(Vector3(at.x + v.x, y, at.y + v.y), Vector3(at.x, y, at.y), 0.009, white)
+			_bar(Vector3(at.x, y, at.y), Vector3(at.x + w.x, y, at.y + w.y), 0.009, white)
+
+## A rowing boat, keel up, drying: blue over white over red.
+func _lair_boat(p: Vector2, g: float, n: float) -> void:
+	var u := Vector2.from_angle(n)
+	var w := u.orthogonal()
+	var rows := [[0.52, 0.0, Color(0.93, 0.90, 0.82)], [0.47, 0.12, Color(0.86, 0.22, 0.14)], [0.38, 0.27, Color(0.86, 0.22, 0.14)], [0.24, 0.38, Color(0.95, 0.92, 0.84)], [0.05, 0.42, Color(0.16, 0.44, 0.72)]]
+	var at := func(s: int, r: int, side: float) -> Vector3:              # s along the keel, 0 to 10; pointed in front, cut off behind
+		var x := (s / 10.0) * 2.0 - 1.0
+		var wide := pow(1.0 - pow(maxf(0.0, x * 0.98), 2.6), 0.62) * (1.0 - 0.22 * pow(maxf(0.0, -x), 2.0))
+		var q: Vector2 = p + u * x * (1.02 - 0.05 * r) + w * side * rows[r][1] * wide
+		return Vector3(q.x, g + rows[r][0] * (1.0 - 0.10 * x * x) , q.y)
+	for side: float in [1.0, -1.0]:
+		for s in 10:
+			for r in 4:
+				var a: Vector3 = at.call(s, r, side)
+				var b: Vector3 = at.call(s + 1, r, side)
+				var c: Vector3 = at.call(s + 1, r + 1, side)
+				var d: Vector3 = at.call(s, r + 1, side)
+				if side > 0.0:
+					_quad(d, c, b, a, rows[r + 1][2].darkened(0.05 * float((s + r) % 2)), PLAIN)
+				else:
+					_quad(a, b, c, d, rows[r + 1][2].darkened(0.05 * float((s + r) % 2)), PLAIN)
+	for r in 4:                                                          # the flat end
+		_quad(at.call(0, r + 1, -1.0), at.call(0, r + 1, 1.0), at.call(0, r, 1.0), at.call(0, r, -1.0), rows[r + 1][2].darkened(0.12), PLAIN)
+	for s in 10:
+		_bar(at.call(s, 0, 1.0) + Vector3(0, 0.02, 0), at.call(s + 1, 0, 1.0) + Vector3(0, 0.02, 0), 0.028, Color(0.48, 0.30, 0.17))
+	for k: float in [-0.55, 0.5]:                                        # on two beams
+		var m := p + u * k
+		_box(m, Vector2(0.06, 0.50), g, g + 0.07, Color(0.46, 0.32, 0.20), PLAIN, -1, Color.BLACK, u.angle())
+
+## A heap of net with its floats.
+func _lair_net(p: Vector2, g: float, n: float) -> void:
+	var green := Color(0.22, 0.46, 0.40)
+	_turned(p, g, [[0.0, 0.50], [0.06, 0.47], [0.15, 0.34], [0.20, 0.17], [0.21, 0.0]], 14, green.darkened(0.35), PLAIN, 0.0, 0.8)
+	for k in 9:
+		var a := TAU * k / 9.0 + n
+		var last := Vector3.ZERO
+		for s in 6:
+			var r := 0.5 - 0.1 * s
+			var turn := a + s * (0.34 if k % 2 else -0.34)
+			var v := Vector3(p.x + cos(turn) * r, g + 0.03 + 0.20 * (1.0 - pow(r / 0.5, 2.0)), p.y + sin(turn) * r * 0.8)
+			if s:
+				_bar(last, v, 0.014, green.lightened(0.18))
+			last = v
+	for k in 6:
+		var a := TAU * k / 6.0 + n * 2.0
+		_turned(p + Vector2(cos(a), sin(a) * 0.8) * (0.44 - 0.12 * (k % 2)), g + 0.05 + 0.08 * (k % 2), [[0.0, 0.03], [0.035, 0.068], [0.09, 0.068], [0.125, 0.03], [0.127, 0.0]], 8, Color(0.96, 0.46, 0.12))
+
+## A shallow crate of fish on ice.
+func _lair_fish(p: Vector2, g: float, n: float) -> void:
+	var yaw := n * 0.4
+	var u := Vector2.from_angle(yaw)
+	var w := u.orthogonal()
+	_box(p, Vector2(0.40, 0.27), g, g + 0.16, Color(0.20, 0.46, 0.74), PLAIN, -1, Color.BLACK, yaw)
+	_box(p, Vector2(0.36, 0.23), g + 0.161, g + 0.165, Color(0.90, 0.96, 0.99), PLAIN, -1, Color.BLACK, yaw)
+	for k in 5:
+		var q := p + u * (-0.26 + 0.13 * k) + w * 0.015 * (k % 2)
+		var tone := Color(0.56, 0.66, 0.74).darkened(0.12 * (k % 2)) if n > -0.3 else Color(0.90, 0.48, 0.38).darkened(0.10 * (k % 2))
+		var a := q - w * 0.17
+		var b := q + w * 0.10
+		var y := g + 0.17
+		for s in 6:                                                      # thick in the middle
+			var f0 := s / 6.0
+			var f1 := (s + 1) / 6.0
+			var h0 := 0.046 * sin(PI * clampf(f0 * 0.94 + 0.06, 0.0, 1.0))
+			var h1 := 0.046 * sin(PI * clampf(f1 * 0.94 + 0.06, 0.0, 1.0))
+			var c := a.lerp(b, f0)
+			var d := a.lerp(b, f1)
+			for side: float in [1.0, -1.0]:
+				var l := c + u * side * h0
+				var m := d + u * side * h1
+				var v := [Vector3(c.x, y + h0 * 1.1, c.y), Vector3(l.x, y, l.y), Vector3(m.x, y, m.y), Vector3(d.x, y + h1 * 1.1, d.y)]
+				if side < 0.0: v.reverse()
+				_quad(v[0], v[1], v[2], v[3], tone.lightened(0.2) if side > 0.0 else tone, PLAIN)
+		var tail := b + w * 0.05
+		_quad(Vector3(b.x, y + 0.01, b.y), Vector3(tail.x - u.x * 0.04, y + 0.01, tail.y - u.y * 0.04), Vector3(tail.x, y + 0.01, tail.y), Vector3(tail.x + u.x * 0.04, y + 0.01, tail.y + u.y * 0.04), tone.darkened(0.2), PLAIN)
+
+func _lair_bollard(p: Vector2, g: float, _n: float) -> void:
+	_turned(p, g, [[0.0, 0.20], [0.05, 0.19], [0.09, 0.125], [0.34, 0.115], [0.40, 0.19], [0.47, 0.19], [0.52, 0.12], [0.54, 0.0]], 12, Color(0.20, 0.22, 0.24), STEEL)
+	for k in 3:
+		_turned(p, g + 0.10 + 0.055 * k, [[0.0, 0.135], [0.02, 0.165], [0.04, 0.165], [0.055, 0.135]], 12, Color(0.86, 0.76, 0.56).darkened(0.07 * (k % 2)))
+
+## The fishmonger's blue tub: sea water, mussels at the bottom, a few clams.
+func _lair_tub(p: Vector2, g: float, n: float) -> void:
+	var blue := Color(0.14, 0.44, 0.78)
+	_turned(p, g, [[0.0, 0.47], [0.20, 0.56], [0.24, 0.60], [0.25, 0.54], [0.15, 0.51]], 18, blue)
+	_turned(p, g + 0.15, [[0.0, 0.52], [0.002, 0.0]], 18, Color(0.34, 0.70, 0.76), STEEL)
+	var heap := p + Vector2.from_angle(n * 3.0) * 0.10          # heaped to one side, open water on the other
+	for k in 24:
+		var q := heap + Vector2.from_angle(k * 2.4) * 0.066 * sqrt(float(k) + 0.3)
+		var flat_ := k % 3 != 0                                  # some lie this way, some that
+		var shell := (Color(0.09, 0.09, 0.17) if n < 0.35 else Color(0.74, 0.58, 0.40)).lightened(0.05 * (k % 4))
+		var r := 0.070 if flat_ else 0.042
+		_turned(q, g + 0.140 + 0.035 * (1.0 - k / 24.0), [[0.0, r], [0.022, r * 0.80], [0.036, r * 0.35], [0.038, 0.0]], 8, shell, PLAIN, 0.0, 0.58 if flat_ else 1.65)
+	for k in 9:                                                  # what drips in makes a ring
+		var a0 := TAU * k / 9.0
+		var a1 := TAU * (k + 0.75) / 9.0
+		var o := p - Vector2.from_angle(n * 3.0) * 0.30
+		_bar(Vector3(o.x + cos(a0) * 0.11, g + 0.156, o.y + sin(a0) * 0.11), Vector3(o.x + cos(a1) * 0.11, g + 0.156, o.y + sin(a1) * 0.11), 0.007, Color(0.86, 0.96, 0.98))
+
+## A crab pot of wicker, with the way in on top.
+func _lair_pot(p: Vector2, g: float, _n: float) -> void:
+	_woven(p, g, [[0.0, 0.34], [0.07, 0.38], [0.14, 0.385], [0.21, 0.36], [0.28, 0.30], [0.34, 0.21], [0.37, 0.14]])
+	_turned(p, g + 0.37, [[0.0, 0.14], [0.05, 0.16], [0.05, 0.11], [-0.10, 0.07]], 12, WICKER.lightened(0.12))
+	_turned(p, g + 0.30, [[0.0, 0.10], [0.001, 0.0]], 10, Color(0.10, 0.07, 0.05))
 
 ## Children play where there is room for a pass, and not two games in one street.
 func _pitches() -> void:

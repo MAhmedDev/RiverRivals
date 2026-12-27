@@ -1,7 +1,7 @@
 extends SceneTree
 ## A new player's first match, card by card: a picture of each, and then the thing is done as a player would do it.
 ## godot --headless --path . -s tools/look_steps.gd -- hero=carmela seed=3 [town=kinshasa]      only the rules, quick
-## tools/screen.sh godot --path . --resolution 1600x900 -s tools/look_steps.gd -- hero=carmela seed=3 out=/dir card=2      a picture of one card (3 and 4 with skip=55)
+## tools/screen.sh godot --path . --resolution 1600x900 -s tools/look_steps.gd -- hero=carmela seed=3 out=/dir card=2      a picture of one card (3 and 4 with skip=55; 5 and 6: the way to the shop)
 var g: MatchView
 var fails := 0
 var card := -1
@@ -27,6 +27,13 @@ func _initialize() -> void:
 	var s := g.hud.steps
 	while g.intro > 0.0:
 		await process_frame
+	if card > 4:
+		w.buy(u, "slingshot")
+		g.hud.shop_open = false
+		s.stop()
+		await _errand(o.out)
+		quit(fails)
+		return
 	if card > 2:      # for a picture straight to where it happens: beside a kitchen hand of theirs, nearly finished
 		w.buy(u, "slingshot")
 		w.rank_up(u, 0)
@@ -39,7 +46,7 @@ func _initialize() -> void:
 				u.prev = u.pos
 				g.focus = u.pos
 				break
-	for i in range(maxi(card, 0) if card > 2 else 0, 5):
+	for i in range(card if card > 2 else 0, 5):
 		var stop := w.t + 60.0
 		while (s.at < i or s.done >= 0.0) and w.t < stop:
 			await process_frame
@@ -73,7 +80,47 @@ func _initialize() -> void:
 	while s.at < 5 and w.t < 200.0:
 		await process_frame
 	print("%s  all five done, never again: %s" % ["PASS" if s.at == 5 and not s.on() and g.settings.taught else "FAIL", g.settings.taught])
+	await _errand(o.out)
 	quit(fails)
+
+## Later: money for something good. Home, buy, never again. card=5 and card=6 take their pictures.
+func _errand(out: String) -> void:
+	var w := g.world
+	var u := g.me
+	var s := g.hud.steps
+	var good := func(what: String, yes: bool) -> void:
+		print("%s  %s" % ["PASS" if yes else "FAIL", what])
+		fails += int(not yes)
+	u.gold = 1500.0
+	u.pos = w.map.lane_point(1, 22.0) if u.team == 0 else w.map.lane_point(1, w.map.lane_len[1] - 22.0)
+	u.prev = u.pos
+	u.last_combat = -99.0
+	u.hp = u.max_hp
+	w.cmd_stop(u)
+	await _until(func() -> bool: return s.errand == 1, 5.0)
+	good.call("with money for something good: %s" % (s.text()[0] if s.on() else "no card"), s.on() and s.errand == 1)
+	if card == 5:
+		g.focus = u.pos
+		await _until(func() -> bool: return s.age > 0.4, 3.0)
+		await _shot("%s/step5.png" % out)
+	Engine.time_scale = 3.0
+	await _until(func() -> bool: return w.can_act(u), 3.0)
+	w.cmd_recall(u)
+	await _until(func() -> bool: return s.errand == 2, World.RECALL_TIME + 6.0)
+	Engine.time_scale = 1.0
+	good.call("at home: %s" % s.text()[0], s.errand == 2 and s.on())
+	if card == 6:
+		g.hud.shop_open = true
+		await _until(func() -> bool: return s.age > 0.4, 3.0)
+		await _shot("%s/step6.png" % out)
+	w.buy(u, g.hud._good_buy(u))
+	await _until(func() -> bool: return not s.on(), 4.0)
+	good.call("bought, and never again", not s.on() and g.settings.shopped)
+
+func _until(what: Callable, secs: float) -> void:
+	var stop := g.world.t + secs
+	while not what.call() and g.world.t < stop:
+		await process_frame
 
 func _buy() -> void:
 	for b: Dictionary in g.hud.buttons:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Everything worth checking before a commit, run side by side: about a minute.
+# Everything worth checking before a commit, run side by side: about three minutes on eight cores, all of them busy.
 #   tools/test.sh [folder for the logs]
 # Checks that the project imports, that every control works, that whole matches finish without script errors or impossible
 # states, that five players pressing everything at random break nothing, that the drawing code survives
@@ -10,7 +10,7 @@ out=${1:-$(mktemp -d)}; mkdir -p "$out"
 G=${GODOT:-godot}
 $G --headless --path . --import > "$out/import.log" 2>&1
 if grep -qE 'SCRIPT ERROR|Parse Error|Failed to load' "$out/import.log"; then grep -E -A3 'SCRIPT ERROR|Parse Error|Failed to load' "$out/import.log" | head -40; echo "IMPORT FAILED"; exit 1; fi
-# The longest go first (nice): the controls, then whole matches, texts and moves, then everything short.
+# The controls get the processor first (nice), then whole matches, texts and moves: no shorter in all, but the controls stay far from their time limit.
 tools/screen.sh timeout 200 $G --path . --resolution 1600x900 --audio-driver Dummy -s tools/play_test.gd -- hero="${HERO:-carmela}" seed=3 enemy=normal quality=0 > "$out/controls.log" 2>&1 &
 for s in 1 5 9 13; do nice -n 5 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=$s quick=$((s == 13)) > "$out/match_$s.log" 2>&1 & done
 nice -n 5 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=${WILD:-1} quick=1 wild=1 > "$out/wild.log" 2>&1 &
@@ -46,7 +46,7 @@ grep -hE '^(yard|FAIL)' "$out/yard.log"; grep -q '^yard: PASS' "$out/yard.log" |
 for t in naples iquitos kinshasa; do grep -hE '^(PASS|FAIL)' "$out/overlap_$t.log" | sed "s/^/$t: /"; grep -q '^PASS' "$out/overlap_$t.log" || bad=1; done
 grep -hE '^(PASS|FAIL|     )' "$out/towns.log"; [ "$(grep -c '^PASS' "$out/towns.log")" = 3 ] || bad=1
 for t in naples iquitos kinshasa; do grep -hE '^(STROLL|DONE)' "$out/walk_$t.log" | sed "s/^/$t: /"; grep -q '^DONE' "$out/walk_$t.log" && ! grep -q '^STROLL' "$out/walk_$t.log" || { bad=1; echo "somebody got stuck on the way through $t"; }; done
-grep -h '^FAIL' "$out/steps.log" && bad=1; echo "a new player's first steps: $(grep -c '^PASS' "$out/steps.log") of 6"; [ "$(grep -c '^PASS' "$out/steps.log")" = 6 ] || bad=1
+grep -h '^FAIL' "$out/steps.log" && bad=1; echo "a new player's first steps: $(grep -c '^PASS' "$out/steps.log") of 9"; [ "$(grep -c '^PASS' "$out/steps.log")" = 9 ] || bad=1
 grep -h '^FAIL' "$out"/moves_?.log && bad=1; n=$(cat "$out"/moves_?.log | grep -c '^PASS'); echo "every hero does everything, drawn: $n of 30"; [ "$n" = 30 ] || bad=1
 grep -h '^BAD' "$out/power.log" && { bad=1; echo "a price or an upgrade in the shop makes no sense"; }; grep -q 'thermos' "$out/power.log" || bad=1
 if grep -lE 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log; then grep -hE -A4 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log | sort | uniq -c | sort -rn | head -20; bad=1; fi

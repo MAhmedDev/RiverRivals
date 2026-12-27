@@ -712,7 +712,7 @@ func _dodge() -> bool:
 	var t := world.t
 	if _dodge_charge():
 		return true
-	if world.shots.is_empty() and world.zones.is_empty() and world.scooters.is_empty():
+	if world.shots.is_empty() and world.zones.is_empty() and world.scooters.is_empty() and world.threats.is_empty():
 		return false
 	if me.casting() or me.stunned(t) or me.rooted(t) or me.dash_left > 0.0:
 		return false
@@ -756,6 +756,21 @@ func _dodge() -> bool:
 		if s.damage > me.hp * 0.2 or s.src.ability(s.slot).has("stun"):
 			if _dash_toward(me.pos + dir * 4.0):
 				return true
+	for th in world.threats:
+		if t - th.born < skill.react or not _notices(th.id):
+			continue
+		var out := th.way_out(me.pos, me.radius)
+		if out == Vector2.ZERO:
+			continue
+		var need := out.length() + 0.15
+		if not world.map.walkable(me.pos + out * (need / out.length())):
+			out = -out if th.shape == Threat.Shape.LANE else out.rotated(PI * 0.5)
+			need += th.wide if th.shape == Threat.Shape.LANE else 0.5
+		if _swing_first(need, th.at - t, th.src.ad * float(Threat.MOVES[th.src.key].hit)):
+			continue
+		if need / me.ms_now <= th.at - t + 0.1:
+			_sidestep(out.normalized() * (need + 0.15), need / me.ms_now)
+			return true
 	for z in world.zones:
 		if z.team == me.team or t - z.born < skill.react:
 			continue
@@ -1394,7 +1409,7 @@ func _consider_gank() -> void:
 		var theirs := world.enemies_of(me.team, f.pos, 12.0)
 		var odds: float = Fight.estimate(world, brain, mine, theirs, f.pos).margin
 		var cc := Fight.control(brain, me)
-		var s: float = 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(cc, 1.5) * 0.05 - travel * 0.016 - skill.gank
+		var s: float = 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(cc, 1.5) * 0.05 - travel * 0.016 - skill.gank + (0.06 if world.t + travel < me.lent_until else 0.0)
 		if s > bs:
 			bs = s
 			best = {"target": f, "score": s, "until": world.t + travel + 7.0}

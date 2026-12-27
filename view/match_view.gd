@@ -220,6 +220,7 @@ func _process(dt: float) -> void:
 	_sync_shots(alpha)
 	_sync_zones()
 	_sync_puddles()
+	_sync_threats()
 	_sync_cafes(dt)
 	_arrive()
 	_answer()
@@ -380,7 +381,7 @@ func _sync_units(alpha: float, dt: float) -> void:
 				views[u.id] = v
 				if u.kind == Unit.Kind.MINION and world.wave_no > 0 and world.t - (world.next_wave - World.WAVE_EVERY) < 0.25:
 					v.bake(bakery.mouth(u.team, u.lane))
-			v.stun = u.stunned(world.t) and not over
+			v.stun = (u.stunned(world.t) or u.dazed_until > world.t) and not over
 			v.party = 0 if world.winner < 0 or not over or u.kind == Unit.Kind.MONSTER else (1 if u.team == world.winner else -1)
 			var high := _aloft(u)
 			if u.inside == u and high > GONE and world.t > u.inside_until - 0.4 and v.rig:
@@ -614,6 +615,37 @@ func _sync_zones() -> void:
 			zone_views[id].queue_free()
 			zone_views.erase(id)
 
+var threat_views: Dictionary = {}
+
+## What an animal is about to do, in chalk: a ring, a lane or a wedge that is full at the moment it lands.
+func _sync_threats() -> void:
+	var live := {}
+	for th in world.threats:
+		live[th.id] = true
+		var n: MeshInstance3D = threat_views.get(th.id)
+		if n == null:
+			var c := Game.foe(Color(1.0, 0.35, 0.22))
+			match th.shape:
+				Threat.Shape.LANE: n = Awareness.strip(th.r, th.wide * 2.0, c)
+				Threat.Shape.WEDGE: n = Fx.disc_mesh(th.r, c, 0.16, 0.03, th.wide * 2.0, 1)
+				_: n = Fx.disc_mesh(th.r, c, 0.16, 0.03, 6.3, 1)
+			var mid := th.pos + (th.dir * th.r * 0.5 if th.shape == Threat.Shape.LANE else Vector2.ZERO)
+			n.position = Vector3(mid.x, 0.07, mid.y)
+			n.rotation.y = -th.dir.angle()
+			n.material_override.render_priority = 4      # over the floor the animal lives on
+			if th.shape != Threat.Shape.LANE:            # which is as red as the chalk: something dark goes underneath
+				var under := Fx.disc_mesh(th.r, Color(0.05, 0.04, 0.09), 0.62, 0.01, th.wide * 2.0 if th.shape == Threat.Shape.WEDGE else 6.3)
+				under.material_override.render_priority = 3
+				n.add_child(under)
+			add_child(n)
+			threat_views[th.id] = n
+		n.visible = shown(th.src)
+		n.material_override.set_shader_parameter("fill", clampf((world.t + acc - th.born) / (th.at - th.born), 0.0, 1.0))
+	for id: int in threat_views.keys():
+		if not live.has(id):
+			threat_views[id].queue_free()
+			threat_views.erase(id)
+
 var puddle_views: Dictionary = {}
 
 ## Where Señor Bufeo has been standing. It dries from the edge inwards.
@@ -801,6 +833,12 @@ func _consume_events() -> void:
 			"attack":
 				if shown(e.u) and views.has(e.u.id):
 					views[e.u.id].attack_anim()
+			"threat":
+				if shown(e.u) and views.has(e.u.id):
+					views[e.u.id].threat_anim(e.wind)
+			"landed":
+				if shown(e.u):
+					fx.dust(e.pos, minf(e.r, 2.6))
 			"cast":
 				if shown(e.u) and views.has(e.u.id):
 					var a: Dictionary = e.u.ability(e.slot)
@@ -1032,6 +1070,10 @@ func _consume_events() -> void:
 				delivery.news(e)
 			"taxi", "taxi_off":
 				taxi.news(e)
+			"lent":
+				if e.u == me:
+					hud.note({"gatto": "Hard blow: your next attack on a hero hurts more", "gabbiano": "Quick feet until you hit a hero", "granchio": "Firm grip: your next attack holds a hero"}[e.key], (Dens.HUE[e.key] as Color).lightened(0.3), 2.2)
+					hud.hints.tell("lent")
 			"coat", "coat_gone", "coat_sold", "brick":
 				coat_man.news(e)
 			"food", "food_lost", "food_in", "baking", "pizza", "pizza_gone":

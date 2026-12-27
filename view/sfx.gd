@@ -392,6 +392,13 @@ func hear(e: Dictionary) -> void:
 	var w: World = view.world
 	var me: Unit = view.me
 	match e.t:
+		"threat":
+			if view.shown(e.u):
+				var voice: String = {"gatto": "miao", "gabbiano": "squawk"}.get(e.u.key, "tower_hit")
+				_start(voice, e.u.pos, 0.7, 0.72, 3)
+		"landed":
+			if view.shown(e.u):
+				_start("mat_hide" if e.hurt > 0 else "minion_atk", e.pos, 0.9, 0.8, 2)
 		"attack":
 			var u: Unit = e.u
 			if not view.shown(u):

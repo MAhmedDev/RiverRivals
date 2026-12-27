@@ -15,6 +15,7 @@ const TEXT := {
 	"lotto": ["Numbers are being called", "Win the draw by standing at the table, on the bridge that is marked, with no rival beside you. Every number means something."],
 	"order": ["Somebody is hungry", "Pass your own Great Oven (B takes you home) and you carry a hot pizza. Bring it to the boat before they do. Fall, and they eat it."],
 	"food": ["Stolen goods", "The animals took food from the kitchens. It helps you while you carry it. Three pieces brought to your Great Oven (B takes you home) make a pizza that strengthens the whole team. If you fall, you drop them."],
+	"lent": ["Something to take along", "An animal you beat lends you something for 45 seconds. From the orange floor: your next attack on a hero hits harder. Blue: you are quick until you hit one. Red: your next attack holds them. So choose which comes last before you visit a street."],
 	"up": ["Rings round their feet", "Pale arcs are a shield: the shorter, the less is left of it. Orange thorns mean the next blow will be heavier. It pays to step back until they are gone."],
 	"coat": ["The man with the coat", "He sells one thing for 30% less than the shop, wherever you are, to whoever comes first. Stand in front of him and press T. He is on the small map while he is here, and he is not always honest."],}
 const SHOW := 9.0
@@ -75,4 +76,4 @@ func tick(dt: float) -> void:
 	if w.t > World.TAXI_FIRST and w.map.taxi_ways.any(func(c: Curve2D) -> bool: return c.sample_baked(0.0).distance_to(u.pos) < 5.0): tell("taxi")
 	for m in w.monsters:
 		if m.alive and (m.key == "siren" or m.key == "mountain"): tell(m.key)
-	if u.gold >= 1100.0 and not w.can_shop(u): tell("gold")
+	if u.gold >= 1100.0 and not w.can_shop(u) and not game.hud.steps._errand(): tell("gold")

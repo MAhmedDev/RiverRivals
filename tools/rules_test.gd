@@ -42,6 +42,8 @@ func _init() -> void:
 	_passives()
 	_cards()
 	_tricks()
+	_moves()
+	_lent()
 	_registered()
 	_steps()
 	_taxi()
@@ -1266,6 +1268,59 @@ func _tricks() -> void:
 	die.cd[1] = w.t + 9.0
 	ok("but does not wait for it", two._worth_now(0, die.ability(0), foe, 5.0))
 	w.dispose()
+
+## The animals announce a move of their own: it hits whoever stays, misses whoever leaves, and a miss costs the animal its balance.
+func _moves() -> void:
+	for key: String in ["gatto", "gabbiano", "granchio", "siren", "mountain"]:
+		for leaves in 2:
+			var w := World.new(3)
+			w.next_wave = INF
+			var u := w.add_hero("pasquale", 0)
+			w.recalc(u); u.max_hp = 9000.0; u.hp = 9000.0; u.armor = 0.0; u.mr = 0.0; u.hreg = 0.0
+			for c in w.camps: c.at = 0.0
+			while w.tick < 31: w.step()
+			var m: Unit = null
+			for x in w.monsters:
+				if x.key == key and m == null: m = x
+			u.pos = w.map.settle(m.pos + Vector2(m.radius + 1.0, 0.4)); u.prev = u.pos
+			m.target = u; m.strings = 2; m.atk_ready = 0.0; m.max_hp = 9000.0; m.hp = 9000.0
+			w._update_monster(m)
+			var th: Threat = w.threats[0] if not w.threats.is_empty() else null
+			var warned := th != null and th.at - w.t > 0.8 and th.hits(u.pos, u.radius)
+			var before := u.hp
+			if leaves and th: w.cmd_move(u, u.pos + th.way_out(u.pos, u.radius).normalized() * (th.way_out(u.pos, u.radius).length() + 0.6))
+			while w.threats.size() > 0: w.step()
+			var lost := before - u.hp
+			if not leaves:
+				ok("%s: warns, then hits whoever stays" % key, warned and absf(lost - m.ad * float(Threat.MOVES[key].hit)) < 1.0, "%.0f" % lost)
+			else:
+				var boss := key in ["siren", "mountain"]
+				var easy := w.damage(u, m, 100.0, "true", {})
+				ok("%s: walking away is enough" % key, lost == 0.0, "%.0f" % lost)
+				ok("%s: %s" % [key, "never dazed" if boss else "a miss makes it easier to hurt"], (m.dazed_until > w.t) != boss and (easy > 129.0) != boss, "%.0f" % easy)
+			w.dispose()
+
+## What the last animal lends whoever works the alleys, and only them.
+func _lent() -> void:
+	for key: String in World.LENT:
+		var d := _four("nunzia", "pasquale")
+		var w: World = d.w
+		for h: Unit in [d.me, d.pal]:
+			var m := w._new_unit(Unit.Kind.MONSTER, 2, h.pos + Vector2(0, 4))
+			m.key = key; m.max_hp = 10.0; m.hp = 10.0; m.camp = 0
+			h.role = "alleys" if h == d.me else "carry"
+			w.damage(h, m, 99.0, "true", {})
+		ok("%s lends something to whoever works the alleys, not to others" % key, d.me.lent == key and d.me.lent_until > w.t and d.pal.lent_until < w.t)
+		w.step()
+		var pace: float = d.me.ms_now / d.me.ms
+		d.foe.pos = d.me.pos + Vector2(1.2, 0)
+		var took := []
+		for i in 2:
+			d.foe.armor = 0.0; d.foe.max_hp = 5000.0; d.foe.hp = 5000.0; d.me.crit = 0.0
+			w._attack_hit(d.me, d.foe, 50.0, false, 0.0)
+			took.append(5000.0 - d.foe.hp)
+		var more: float = took[0] - took[1]
+		ok("%s: what it is good for, and only once" % World.LENT[key], {"gatto": absf(more - 129.0) < 1.0, "gabbiano": absf(pace - 1.12) < 0.01 and absf(more) < 1.0, "granchio": d.foe.rooted(w.t) and absf(more) < 1.0}[key] and d.me.lent_until < w.t, "%.0f more, pace %.2f" % [more, pace])
 
 ## What only one hero's body does really happens: once an early way out in the rig left six of them without it, and no still picture showed it.
 func _touches() -> void:

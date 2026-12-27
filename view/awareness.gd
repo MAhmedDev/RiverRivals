@@ -53,13 +53,17 @@ func _tells() -> void:
 		m.material_override.set_shader_parameter("fill", clampf(1.0 - (h.cast_end - w.t - game.acc) / maxf(0.01, a.cast), 0.0, 1.0))
 
 func _strip(a: Dictionary, c: Color) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	var pl := PlaneMesh.new()
 	var wide: float = a.width * 2.0 + 0.3
 	if a.get("count", 1) > 1:
 		wide = 2.0 * a.range * tan(deg_to_rad(a.spread * 0.5)) * 0.5      # a fan is shown as its average width
-	pl.size = Vector2(a.range, wide)
-	pl.subdivide_width = clampi(int(a.range * 2.0), 6, 60)
+	return strip(a.range, wide, c)
+
+## A lane in chalk, filling from one end to the other.
+static func strip(long: float, wide: float, c: Color) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(long, wide)
+	pl.subdivide_width = clampi(int(long * 2.0), 6, 60)
 	pl.subdivide_depth = 3
 	m.mesh = pl
 	m.extra_cull_margin = 4.0

@@ -844,12 +844,12 @@ func _step_card() -> void:
 	panel(r, Color(INK, 0.94 * a), Color(BRASS, a), false)
 	txt(r.position + Vector2(16, 27), l[0], 18, Color(0.55, 1.0, 0.62, a) if ok else Color(BRASS.lightened(0.25), a), 0, serif)
 	wrap_text(r.position + Vector2(16, 50), says, 316, 15, Color(PAPER, a * (0.55 if ok else 1.0)))
-	for i in 5:
+	for i in 5 if steps.errand == 0 else 0:
 		dot(r.position + Vector2(22 + i * 15, r.size.y - 18), 4.0, Color(0.55, 1.0, 0.62, a) if i < steps.at or (ok and i == steps.at) else (Color(BRASS, a) if i == steps.at else Color(0.30, 0.36, 0.55, a)))
 	if not ok:
 		var b := Rect2(r.end - Vector2(116, 33), Vector2(102, 23))
 		panels.append(b)
-		button(b, "I know this", steps.stop, false, 12)
+		button(b, "I know this", steps.know, false, 12)
 	if steps.place == Vector2.INF or ok or modal():
 		return
 	var m := map_rect.position + steps.place * map_rect.size / Vector2(GameMap.W, GameMap.H)

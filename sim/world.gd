@@ -87,6 +87,12 @@ const BAKING := 5.0             # from the third ingredient until it is on the t
 const SLICE := {"mozzarella": 0.05, "anchovies": 0.05, "clams": 0.02}       # per ingredient on the pizza: health, damage, pace
 const SLICE_HASTE := 6.0         # and what clams do for the wait between abilities
 const TASTE := 0.5               # what one in the bag gives the one who carries it, compared with one on the pizza
+## Whoever works the alleys takes a little of the last animal they beat along to the next street: how they arrive depends on where they come from.
+const LENT := {"gatto": "Hard blow", "gabbiano": "Quick feet", "granchio": "Firm grip"}
+const LENT_FOR := 45.0
+const LENT_BLOW := [30.0, 9.0]   # and for each level: on top of the next attack on a hero
+const LENT_PACE := 1.12          # until they hit a hero
+const LENT_HOLD := 0.7           # the next attack on a hero holds them so long
 const BOUNTY := {"gatto": 92.0, "gabbiano": 80.0, "granchio": 86.0}
 ## Timing rules, the same for the player and the bots.
 const EARLY := 0.30            # a key pressed this much too early still counts
@@ -112,6 +118,7 @@ var shots: Array[Shot] = []
 var zones: Array[Zone] = []
 var doors: Array[Door] = []
 var caps: Array[Cap] = []        # Merveille's, in the street
+var threats: Array[Threat] = []  # what the animals are about to do
 var cores: Array[Unit] = [null, null]
 var by_id: Dictionary = {}
 var lane_minions: Array = [[[], []], [[], []], [[], []]]   # [lane][team]
@@ -200,6 +207,7 @@ func dispose() -> void:
 	zones.clear()
 	doors.clear()
 	caps.clear()
+	threats.clear()
 	camps.clear()
 	by_id.clear()
 
@@ -828,6 +836,8 @@ func step() -> void:
 	for m in monsters:
 		if m.alive:
 			_update_monster(m)
+	if not threats.is_empty():
+		_update_threats()
 	for s in structures:
 		if s.alive:
 			_update_structure(s)
@@ -901,6 +911,8 @@ func _status(u: Unit) -> void:
 	u.ms_now = u.ms * (1.0 + haste) * (1.0 - slow)
 	if u.kind == Unit.Kind.HERO and map.wading(u.pos) and (not calm or _ferried(u)):
 		u.ms_now *= 1.15 if _ferried(u) else GameMap.WADE
+	if t < u.lent_until and u.lent == "gabbiano":
+		u.ms_now *= LENT_PACE
 	if u.kind == Unit.Kind.HERO and not u.uniques.is_empty():
 		if u.has_unique("doorstep") and t - u.last_combat > 5.0:
 			u.ms_now *= 1.10
@@ -1266,6 +1278,13 @@ func _attack_hit(u: Unit, v: Unit, dmg: float, crit: bool, extra: float) -> void
 	dmg += extra
 	var magic := 0.0
 	var twice := false
+	if t < u.lent_until and v.kind == Unit.Kind.HERO and u.lent != "gabbiano":
+		u.lent_until = -1.0
+		_trick(u, v, LENT[u.lent])
+		if u.lent == "gatto":
+			dmg += LENT_BLOW[0] + LENT_BLOW[1] * u.level
+		else:
+			add_effect(v, Unit.Fx.ROOT, LENT_HOLD, 1.0, u)
 	if u.kind == Unit.Kind.HERO:
 		match u.passive():
 			"third_hit":
@@ -2192,6 +2211,8 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				amount *= 1.14
 			if dst.kind == Unit.Kind.MONSTER and src.role == "alleys" and not info.has("smite"):
 				amount *= 1.7 if src.passive() == "regen" else 1.35      # animals listen to a donkey
+			if t < dst.dazed_until and not info.has("smite"):
+				amount *= Threat.EASY
 			if structure and not _minions_near(src.team, dst.pos, TOWER_RANGE + 1.0):
 				amount *= 0.35
 		elif src.kind == Unit.Kind.MINION:
@@ -2246,6 +2267,8 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				dst.hurt_by[src.id] = t
 				src.last_combat = t
 				src.last_hero_hit = t
+				if src.lent == "gabbiano":
+					src.lent_until = -1.0
 				src.dmg_heroes += amount
 				_call_for_help(src, dst)
 			if dst.has_unique("leftovers") and t >= dst.leftovers_ready and dst.hp < dst.max_hp * 0.40 and dst.hp > 0.0:
@@ -2608,6 +2631,10 @@ func _monster_down(killer: Unit, v: Unit) -> void:
 		emit({"t": "objective", "key": v.key, "team": team, "u": killer})
 	else:
 		if killer.kind == Unit.Kind.HERO:
+			if killer.role == "alleys":
+				killer.lent = v.key
+				killer.lent_until = t + LENT_FOR
+				emit({"t": "lent", "u": killer, "key": v.key})
 			var pay := v.bounty * (1.0 if killer.role == "alleys" else GUEST)
 			killer.cs += 3
 			_gain_gold(killer, pay)
@@ -3047,6 +3074,7 @@ func _update_camps() -> void:
 			m.ms = 3.6
 			m.sight = 0
 			m.vis_mask = 0
+			m.strings = 1                            # the second strike is already its own move
 			c.unit = m
 			monsters.append(m)
 			if m.key == "siren" or m.key == "mountain":
@@ -3056,6 +3084,9 @@ func _update_monster(m: Unit) -> void:
 	_status(m)
 	if not m.alive or m.stunned(t):
 		m.windup_target = null
+		m.busy_until = -1.0             # a stun ends its move as well
+		return
+	if t < m.busy_until or t < m.dazed_until:
 		return
 	if m.windup_target != null:
 		if t >= m.windup_end:
@@ -3081,12 +3112,87 @@ func _update_monster(m: Unit) -> void:
 		return
 	var to := m.target.pos - m.pos
 	var l := to.length()
-	if l <= attack_reach(m, m.target):
+	if m.strings >= Threat.EVERY - 1 and t >= m.atk_ready and l <= Threat.MOVES[m.key].from + m.target.radius:
+		m.strings = 0
+		_threaten(m, to / maxf(l, 0.01))
+	elif l <= attack_reach(m, m.target):
 		if t >= m.atk_ready:
+			m.strings += 1
 			_start_attack(m, m.target)
 	elif not m.rooted(t):
 		m.pos = map.settle(m.pos + to / l * m.ms_now * DT)
 		m.facing = to / l
+
+## An animal announces its own move.
+func _threaten(m: Unit, dir: Vector2) -> void:
+	var a: Dictionary = Threat.MOVES[m.key]
+	var who: Array[Unit] = [m.target]
+	if a.has("many"):
+		var near := heroes.filter(func(h: Unit) -> bool: return h.alive and h.inside == null and h != m.target and h.pos.distance_to(m.pos) < a.from + 1.0)
+		near.sort_custom(func(x: Unit, y: Unit) -> bool: return x.pos.distance_squared_to(m.pos) < y.pos.distance_squared_to(m.pos))
+		for h: Unit in near.slice(0, int(a.many) - 1):
+			who.append(h)
+	for v in who:
+		var th := Threat.new()
+		th.id = next_id
+		next_id += 1
+		th.src = m
+		th.shape = a.shape
+		th.dir = dir
+		th.r = a.r
+		th.wide = a.get("wide", 0.0)
+		th.pos = v.pos if a.shape == Threat.Shape.RING else m.pos
+		th.born = t
+		th.at = t + a.wind
+		th.from = m.pos
+		th.to = m.pos
+		if m.key == "gatto":
+			th.to = _open_way(m.pos, map.settle(th.pos))
+		elif m.key == "gabbiano":
+			th.to = _open_way(m.pos, m.pos + dir * th.r)
+		threats.append(th)
+	m.facing = dir
+	m.busy_until = t + a.wind + DT * 0.5
+	m.atk_ready = t + a.wind + 0.55
+	emit({"t": "threat", "u": m, "wind": a.wind})
+
+## As far from here to there as there is open ground.
+func _open_way(from: Vector2, to: Vector2) -> Vector2:
+	var out := from
+	var n := maxi(1, ceili(from.distance_to(to) / 0.4))
+	for i in range(1, n + 1):
+		var p := from.lerp(to, float(i) / n)
+		if map.room(p) < 0.4:
+			break
+		out = p
+	return out
+
+func _update_threats() -> void:
+	var over := false
+	for th in threats:
+		var m := th.src
+		if not m.alive or m.busy_until < 0.0:         # beaten or stunned before it came to that
+			th.at = -1.0
+			over = true
+			continue
+		if th.to != th.from and t > th.at - Threat.LEAP:
+			m.pos = th.from.lerp(th.to, clampf(1.0 - (th.at - t) / Threat.LEAP, 0.0, 1.0))
+		if t < th.at:
+			continue
+		over = true
+		var a: Dictionary = Threat.MOVES[m.key]
+		var hurt := 0
+		for h in heroes:
+			if h.alive and h.inside == null and th.hits(h.pos, h.radius) and damage(m, h, m.ad * a.hit, a.get("type", "phys"), {"threat": true}) > 0.0:
+				hurt += 1
+				if a.has("root") and h.alive:
+					add_effect(h, Unit.Fx.ROOT, a.root, 1.0, m)
+		if hurt == 0 and not a.has("many"):
+			m.dazed_until = t + Threat.DAZED
+		th.at = -1.0
+		emit({"t": "landed", "u": m, "pos": th.pos if a.shape == Threat.Shape.RING else m.pos, "r": th.r, "hurt": hurt})
+	if over:
+		threats = threats.filter(func(x: Threat) -> bool: return x.at > 0.0)
 
 func _update_structure(s: Unit) -> void:
 	if tick % 30 == 0 and s.kind == Unit.Kind.CORE and t - s.last_hurt > 8.0:

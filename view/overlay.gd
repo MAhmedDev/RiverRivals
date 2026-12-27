@@ -145,6 +145,8 @@ func _bars() -> void:
 					draw_rect(r.grow(1.5), Color(1, 0.95, 0.7), false, 1.5)   # one hit will finish it
 				if u.name != "" and u.kind == Unit.Kind.MONSTER:
 					txt(p - Vector2(0, 8), u.name, 13, PAPER, 1)
+				if u.dazed_until > hud.game.world.t:
+					txt(p - Vector2(0, 10), "DAZED", 13, Color(1.0, 0.90, 0.5), 1)
 				continue
 			p.y -= lift.get(u.id, 0.0)
 			var w2 := 86.0
@@ -183,6 +185,11 @@ func _bars() -> void:
 				txt(r2.position + Vector2(w2 * 0.5, -19), note, 12, Color(1, 0.9, 0.4), 1)
 			for i in u.bag.size():                             # what they carry: worth fighting for
 				_food(Vector2(r2.end.x + 12.0 + i * 17.0, r2.position.y + 6.0), 9.0, u.bag[i])
+			var lent := (u.lent_until - hud.game.world.t) / World.LENT_FOR
+			if lent > 0.0:                                     # and what the last animal lent them
+				var at := Vector2(r2.position.x - 34.0, r2.position.y + 7.0)
+				round_face(at, 12.0, hud.portraits.get(TownWords.model(hud.game.world.map.town, u.lent)), Color(0.10, 0.17, 0.33), Dens.HUE[u.lent].darkened(0.55))
+				draw_arc(at, 12.5, -PI * 0.5, -PI * 0.5 + TAU * lent, 24, Dens.HUE[u.lent], 2.5, true)
 			_bubble(u, r2.position + Vector2(w2 * 0.5, -20 if note == "" else -34))
 
 ## What a hero has just said, in a small paper bubble over the bar.

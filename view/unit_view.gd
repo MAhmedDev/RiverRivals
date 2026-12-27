@@ -24,6 +24,7 @@ var whirl := 0.0
 var hurt := 0.0
 var strike_time := 0.3
 var stun := false
+var leaps := -9.0            # when an animal in the air comes down
 var spot := Vector2.INF          # where the unit is drawn, on the ground
 var pace := Vector2.ZERO         # how fast it is drawn moving
 var dash_len := 0.0
@@ -162,6 +163,12 @@ func attack_anim() -> void:
 	if rig:
 		rig.attack(wind, 1.0 / maxf(0.1, unit.aspd_now))
 
+## An animal winds up for its own move; the cat and the gull leave the ground for the last part of it.
+func threat_anim(wind: float) -> void:
+	swing = 0.0
+	strike_time = wind
+	leaps = world.t + wind if unit.key in ["gatto", "gabbiano"] else -9.0
+
 func cast_anim(slot := 0, length := 0.25) -> void:
 	if rig:
 		if world and unit.casting() and unit.cast_end > world.t:
@@ -278,7 +285,7 @@ func mark(my_team: int) -> void:
 
 ## Friend and foe can see who has a shield up, how much of it is left, and who is about to hit harder.
 func _has_up() -> void:
-	var heavy := false
+	var heavy := world != null and world.t < unit.lent_until and unit.lent != "gabbiano"
 	for e in unit.effects:
 		heavy = heavy or e.kind == Unit.Fx.EMPOWER
 	has_up.visible = heavy or unit.shield > 1.0
@@ -449,6 +456,11 @@ func _sync_mob(alpha: float, dt: float) -> void:
 	hurt = maxf(0.0, hurt - dt * 6.0)
 	if baked != INF:
 		_fly(dt)
+	elif leaps > 0.0:
+		var up := (leaps - world.t) / Threat.LEAP
+		body.position.y = 1.3 * sin(PI * clampf(up, 0.0, 1.0))
+		if up < 0.0:
+			leaps = -9.0
 	swing = minf(1.0, swing + dt * (0.46 / strike_time if swing < 0.46 else 1.3))
 	mob.set_instance_shader_parameter("pose", Vector4(walk, stride, swing, fposmod(unit.id * 0.618, 1.0)))
 	mob.set_instance_shader_parameter("state", Vector4(hurt, 0, 1, 1 if stun else 0))

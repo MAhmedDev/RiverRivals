@@ -211,6 +211,7 @@ func _process(dt: float) -> void:
 			_consume_events()
 			if world.winner >= 0:
 				break
+	_look_around()
 	_held_mouse()
 	var alpha := clampf(acc / World.DT, 0.0, 1.0)
 	_lap("sim")
@@ -340,6 +341,35 @@ func swap(key: String) -> void:
 	if views.has(old.id):
 		views[old.id].queue_free()
 		views.erase(old.id)
+
+## Does the other side see me, as far as I can know? 0: on the street, where everybody does. 1: nobody in view does. 2: somebody does.
+## Someone hidden who is looking at me does not count: the eye must not give away an ambush.
+var watched := 0
+var _watch_at := -1.0
+var _shut_at := 0.0
+
+func _look_around() -> void:
+	if me == null or not me.alive or me.boat >= 0 or world.t < _watch_at and world.t > _watch_at - 1.0:
+		if me == null or not me.alive or me.boat >= 0:
+			watched = 0
+		return
+	_watch_at = world.t + 0.12
+	if not world._off_the_street(me.pos):
+		watched = 0
+		return
+	var seen := false
+	if world.sees(1 - my_team, me):
+		var eyes: Array[Unit] = []
+		for l: Array in [world.heroes, world.minions, world.structures]:
+			for u: Unit in l:
+				if u.alive and u.team == 1 - my_team and u.pos.distance_squared_to(me.pos) < u.sight * u.sight and shown(u):
+					eyes.append(u)
+		seen = world.point_visible(1 - my_team, me.pos, eyes)
+	if seen:
+		watched = 2
+		_shut_at = world.t + 0.5             # does not blink when one passes a doorway
+	elif world.t > _shut_at or watched == 0:
+		watched = 1
 
 func shown(u: Unit) -> bool:
 	return me == null or (world.sees(my_team, u) and not (in_the_dark() and u.team != my_team and u.pos.distance_to(me.pos) > World.DIM + u.radius))

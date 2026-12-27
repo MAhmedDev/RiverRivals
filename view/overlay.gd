@@ -190,7 +190,35 @@ func _bars() -> void:
 				var at := Vector2(r2.position.x - 34.0, r2.position.y + 7.0)
 				round_face(at, 12.0, hud.portraits.get(TownWords.model(hud.game.world.map.town, u.lent)), Color(0.10, 0.17, 0.33), Dens.HUE[u.lent].darkened(0.55))
 				draw_arc(at, 12.5, -PI * 0.5, -PI * 0.5 + TAU * lent, 24, Dens.HUE[u.lent], 2.5, true)
+			if u == hud.game.me and hud.game.watched > 0:
+				_eye(Vector2(r2.position.x - (34.0 if lent <= 0.0 else 62.0), r2.position.y + 7.0), hud.game.watched == 2)
 			_bubble(u, r2.position + Vector2(w2 * 0.5, -20 if note == "" else -34))
+
+## Beside my own bar while I am off the street: open when the other side sees me, shut when nobody in view does.
+var _lid := 0.0
+func _eye(p: Vector2, open: bool) -> void:
+	_lid = move_toward(_lid, 1.0 if open else 0.0, get_process_delta_time() * 9.0)
+	dot(p, 13.0, Color(0.08, 0.08, 0.12, 0.88))
+	var ink := Color(0.62, 0.66, 0.74).lerp(Color(1.0, 0.86, 0.40), _lid)
+	var up := PackedVector2Array()
+	var low := PackedVector2Array()
+	for i in 13:
+		var x := i / 6.0 - 1.0
+		var arch := (1.0 - x * x) * 5.6
+		up.append(p + Vector2(x * 9.0, lerpf(arch * 0.55, -arch, _lid)))
+		low.append(p + Vector2(x * 9.0, lerpf(arch * 0.55, arch, _lid)))
+	if _lid > 0.3:
+		var white := up.duplicate()
+		for i in range(11, 0, -1):
+			white.append(low[i])
+		draw_colored_polygon(white, Color(0.98, 0.95, 0.87))
+		dot(p, 3.6 * _lid, Color(0.10, 0.12, 0.20))
+	draw_polyline(up, ink, 2.0, true)
+	draw_polyline(low, ink, 2.0, true)
+	if _lid < 0.3:                      # lashes
+		for x: float in [-0.6, 0.0, 0.6]:
+			var a := p + Vector2(x * 9.0, (1.0 - x * x) * 3.1)
+			draw_line(a, a + Vector2(x * 3.5, 3.6), ink, 1.8, true)
 
 ## What a hero has just said, in a small paper bubble over the bar.
 func _bubble(u: Unit, p: Vector2) -> void:

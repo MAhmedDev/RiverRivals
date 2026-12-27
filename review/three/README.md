@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The eye beside your own bar**: nobody in view sees you, somebody does, and on the street
+
+![Eye](eye.jpg)
+
 **The crab's floor and its warning**: before, after, and by night
 
 ![Crab](crab_floor.jpg)

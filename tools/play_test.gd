@@ -210,6 +210,42 @@ func _hands(g: MatchView, me: Unit, w: World) -> void:
 	w.recalc(foe)
 	foe.hp = foe.max_hp
 
+## The eye beside one's own bar: shut, open when a rival in view sees us, silent about one we cannot see, gone on the street.
+func _eye(g: MatchView, me: Unit, w: World) -> void:
+	var foe: Unit = w.heroes.filter(func(h: Unit) -> bool: return h.team != me.team and h.alive)[0]
+	var was := foe.pos
+	var from := me.pos
+	var spot := Vector2.INF
+	var there := Vector2.INF
+	for x in range(50, 110, 2):
+		for y in range(26, 74, 2):
+			var p := Vector2(x + 0.37, y + 0.21)
+			if spot == Vector2.INF and w.map.walkable(p) and w._off_the_street(p) and w.map.reed_at(p) == 0 and w.enemies_of(me.team, p, 16.0, false).is_empty():
+				for i in 24:
+					var q := p + Vector2.from_angle(TAU * i / 24.0 + 0.1) * 5.5
+					if w.map.walkable(q) and w.map.clear_line(p, q):
+						there = q
+						spot = p
+	var look := func(here: Vector2, at: Vector2, hidden: bool) -> int:
+		me.pos = here
+		me.prev = here
+		foe.pos = at
+		foe.prev = at
+		foe.unseen = hidden
+		w._update_vision(0)
+		w._update_vision(1)
+		g._watch_at = -1.0
+		g._shut_at = 0.0
+		g._look_around()
+		return g.watched
+	var got := [look.call(spot, was, false), look.call(spot, there, false), look.call(spot, there, true)]
+	check("the eye: shut, open, and silent about somebody hidden", got == [1, 2, 1] and spot != Vector2.INF, str(got))
+	foe.unseen = false
+	check("no eye on the street", look.call(w.map.lane_point(1, 45.0), was, false) == 0)
+	me.pos = from
+	me.prev = from
+	g._watch_at = -1.0
+
 func _run() -> void:
 	root.disable_3d = not "draw=1" in OS.get_cmdline_user_args()      # these check input and rules; draw=1 brings the picture back
 	while main.match_view == null or main.match_view.hud == null or main.match_view.cam == null:
@@ -259,6 +295,7 @@ func _run() -> void:
 	await key(KEY_D)
 	check("D blinks", me.pos.distance_to(before) > 2.5, "%.1f units, from %s aimed at %s, now %s, cooldown %.0f, casting %s, order %d" % [me.pos.distance_to(before), before, aimed, me.pos, me.cd[4] - w.t, me.casting(), me.order])
 	await _hands(g, me, w)
+	await _eye(g, me, w)
 	# Drop next to the enemy wave and attack-move into it.
 	w.gate_open[0][0] = false
 	while w.t < 45.0:

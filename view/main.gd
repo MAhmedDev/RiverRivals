@@ -523,6 +523,16 @@ func _seek(w: World, what: String) -> Vector2:
 			w.step()
 			if match_view.me.below and w.wells[0].until - w.t < float(opts.get("left", "1.5")): break
 		return match_view.me.pos.lerp(w.wells[0].ends[1], 0.4)
+	if what == "birds" and not w.flocks.is_empty():     # until=birds: a rival walks through the birds of the north alley, twelve metres from us; flock=2 says which
+		match_view.hud.shop_open = false
+		var f: Dictionary = w.flocks[int(opts.get("flock", "4"))]
+		match_view.me.pos = w.map.settle(f.pos + Vector2(-12, 4))
+		match_view.me.prev = match_view.me.pos
+		var foe: Unit = w.heroes.filter(func(u: Unit) -> bool: return u.team != match_view.me.team)[0]
+		foe.pos = f.pos
+		foe.prev = f.pos
+		while not f.away or w.t < f.up + 0.8: w.step()
+		return f.pos
 	if what == "watch" and not w.wells.is_empty():      # until=watch: the grandmother by the north lid is on our side, a rival sneaks past her, and the lid opens for one of us
 		match_view.hud.shop_open = false
 		for c: Dictionary in w.camps: c.at = 0.0

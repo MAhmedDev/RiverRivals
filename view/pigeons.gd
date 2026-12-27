@@ -10,14 +10,14 @@ const PLUMAGE := {
 	"kinshasa": [Color(0.06, 0.06, 0.09), Color(0.90, 0.88, 0.83), Color(0.05, 0.05, 0.07), Color(0.06, 0.06, 0.07), Color(0.05, 0.05, 0.07), Color(0.07, 0.07, 0.10), Color(0.04, 0.04, 0.06)]}
 var game: MatchView
 var mms: Array[MultiMesh] = []          # one for each flock, so that those out of sight cost nothing
-var flocks: Array[Dictionary] = []      # {pos, t: seconds since they left or came back, away, from}
+var flocks: Array[Dictionary] = []      # {pos, since: when they left or came back, by the match clock, t: seconds since then, away, from}
 var birds: Array[Dictionary] = []       # {at, turn, seed, size}
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	for f in game.world.flocks:
-		flocks.append({"pos": f.pos, "t": 99.0, "away": false, "from": Vector2.RIGHT})
+		flocks.append({"pos": f.pos, "t": 99.0, "since": -99.0, "away": false, "from": Vector2.RIGHT})
 	var bird := _bird()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://view/pigeon.gdshader")
@@ -43,15 +43,16 @@ func _ready() -> void:
 	for i in flocks.size():
 		_place(i)
 
-func _process(dt: float) -> void:
+func _process(_dt: float) -> void:
 	for i in mini(flocks.size(), game.world.flocks.size()):
 		var f := flocks[i]
 		var true_: Dictionary = game.world.flocks[i]
 		var flying: bool = f.t < RISE
-		f.t += dt
+		f.t = game.world.t - f.since
 		if f.away != true_.away and (f.away or game.me == null or true_.team == game.my_team or true_.told[game.my_team] or game._seen(f.pos)):
 			f.away = true_.away
-			f.t = 99.0 if f.away and game.world.t - true_.up > 1.0 else 0.0         # come upon later, the place is simply empty
+			f.since = true_.up if f.away else game.world.t
+			f.t = game.world.t - f.since         # come upon later, the place is simply empty
 			f.from = true_.from
 			_place(i)
 		elif flying or f.t < RISE:

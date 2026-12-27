@@ -198,6 +198,9 @@ func _init(seed_value: int = 1, shared_map: GameMap = null) -> void:
 	for pair in map.basket_houses.size():
 		for side in 2:
 			watch.append({"pos": basket_spot(pair, side), "team": -1, "until": 0.0, "told": {}})
+	for p: Vector2 in Towns.DB[map.town].get("flocks", []):
+		for side in 2:
+			flocks.append({"pos": map.settle(p if side == 0 else GameMap.mirror(p)), "away": false, "up": -99.0, "team": -1, "told": [false, false], "from": Vector2.RIGHT})
 	for pair: Array in map.wells:
 		wells.append({"ends": [map.settle(pair[0]), map.settle(pair[1])], "who": null, "at": 0, "to": 0, "until": 0.0, "out": -9.0, "ready": WELL_FIRST, "board": 0.0, "next": null})
 	for line in map.taxi_ways.size():
@@ -855,6 +858,7 @@ func step() -> void:
 		_update_order()
 		_update_baskets()
 		_update_watch()
+		_update_flocks()
 		_update_eel()
 		_update_food()
 		_update_coat()
@@ -3676,6 +3680,41 @@ func _update_watch() -> void:
 				emit({"t": "called_out", "i": i, "u": h, "team": x.team, "pos": h.pos})
 			x.told[h.id] = t
 
+## Birds in the alleys. Whoever walks through them puts them up, and both sides see them over the roofs, though not who it was. So does
+## whatever is thrown among them. One can walk round them, or pass underneath.
+const FLOCK_R := 2.3
+const FLOCK_BACK := 20.0
+const FLOCK_CALM := 6.0
+const FLOCK_TOLD := 30.0           # somebody of that side has to be this near, or nobody looks up
+var flocks: Array[Dictionary] = []      # {pos, away, up: when they last flew, team: who did it, told: which side noticed, from: the way they go}
+
+func _update_flocks() -> void:
+	for i in flocks.size():
+		var f: Dictionary = flocks[i]
+		if f.away:
+			if t - f.up > FLOCK_BACK and not _stirs(f.pos, FLOCK_CALM).has("team"):
+				f.away = false
+			continue
+		var who := _stirs(f.pos, FLOCK_R)
+		if who.has("team"):
+			f.merge({"away": true, "up": t, "team": who.team, "from": (f.pos - who.pos).normalized() if f.pos.distance_to(who.pos) > 0.1 else Vector2.RIGHT}, true)
+			for side in 2:
+				f.told[side] = heroes.any(func(h: Unit) -> bool: return h.team == side and h.alive and h.pos.distance_to(f.pos) < FLOCK_TOLD)
+			emit({"t": "flock", "i": i, "pos": f.pos, "team": f.team, "u": who.u})
+
+## The first hero, or thing thrown by one, this close to p: {team, pos, u}.
+func _stirs(p: Vector2, r: float) -> Dictionary:
+	for h in heroes:
+		if h.alive and h.inside == null and h.pos.distance_to(p) < r:
+			return {"team": h.team, "pos": h.pos, "u": h}
+	for s in shots:
+		if not s.dead and s.homing == null and s.pos.distance_to(p) < 1.5:
+			return {"team": s.team, "pos": s.pos, "u": null}
+	for z in zones:
+		if not z.dead and z.pos.distance_to(p) < z.radius:
+			return {"team": z.team, "pos": z.pos, "u": null}
+	return {}
+
 func _watched(x: Dictionary, p: Vector2) -> bool:
 	return p.distance_to(x.pos) < WATCH_SIGHT and map.built_over(x.pos, p) < WATCH_OVER
 
@@ -3699,29 +3738,40 @@ var _views := {}
 
 ## Whether a rival grandmother would call out whoever walks from a along this way. Her towel hangs there for all to see.
 func overlooked(team: int, a: Vector2, way: PackedVector2Array) -> bool:
+	return _crosses(a, way, _shy(team))
+
+## The square metres a visitor of this side does better without: what rival grandmothers see, and birds that sit near where they are going.
+func _shy(team: int, near := Vector2.INF) -> Dictionary:
+	var out := {}
 	for k in watch.size():
-		if watch[k].team != 1 - team:
-			continue
-		var view := _in_her_view(k)
-		var from := a
-		for to in way:
-			var n := maxi(1, ceili(from.distance_to(to) * 1.5))
-			for i in range(1, n + 1):
-				if view.has(Vector2i(from.lerp(to, float(i) / n))):
-					return true
-			from = to
+		if watch[k].team == 1 - team:
+			out.merge(_in_her_view(k))
+	for f in flocks:
+		if not f.away and near != Vector2.INF and f.pos.distance_to(near) < FLOCK_TOLD:
+			for y in range(-3, 4):
+				for x in range(-3, 4):
+					var c := Vector2i(f.pos) + Vector2i(x, y)
+					if (Vector2(c) + Vector2(0.5, 0.5)).distance_to(f.pos) < FLOCK_R + 0.6:
+						out[c] = true
+	return out
+
+func _crosses(a: Vector2, way: PackedVector2Array, shy: Dictionary) -> bool:
+	var from := a
+	for to in way:
+		var n := maxi(1, ceili(from.distance_to(to) * 1.5))
+		for i in range(1, n + 1):
+			if shy.has(Vector2i(from.lerp(to, float(i) / n))):
+				return true
+		from = to
 	return false
 
-## Whether u would be called out on the way to p, and the way round, corner by corner, if there is one less than `extra` metres longer.
+## Whether u would be called out, or put up birds, on the way to p, and the way round, corner by corner, if there is one less than `extra` metres longer.
 func quiet_way(u: Unit, p: Vector2, extra := 14.0) -> Dictionary:
-	var shy := {}
-	for k in watch.size():
-		if watch[k].team == 1 - u.team:
-			shy.merge(_in_her_view(k))
+	var shy := _shy(u.team, p)
 	if shy.is_empty():
 		return {"seen": false, "way": PackedVector2Array()}
 	var plain := map.find_path(u.team, u.pos, p, true)
-	if not overlooked(u.team, u.pos, plain):
+	if not _crosses(u.pos, plain, shy):
 		return {"seen": false, "way": PackedVector2Array()}
 	var raw := map.path_around(u.team, u.pos, p, shy)
 	var out := PackedVector2Array()
@@ -3729,12 +3779,12 @@ func quiet_way(u: Unit, p: Vector2, extra := 14.0) -> Dictionary:
 	var i := 0
 	while i < raw.size():
 		var j := mini(i + 24, raw.size() - 1)
-		while j > i and not (map.open_way(u.team, from, raw[j]) and not overlooked(u.team, from, [raw[j]])):
+		while j > i and not (map.open_way(u.team, from, raw[j]) and not _crosses(from, [raw[j]], shy)):
 			j = maxi(i, j - 3)
 		out.append(raw[j])
 		from = raw[j]
 		i = j + 1
-	if out.is_empty() or overlooked(u.team, u.pos, out) or GameMap.way_long(u.pos, out) > GameMap.way_long(u.pos, plain) + extra:
+	if out.is_empty() or _crosses(u.pos, out, shy) or GameMap.way_long(u.pos, out) > GameMap.way_long(u.pos, plain) + extra:
 		return {"seen": true, "way": PackedVector2Array()}
 	return {"seen": true, "way": out}
 

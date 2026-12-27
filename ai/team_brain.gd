@@ -110,6 +110,30 @@ func threat(p: Vector2, horizon := 3.0) -> float:
 				sum += clampf((reach + 8.0) / (roam + reach), 0.12, 0.8)
 	return sum
 
+## Birds went up and it was none of us. Who could be there? Their alleys player first, or whoever was last seen nearest. It is a guess, and
+## a stone thrown among them is taken for a visitor too.
+var birds_at := {}
+func _birds() -> void:
+	for i in world.flocks.size():
+		var f: Dictionary = world.flocks[i]
+		if f.up <= float(birds_at.get(i, -99.0)):
+			continue
+		birds_at[i] = f.up
+		if f.team == team or not f.told[team]:
+			continue
+		var who: Unit = null
+		var least := INF
+		for h in _living_foes():
+			var age := unseen_for(h)
+			var far := last_pos(h).distance_to(f.pos)
+			if age < 1.0 or far > h.ms * age * 1.2 + 8.0:
+				continue
+			if far - (40.0 if h.role == "alleys" else 0.0) < least:
+				least = far - (40.0 if h.role == "alleys" else 0.0)
+				who = h
+		if who:
+			seen[who.id] = {"pos": f.pos, "t": f.up, "hp": last_hp(who)}
+
 func _observe() -> void:
 	var t := world.t
 	for h in world.heroes:
@@ -129,6 +153,7 @@ func _observe() -> void:
 			if b.me.alive and b.me.pos.distance_to(p.pos) < 8.0 and world.map.clear_line(b.me.pos, p.pos):
 				seen[who.id] = {"pos": p.pos, "t": p.born, "hp": seen[who.id].hp if seen.has(who.id) else who.max_hp}
 				break
+	_birds()
 	for i in world.camps.size():
 		var c := world.camps[i]
 		for h in world.heroes:

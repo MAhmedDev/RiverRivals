@@ -84,12 +84,16 @@ func _initialize() -> void:
 			for c in g.get_children():
 				if c is Pigeons:
 					flock = c
-			g.zoom = 15.0
-			var f: Dictionary = flock.flocks[int(o.get("flock", "0"))]
+			g.zoom = float(o.get("zoom", "15"))
+			var f: Dictionary = w.flocks[int(o.get("flock", "0"))]
+			g.hud.shop_open = false
+			if g.me:                             # near enough to notice, too far to see who it was
+				g.me.pos = w.map.settle(f.pos + Vector2(-13, 5))
+				g.me.prev = g.me.pos
 			g.focus = f.pos
 			await _shot(0.5, "%s/birds0.png" % o.out)
-			f.away = true
-			f.t = 0.0
+			f.merge({"away": true, "up": w.t, "from": Vector2(0.6, -0.8), "told": [true, true], "team": 1}, true)
+			w.emit({"t": "flock", "i": int(o.get("flock", "0")), "pos": f.pos, "team": 1, "u": null})
 			await _on(0.8, "%s/birds1.png" % o.out)
 		"ride":                                  # Nunzia's Wheelie, early and late in the dash
 			for u in w.heroes:

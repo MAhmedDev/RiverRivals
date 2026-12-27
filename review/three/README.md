@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Birds that give you away**: sitting, and put up by a rival nobody sees (the mark on the map as well); Naples, Iquitos, Kinshasa
+
+![Birds](birds.jpg)
+
 **The cat of the alleys**: before and after from the match camera; before, asleep, awake; and the others that now stand at an angle
 
 ![The cat](cat.jpg)

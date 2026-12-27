@@ -31,6 +31,7 @@ var delivery: Delivery
 var taxi: Taxi
 var wells: Wells
 var panaro: Panaro
+var pigeons: Pigeons
 var weather: Weather
 var tally := {"coffee": {}, "basket": {}, "paid": {}, "bonk": {}, "lotto": {}, "order": {}}      # hero id -> how often, for the prizes at the end
 var neighbours: Neighbours
@@ -135,7 +136,7 @@ func _ready() -> void:
 	coat_man = CoatMan.new()
 	coat_man.game = self
 	add_child(coat_man)
-	var pigeons := Pigeons.new()
+	pigeons = Pigeons.new()
 	pigeons.game = self
 	add_child(pigeons)
 	aim_ring = Fx.disc_mesh(1.0, Color(0.7, 0.9, 1.0, 0.55), 0.03, 0.012)
@@ -1168,6 +1169,8 @@ func _consume_events() -> void:
 				coat_man.news(e)
 			"food", "food_lost", "food_in", "baking", "pizza", "pizza_gone":
 				larder.news(e)
+			"flock":
+				pigeons.news(e)
 			"basket_down", "basket_taken", "called_out":
 				if e.t == "basket_taken":
 					_count("basket", e.u)

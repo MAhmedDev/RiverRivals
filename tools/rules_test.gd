@@ -54,6 +54,7 @@ func _init() -> void:
 	_steps()
 	_taxi()
 	_wells()
+	_flocks()
 	_watch()
 	_wade()
 	_hunt()
@@ -359,6 +360,41 @@ func _wells() -> void:
 	for i in 90: w.step()
 	ok("and then the pair rests", not h.below and w.wells[0].ready > w.t)
 	w.dispose()
+
+## Birds in the alleys: whoever walks through them is given away, not who it is, and one can go round.
+func _flocks() -> void:
+	for town: String in Towns.DB:
+		var map := GameMap.new(town)
+		var w := World.new(5, map)
+		var h := w.add_hero("carmela", 0)
+		var foe := w.add_hero("gennaro", 1)
+		var there := w.flocks.size() >= 8
+		var room := 0
+		for f in w.flocks:
+			there = there and map.walkable(f.pos) and w._off_the_street(f.pos) and not map.wading(f.pos)
+			for k in 24:                            # from one side to the other without touching them
+				var a := map.settle(f.pos + Vector2.from_angle(k * TAU / 24.0) * 6.0)
+				var b := map.settle(f.pos - Vector2.from_angle(k * TAU / 24.0) * 6.0)
+				h.pos = a
+				if w.quiet_way(h, b).way.size() > 0:
+					room += 1
+					break
+		ok("%s: birds sit in the alleys" % town, there, "%d flocks" % w.flocks.size())
+		ok("%s: and most of them can be walked round" % town, room >= w.flocks.size() * 0.7, "%d of %d" % [room, w.flocks.size()])
+		var f: Dictionary = w.flocks[0]
+		h.pos = map.settle(f.pos + Vector2(8, 0)); h.prev = h.pos
+		foe.pos = map.fountain[1]; foe.prev = foe.pos
+		w.events.clear()
+		for i in 12: w.step()
+		var calm: bool = not f.away
+		h.pos = f.pos; h.prev = h.pos
+		for i in 12: w.step()
+		var e := w.events.filter(func(x: Dictionary) -> bool: return x.t == "flock")
+		ok("%s: they fly from whoever walks through, once, and nobody far away notices" % town, calm and f.away and e.size() == 1 and f.told[0] and not f.told[1])
+		h.pos = map.fountain[0]; h.prev = h.pos
+		while w.t < f.up + World.FLOCK_BACK + 0.5: w.step()
+		ok("%s: and come back when it is quiet" % town, not f.away)
+		w.dispose()
 
 ## Whoever takes the basket has the grandmother on their side: she sees her corner for them and calls out who sneaks past, once.
 func _watch() -> void:

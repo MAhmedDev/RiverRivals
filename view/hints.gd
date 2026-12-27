@@ -18,6 +18,7 @@ const TEXT := {
 	"food": ["Stolen goods", "The animals took food from the kitchens. It helps you while you carry it. Three pieces brought to your Great Oven (B takes you home) make a pizza that strengthens the whole team. If you fall, you drop them."],
 	"eel": ["The capitone got away", "A big eel was meant for the Christmas table and lives in the canal now. It harms nobody, but swims off in bursts, faster than you wade. Catch it at the end of its water, or drive it towards a friend. For a minute your side is slippery: water does not slow you, so come out of the canal behind somebody."],
 	"prints": ["Wet footprints", "Whoever comes out of the water leaves wet prints for a few seconds, you as well. They dry quickly: fresh ones mean somebody is very near. Look which way the toes point."],
+	"birds": ["Do not wake the birds", "Whoever walks through them puts them up, and rivals nearby see that over the roofs, though not who it was. Walk round them. A shot among them does it too. And when they go up and none of you is there: look out."],
 	"well": ["The city under the city", "Two lids on each side of the canal lead down to the old cisterns. Click one: you come up at the other, unseen, on the far side of the middle street. But there the lid rattles before you do. Not with a fresh wound."],
 	"nap": ["Let it sleep, or not", "Animals keep hours. By day those on the orange floors doze in the sun, after sunset those on the blue ones sleep. The first blow against a sleeping one takes an extra eighth of its health: so begin with them."],
 	"eye": ["Have they seen you?", "Off the street an eye stands beside your bar. Open: a rival, a kitchen hand, an oven or a coffee bar in view can see you, and they have time to go home. Shut: none that you know of. Come round a corner and you are upon them before it opens."],
@@ -75,6 +76,8 @@ func tick(dt: float) -> void:
 		for x in w.wells:
 			if minf(u.pos.distance_to(x.ends[0]), u.pos.distance_to(x.ends[1])) < 7.0: tell("well")
 	if game.watched == 2 and w.t > 60.0: tell("eye")
+	for f in w.flocks:
+		if not f.away and w.t > 60.0 and u.pos.distance_squared_to(f.pos) < 64.0: tell("birds")
 	for p in w.prints:
 		if p.u.team != u.team and p.pos.distance_squared_to(u.pos) < 49.0 and not w.sees(u.team, p.u): tell("prints")
 	for s in w.structures:

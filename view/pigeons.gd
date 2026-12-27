@@ -1,35 +1,23 @@
 class_name Pigeons extends Node3D
-## Flocks in the squares. They fly up when somebody walks through them and drift back when it is quiet. Only for show, and fair: they
-## take no notice of anyone the player cannot see.
-const FLOCKS := 14
-const BIRDS := 8
-const STARTLE := 2.6
-const AWAY := 14.0             # seconds before they think of coming back
+## The birds of the alleys, see World.flocks: pigeons in Naples, parakeets in Iquitos, pied crows in Kinshasa. They go up from whoever walks
+## through them and drift back when it is quiet. A flock nobody of ours was near enough to notice still sits there, as far as we know.
+const BIRDS := 13
 const RISE := 2.4              # seconds of flight that are drawn, out and back
+## Body, neck, head, beak, tail, wing, tip of the wing
+const PLUMAGE := {
+	"naples": [Color(0.36, 0.40, 0.47), Color(0.12, 0.34, 0.30), Color(0.30, 0.34, 0.42), Color(0.85, 0.50, 0.30), Color(0.20, 0.22, 0.28), Color(0.62, 0.65, 0.70), Color(0.18, 0.19, 0.24)],
+	"iquitos": [Color(0.22, 0.52, 0.12), Color(0.26, 0.56, 0.14), Color(0.24, 0.54, 0.13), Color(0.85, 0.66, 0.40), Color(0.12, 0.36, 0.12), Color(0.92, 0.78, 0.22), Color(0.12, 0.38, 0.20)],
+	"kinshasa": [Color(0.06, 0.06, 0.09), Color(0.90, 0.88, 0.83), Color(0.05, 0.05, 0.07), Color(0.06, 0.06, 0.07), Color(0.05, 0.05, 0.07), Color(0.07, 0.07, 0.10), Color(0.04, 0.04, 0.06)]}
 var game: MatchView
 var mms: Array[MultiMesh] = []          # one for each flock, so that those out of sight cost nothing
 var flocks: Array[Dictionary] = []      # {pos, t: seconds since they left or came back, away, from}
 var birds: Array[Dictionary] = []       # {at, turn, seed, size}
-var _look := 0.0
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
-	var map := game.world.map
-	var tries := 0
-	while flocks.size() < FLOCKS and tries < 4000:
-		tries += 1
-		var p := Vector2(rng.randf_range(18, 142), rng.randf_range(8, 92))
-		var ok := map.walkable(p) and map.reed_at(p) == 0 and map.water[map.cell(p)] == 0
-		for i in 8:
-			var q := p + Vector2.from_angle(i * TAU / 8.0) * 1.9
-			ok = ok and map.walkable(q) and map.water[map.cell(q)] == 0
-		for f in flocks:
-			ok = ok and f.pos.distance_to(p) > 15.0
-		for s in game.world.structures:
-			ok = ok and s.pos.distance_to(p) > 7.0
-		if ok:
-			flocks.append({"pos": p, "t": 99.0, "away": false, "from": Vector2.RIGHT})
+	for f in game.world.flocks:
+		flocks.append({"pos": f.pos, "t": 99.0, "away": false, "from": Vector2.RIGHT})
 	var bird := _bird()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://view/pigeon.gdshader")
@@ -56,34 +44,28 @@ func _ready() -> void:
 		_place(i)
 
 func _process(dt: float) -> void:
-	_look -= dt
-	var check := _look <= 0.0
-	if check:
-		_look = 0.1
-	for i in flocks.size():
+	for i in mini(flocks.size(), game.world.flocks.size()):
 		var f := flocks[i]
+		var true_: Dictionary = game.world.flocks[i]
 		var flying: bool = f.t < RISE
 		f.t += dt
-		if check and not flying:
-			var near := _who(f.pos, STARTLE if not f.away else 6.0)
-			if not f.away and near != null:
-				f.away = true
-				f.t = 0.0
-				f.from = (f.pos - near.pos).normalized() if f.pos != near.pos else Vector2.RIGHT
-				if game._seen(f.pos):
-					game.sfx.at("flutter", f.pos, 0.5)
-			elif f.away and f.t > AWAY and near == null:
-				f.away = false
-				f.t = 0.0
-		if flying or f.t < RISE:
+		if f.away != true_.away and (f.away or game.me == null or true_.team == game.my_team or true_.told[game.my_team] or game._seen(f.pos)):
+			f.away = true_.away
+			f.t = 99.0 if f.away and game.world.t - true_.up > 1.0 else 0.0         # come upon later, the place is simply empty
+			f.from = true_.from
+			_place(i)
+		elif flying or f.t < RISE:
 			_place(i)
 
-func _who(p: Vector2, r: float) -> Unit:
-	for l: Array in [game.world.heroes, game.world.minions]:
-		for u: Unit in l:
-			if u.alive and u.pos.distance_squared_to(p) < r * r and game.shown(u):
-				return u
-	return null
+## Somebody has put a flock up.
+func news(e: Dictionary) -> void:
+	var f: Dictionary = game.world.flocks[e.i]
+	if game.me != null and e.team != game.my_team and not f.told[game.my_team]:
+		return
+	game.sfx.at("flutter", e.pos, 0.8)
+	if game.me != null and e.team != game.my_team:
+		game.hud.pings.append({"pos": e.pos, "t": 0.0, "birds": true})
+		game.hud.hints.tell("birds")
 
 func _place(i: int) -> void:
 	var f := flocks[i]
@@ -98,7 +80,7 @@ func _place(i: int) -> void:
 		var p: Vector2 = b.at + dir * far
 		var fly := float(k > 0.0 and k < 1.0)
 		var turn: float = b.turn if k <= 0.0 else -dir.angle() + (0.0 if f.away else PI)
-		var size: float = b.size * (1.0 - smoothstep(0.75, 1.0, k))
+		var size: float = b.size * (1.0 + 0.7 * smoothstep(0.0, 0.25, k)) * (1.0 - smoothstep(0.80, 1.0, k))      # larger in the air: it is a signal
 		var pose := Basis(Vector3.UP, turn).scaled(Vector3.ONE * maxf(size, 0.001))
 		mms[i].set_instance_transform(j, Transform3D(pose, Vector3(p.x, game.scenery.foot_y(b.at) + 0.02 + sin(k * PI * 0.5) * 7.5, p.y)))
 		mms[i].set_instance_custom_data(j, Color(fly, b.seed, 0, 0))
@@ -107,17 +89,17 @@ func _place(i: int) -> void:
 func _bird() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var grey := Color(0.36, 0.40, 0.47)
-	_ball(st, Vector3(0, 0.17, 0), Vector3(0.19, 0.105, 0.10), grey, 0.0)
-	_ball(st, Vector3(0.15, 0.25, 0), Vector3(0.065, 0.10, 0.062), Color(0.12, 0.34, 0.30), 0.7)
-	_ball(st, Vector3(0.18, 0.34, 0), Vector3(0.062, 0.055, 0.052), Color(0.30, 0.34, 0.42), 1.0)
-	_ball(st, Vector3(0.245, 0.33, 0), Vector3(0.035, 0.014, 0.014), Color(0.85, 0.50, 0.30), 1.0)
-	_ball(st, Vector3(-0.23, 0.18, 0), Vector3(0.11, 0.018, 0.055), Color(0.20, 0.22, 0.28), 0.0)
+	var c: Array = PLUMAGE.get(game.world.map.town, PLUMAGE.naples)
+	_ball(st, Vector3(0, 0.17, 0), Vector3(0.19, 0.105, 0.10), c[0], 0.0)
+	_ball(st, Vector3(0.15, 0.25, 0), Vector3(0.065, 0.10, 0.062), c[1], 0.7)
+	_ball(st, Vector3(0.18, 0.34, 0), Vector3(0.062, 0.055, 0.052), c[2], 1.0)
+	_ball(st, Vector3(0.245, 0.33, 0), Vector3(0.035, 0.014, 0.014), c[3], 1.0)
+	_ball(st, Vector3(-0.23, 0.18, 0), Vector3(0.11, 0.018, 0.055), c[4], 0.0)
 	for s: float in [-1.0, 1.0]:
 		var pts := [Vector3(0.12, 0.22, 0.05 * s), Vector3(-0.12, 0.21, 0.05 * s), Vector3(-0.17, 0.21, 0.24 * s), Vector3(0.0, 0.22, 0.40 * s), Vector3(0.10, 0.22, 0.26 * s)]
 		for t: Array in [[0, 1, 2], [0, 2, 4], [4, 2, 3]]:
 			for i: int in t:
-				st.set_color(Color(0.62, 0.65, 0.70) if i != 3 and i != 2 else Color(0.18, 0.19, 0.24))
+				st.set_color(c[5] if i != 3 and i != 2 else c[6])
 				st.set_uv(Vector2(1.0, 0.0))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(pts[i])

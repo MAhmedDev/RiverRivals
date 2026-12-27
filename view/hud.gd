@@ -833,6 +833,15 @@ func _minimap() -> void:
 			var p := map_rect.position + h.pos * k
 			_face(Rect2(p - Vector2(8, 8), Vector2(16, 16)), h)
 	for g in pings:
+		if g.has("birds"):                   # three birds going up
+			var on := clampf((3.0 - g.t) * 2.0, 0.0, 1.0)
+			var mid: Vector2 = map_rect.position + g.pos * k
+			dot(mid, 10.0, Color(0.04, 0.10, 0.22, 0.75 * on))
+			draw_arc(mid, 10.0 + fmod(g.t * 9.0, 9.0), 0, TAU, 24, Color(1.0, 0.96, 0.84, on * (1.0 - fmod(g.t, 1.0))), 1.5)
+			for v: Vector2 in [Vector2(-3.5, 2.5), Vector2(3.8, 1.0), Vector2(-0.5, -4.0)]:
+				var flap := 1.6 + 1.2 * sin(g.t * 14.0 + v.x)
+				draw_polyline([mid + v + Vector2(-4.2, -flap), mid + v + Vector2(-1.6, -flap * 0.9), mid + v, mid + v + Vector2(1.6, -flap * 0.9), mid + v + Vector2(4.2, -flap)], Color(1.0, 0.97, 0.88, on), 1.7, true)
+			continue
 		draw_arc(map_rect.position + g.pos * k, 4.0 + fmod(g.t * 14.0, 14.0), 0, TAU, 20, Color(0.5, 0.95, 1.0), 2.0)
 	var tl := game.ground_at(Vector2.ZERO)
 	var br := game.ground_at(size)

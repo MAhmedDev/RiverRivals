@@ -33,6 +33,8 @@ const DB := {
 		"bridges": [[Vector2(80, 12), Vector2(0, 1)], [Vector2(80, 50), Vector2(0, 1)], [Vector2(80, 88), Vector2(0, 1)]],
 		"yards": [], "pools": [[Vector2(80, 70), 6.0], [Vector2(80, 30), 6.0]], "isle": [Vector2(80, 30), 5.4, 7.6],
 		"camp_room": 4.2, "pit_room": [8.0, 8.0],
+		# where birds sit in the alleys of the west half: on ways that are much used, with room to walk round them (measured over seven matches)
+		"flocks": [Vector2(70.5, 68.5), Vector2(63.5, 57.5), Vector2(66.5, 33.5), Vector2(27.5, 60.5), Vector2(27.5, 39.5)],
 		"camps": [Vector2(44, 27), Vector2(59, 35), Vector2(35, 38), Vector2(44, 73), Vector2(59, 65), Vector2(35, 62)],
 		"cafes": [Vector2(80, 41), Vector2(80, 59), Vector2(51, 38), Vector2(51, 62), Vector2(109, 38), Vector2(109, 62)],
 		# the way scooters take through the west half, north to south and off the end of the quay
@@ -78,6 +80,7 @@ const DB := {
 		"bridges": [[Vector2(80, 14), Vector2(0, 1)], [Vector2(60, 50), Vector2(0, 1)], [Vector2(100, 50), Vector2(0, 1)], [Vector2(80, 85), Vector2(0, 1)]],
 		"yards": [[Vector2(44, 36.5), 3.4], [Vector2(42, 60.5), 3.4], [Vector2(80, 58.5), 3.6]], "pools": [[Vector2(80, 70), 6.0]], "isle": [],
 		"camp_room": 4.2, "pit_room": [8.0, 7.0],
+		"flocks": [Vector2(61.5, 76.5), Vector2(39.5, 65.5), Vector2(26.5, 56.5), Vector2(27.5, 34.5)],
 		"camps": [Vector2(35, 32), Vector2(47, 26), Vector2(52, 37), Vector2(33, 61), Vector2(46, 71), Vector2(52, 61)],
 		"cafes": [Vector2(80, 25), Vector2(80, 58.5), Vector2(44, 36.5), Vector2(42, 60.5), Vector2(116, 36.5), Vector2(118, 60.5)],
 		"shortcut": [Vector2(50, 6), Vector2(50, 15), Vector2(48.5, 26), Vector2(50, 33), Vector2(51, 42), Vector2(51, 50), Vector2(51, 58), Vector2(48.5, 66), Vector2(45.5, 74), Vector2(44, 82), Vector2(44, 100)],
@@ -117,6 +120,7 @@ const DB := {
 		"bridges": [[Vector2(23, 28), Vector2(1, 0)], [Vector2(137, 28), Vector2(1, 0)]],
 		"yards": [[Vector2(46, 43.5), 3.4], [Vector2(47.5, 67.5), 3.4], [Vector2(80, 45), 3.6], [Vector2(80, 62.5), 3.4]], "pools": [[Vector2(80, 32), 8.0]], "isle": [],
 		"camp_room": 4.2, "pit_room": [9.0, 7.5],
+		"flocks": [Vector2(71.5, 75.5), Vector2(69.5, 26.5), Vector2(27.5, 46.5), Vector2(28.5, 66.5)],
 		"camps": [Vector2(35, 43.5), Vector2(57, 43), Vector2(53, 21.5), Vector2(37, 69.5), Vector2(48, 77), Vector2(59, 67)],
 		"cafes": [Vector2(80, 45), Vector2(80, 62.5), Vector2(46, 43.5), Vector2(47.5, 67.5), Vector2(114, 43.5), Vector2(112.5, 67.5)],
 		# in at the south end, up through one alley, along the Boulevard's back yards and down another

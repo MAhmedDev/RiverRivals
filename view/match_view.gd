@@ -104,6 +104,9 @@ func _ready() -> void:
 	taxi = Taxi.new()
 	taxi.game = self
 	add_child(taxi)
+	var prints := Prints.new()
+	prints.game = self
+	add_child(prints)
 	panaro = Panaro.new()
 	panaro.game = self
 	add_child(panaro)

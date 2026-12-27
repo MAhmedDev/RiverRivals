@@ -59,6 +59,9 @@ var apen := 0.0
 var mpen := 0.0
 var sight := 12.0
 var uniques: Array = []
+var drips := -1.0           # shoes full of water until then: World._leave_prints()
+var step_at := Vector2.INF  # where the last wet print was left
+var left_foot := false
 
 # Live values after temporary effects
 var ms_now := 3.3

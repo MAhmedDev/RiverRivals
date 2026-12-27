@@ -120,6 +120,15 @@ func _observe() -> void:
 			seen[h.id] = {"pos": world.map.fountain[h.team], "t": maxf(t, h.respawn_at), "hp": h.max_hp}
 		elif world.sees(team, h):
 			seen[h.id] = {"pos": h.pos, "t": t, "hp": h.hp}
+	# Wet prints: whoever of us walks past them knows that somebody came out of the water, and where they went
+	for p: Dictionary in world.prints:
+		var who: Unit = p.u
+		if who.team == team or not who.alive or world.sees(team, who) or (seen.has(who.id) and seen[who.id].t >= p.born):
+			continue
+		for b in bots:
+			if b.me.alive and b.me.pos.distance_to(p.pos) < 8.0 and world.map.clear_line(b.me.pos, p.pos):
+				seen[who.id] = {"pos": p.pos, "t": p.born, "hp": seen[who.id].hp if seen.has(who.id) else who.max_hp}
+				break
 	for i in world.camps.size():
 		var c := world.camps[i]
 		for h in world.heroes:

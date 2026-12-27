@@ -46,6 +46,7 @@ func _init() -> void:
 	_moves()
 	_lent()
 	_capitone()
+	_wet_feet()
 	_registered()
 	_steps()
 	_taxi()
@@ -1301,6 +1302,32 @@ func _moves() -> void:
 				ok("%s: walking away is enough" % key, lost == 0.0, "%.0f" % lost)
 				ok("%s: %s" % [key, "never dazed" if boss else "a miss makes it easier to hurt"], (m.dazed_until > w.t) != boss and (easy > 129.0) != boss, "%.0f" % easy)
 			w.dispose()
+
+## Wet prints: only after water, only for a while, and they show which way.
+func _wet_feet() -> void:
+	var w := World.new(3)
+	w.next_wave = INF
+	for c in w.camps: c.at = INF
+	var u := w.add_hero("pasquale", 0)
+	w.recalc(u)
+	u.pos = Vector2(30, 50); u.prev = u.pos
+	w.cmd_move(u, Vector2(40, 50))
+	for i in 60: w.step()
+	ok("dry feet leave no prints", w.prints.is_empty())
+	var wet := Vector2.ZERO
+	for x in range(700, 900):
+		if w.map.wading(Vector2(x * 0.1, 44.0)) and w.map.walkable(Vector2(x * 0.1, 44.0)):
+			wet = Vector2(x * 0.1, 44.0)
+			break
+	u.pos = wet; u.prev = wet; u.path.clear()
+	w.step()
+	w.cmd_move(u, wet + Vector2(-14, 2))
+	for i in 90: w.step()
+	var right := w.prints.filter(func(p: Dictionary) -> bool: return p.dir.dot((u.pos - wet).normalized()) > 0.3 and not w.map.wading(p.pos + p.dir * 0.3)).size()
+	ok("out of the water they do, and the toes point the right way", w.prints.size() > 3 and right >= w.prints.size() - 1, "%d of %d" % [right, w.prints.size()])
+	for i in int((World.DRIPS + World.PRINT_DRY + 1.0) / World.DT): w.step()
+	ok("and they dry", w.prints.is_empty())
+	w.dispose()
 
 ## The eel in the canal: flees along the boats' way, can be cornered, and makes the side that catches it quick in the water.
 func _capitone() -> void:

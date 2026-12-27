@@ -237,6 +237,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Street](naples_street.jpg)
 
+**Wet footprints** of somebody who has just come out of the canal, by day and by night
+
+![Prints](wet_prints.jpg)
+
 **The capitone**: the Christmas eel that got away, by day and by night. Whoever catches it is not slowed by water for a minute
 
 ![Capitone](capitone.jpg)

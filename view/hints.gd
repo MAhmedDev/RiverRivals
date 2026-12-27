@@ -16,6 +16,7 @@ const TEXT := {
 	"order": ["Somebody is hungry", "Pass your own Great Oven (B takes you home) and you carry a hot pizza. Bring it to the boat before they do. Fall, and they eat it."],
 	"food": ["Stolen goods", "The animals took food from the kitchens. It helps you while you carry it. Three pieces brought to your Great Oven (B takes you home) make a pizza that strengthens the whole team. If you fall, you drop them."],
 	"eel": ["The capitone got away", "A big eel was meant for the Christmas table and lives in the canal now. It harms nobody, but swims off in bursts, faster than you wade. Catch it at the end of its water, or drive it towards a friend. For a minute your side is slippery: water does not slow you, so come out of the canal behind somebody."],
+	"prints": ["Wet footprints", "Whoever comes out of the water leaves wet prints for a few seconds, you as well. They dry quickly: fresh ones mean somebody is very near. Look which way the toes point."],
 	"lent": ["Something to take along", "An animal you beat lends you something for 45 seconds. From the orange floor: your next attack on a hero hits harder. Blue: you are quick until you hit one. Red: your next attack holds them. So choose which comes last before you visit a street."],
 	"up": ["Rings round their feet", "Pale arcs are a shield: the shorter, the less is left of it. Orange thorns mean the next blow will be heavier. It pays to step back until they are gone."],
 	"coat": ["The man with the coat", "He sells one thing for 30% less than the shop, wherever you are, to whoever comes first. Stand in front of him and press T. He is on the small map while he is here, and he is not always honest."],}
@@ -66,6 +67,8 @@ func tick(dt: float) -> void:
 		if h.team != u.team and h.alive and h.pos.distance_squared_to(u.pos) < 144.0 and game.views.has(h.id) and game.views[h.id].visible and game.views[h.id].has_up.visible:
 			tell("up")
 	if w.map.reed_at(u.pos) > 0: tell("washing")
+	for p in w.prints:
+		if p.u.team != u.team and p.pos.distance_squared_to(u.pos) < 49.0 and not w.sees(u.team, p.u): tell("prints")
 	for s in w.structures:
 		if s.alive and s.team != u.team and s.pos.distance_to(u.pos) < 12.0: tell("tower")
 	for d in game.dens.list:

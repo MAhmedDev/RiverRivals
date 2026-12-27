@@ -869,6 +869,8 @@ func step() -> void:
 	_separate()
 	if tick % 15 == 0:
 		_sweep()
+		if not prints.is_empty() and t - prints[0].born > PRINT_DRY:
+			prints = prints.filter(func(p: Dictionary) -> bool: return t - p.born < PRINT_DRY)
 
 func _sweep() -> void:
 	minions = minions.filter(func(m: Unit) -> bool: return m.alive)
@@ -924,6 +926,8 @@ func _status(u: Unit) -> void:
 		u.wet = _is_wet(u)
 	if u.kind == Unit.Kind.HERO and u.passive() == "rumour":
 		_rumour(u)
+	if u.kind == Unit.Kind.HERO and u.alive:
+		_leave_prints(u)
 	u.ms_now = u.ms * (1.0 + haste) * (1.0 - slow)
 	if u.kind == Unit.Kind.HERO and map.wading(u.pos) and (not calm or _ferried(u)):
 		u.ms_now *= 1.15 if _ferried(u) else (SLIPPERY_PACE if t < slippery[u.team] else GameMap.WADE)
@@ -957,6 +961,27 @@ func _ferried(u: Unit) -> bool:
 		if h.team == u.team and h.alive and h.passive() == "ferry" and h.pos.distance_to(u.pos) < FERRY:
 			return true
 	return false
+
+## Whoever comes out of the water leaves wet prints on the stones for a while, and anybody who sees the place sees them: somebody came through here, and which way.
+const DRIPS := 5.0                 # seconds one goes on leaving them
+const PRINT_DRY := 7.0             # and until each has dried
+const STEP := 0.80
+var prints: Array[Dictionary] = []
+
+func _leave_prints(u: Unit) -> void:
+	if map.wading(u.pos):
+		u.drips = t + DRIPS
+		u.step_at = u.pos
+		return
+	if t > u.drips or u.dash_left > 0.0 or u.inside != null:
+		return
+	var way := u.pos - u.step_at
+	if way.length() < STEP:
+		return
+	way = way.normalized()
+	u.step_at = u.pos
+	u.left_foot = not u.left_foot
+	prints.append({"u": u, "pos": u.pos + way.orthogonal() * (0.24 if u.left_foot else -0.24), "dir": way, "born": t, "wet": clampf((u.drips - t) / DRIPS, 0.25, 1.0), "left": u.left_foot})
 
 ## Señor Bufeo drips. Whoever watches where he stood knows where he will stand again.
 const PUDDLE_R := 1.5

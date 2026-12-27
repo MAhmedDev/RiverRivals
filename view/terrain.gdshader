@@ -195,15 +195,48 @@ void fragment() {
 	// Round each Great Oven the ground is paved in rings, with that side's emblem set into it
 	float team = step(80.0, p.x); vec2 core = vec2(mix(core_at.x, 160.0 - core_at.x, team), core_at.y); vec2 q = p - core; float far = length(q);
 	if (far < 16.0) {
-		vec2 st = rings(q, 1.30, 1.75); float kept = smoothstep(13.06, 12.96, far) * smoothstep(0.55, 0.05, land);
-		vec3 pv = mix(vec3(0.230, 0.200, 0.150), vec3(0.150, 0.120, 0.110), team) * (0.74 + 0.42 * st.y) * (0.72 + 0.50 * mid.g); float an = atan(q.y, q.x); float inlay = 0.0; float aa = fwidth(far) + 0.02;
-		if (team < 0.5) { float k = 6.2832 / 16.0; float da = abs(mod(an + k * 0.5, k) - k * 0.5) * far; float even = mod(floor((an + k * 0.5) / k), 2.0); float end = mix(9.4, 7.6, even); inlay = smoothstep(aa, -aa, da - 0.62 * (end - far) / (end - 4.4)) * step(4.4, far); inlay = max(inlay, smoothstep(0.16 + aa, 0.16 - aa, abs(far - 4.1))); inlay = max(inlay, smoothstep(0.12 + aa, 0.12 - aa, abs(far - 10.1))); }
-		else { float k = 6.2832 / 8.0; float w = floor(an / k) * k + k * 0.5; vec2 c = q - vec2(cos(w), sin(w)) * 7.1; vec2 out_ = vec2(cos(w), sin(w)); inlay = smoothstep(aa, -aa, max(length(c) - 1.05, 0.86 - length(c - out_ * 0.45))); float da = abs(mod(an + k, k) - 0.0); da = min(da, k - da) * far; inlay = max(inlay, smoothstep(aa, -aa, da - 0.30 * (9.6 - far) / 5.0) * step(4.6, far) * step(far, 9.6)); inlay = max(inlay, smoothstep(0.12 + aa, 0.12 - aa, abs(far - 4.1))); inlay = max(inlay, smoothstep(0.12 + aa, 0.12 - aa, abs(far - 10.1))); }
-		vec3 metal = mix(vec3(0.070, 0.280, 0.150), vec3(0.420, 0.110, 0.040), team); pv = mix(pv, metal * (0.75 + 0.5 * mid.r), inlay * 0.80); pv = mix(vec3(0.060, 0.052, 0.040), pv, mix(st.x, 1.0, inlay * 0.7));
+		vec2 st = rings(q, 1.30, 1.75); float kept = smoothstep(13.06, 12.96, far) * smoothstep(0.55, 0.05, land); float an = atan(q.y, q.x); float aa = fwidth(far) + 0.02;
+		float ring = floor(far / 1.30); float dark = step(7.5, ring) * step(ring, 8.5);      // a course of basalt before the border
+		vec3 pv = mix(vec3(0.245, 0.208, 0.150), vec3(0.176, 0.138, 0.118), team) * (0.76 + 0.38 * st.y) * (0.72 + 0.50 * mid.g) * (0.90 + 0.18 * mod(ring, 2.0)); pv = mix(pv, vec3(0.088, 0.084, 0.086) * (0.75 + 0.45 * st.y) * (0.75 + 0.5 * mid.g), dark);
+		// The emblem is cut marble: a pale strip round it, a dark seam round that, and every ray is a light half and a dark half
+		float edge = min(abs(far - 4.1) - 0.16, abs(far - 10.25) - 0.13); float half_ = 0.0;
+		if (team < 0.5) { float k = 6.2832 / 16.0; float s_ = (mod(an + k * 0.5, k) - k * 0.5) * far; float end = mix(9.6, 7.8, mod(floor((an + k * 0.5) / k), 2.0)); float ray = max(abs(s_) - 0.74 * (end - far) / (end - 4.4), 4.3 - far); half_ = smoothstep(-aa, aa, s_) * step(ray, edge); edge = min(edge, ray); }
+		else { float k = 6.2832 / 8.0; float w = floor(an / k) * k + k * 0.5; vec2 out_ = vec2(cos(w), sin(w)); vec2 c = q - out_ * 7.1; edge = min(edge, max(length(c) - 1.15, 1.02 - length(c - out_ * 0.72))); float s_ = (mod(an + k * 0.5, k) - k * 0.5) * far; float ray = max(abs(s_) - 0.46 * (9.6 - far) / 5.0, 4.3 - far); half_ = smoothstep(-aa, aa, s_) * step(ray, edge); edge = min(edge, ray); }
+		float inlay = smoothstep(aa, -aa, edge); float strip = smoothstep(aa, -aa, edge - 0.13) * (1.0 - inlay); float seam = smoothstep(0.035 + aa, 0.0, abs(edge - 0.15)) * (1.0 - inlay);
+		vec3 metal = mix(vec3(0.070, 0.280, 0.150), vec3(0.420, 0.110, 0.040), team); vec3 vein = vec3(0.80 + 0.45 * mid.r - 0.35 * smoothstep(0.06, 0.0, abs(big.g + mid.g * 0.5 - 0.75)));
+		pv = mix(vec3(0.060, 0.052, 0.040), pv, mix(st.x, 1.0, inlay * 0.7)); pv = mix(pv, pv * 0.45, seam); pv = mix(pv, vec3(0.330, 0.290, 0.225) * (0.75 + 0.4 * mid.g), strip * 0.85); pv = mix(pv, metal * mix(vec3(0.62, 0.66, 0.70), vec3(0.86), team) * vein * mix(1.15, 0.58, half_), inlay * 0.94);
+		// The border comes from the city: majolica in Naples, the tiles of the rubber barons' houses in Iquitos, the woven squares of raffia cloth in Kinshasa
+		float hem = smoothstep(11.70 - aa, 11.70 + aa, far);
+		if (hem > 0.0) {
+			float u = an / 6.2832 * 60.0; vec2 t = vec2(fract(u), clamp((far - 11.76) / 1.18, 0.0, 1.0)); float px = fwidth(far) / 1.3 + 0.012; vec2 c = t - 0.5; vec2 ac = abs(c); float one = fract(floor(u) * 0.618); vec3 tile;
+#if defined(TOWN_IQUITOS)
+			float star = min(max(ac.x, ac.y) - 0.27, (ac.x + ac.y) * 0.7071 - 0.27); tile = mix(vec3(0.300, 0.262, 0.190), vec3(0.060, 0.150, 0.165), smoothstep(px, -px, star)); tile = mix(tile, vec3(0.330, 0.190, 0.055), smoothstep(px, -px, length(c) - 0.13)); tile = mix(tile, vec3(0.235, 0.085, 0.045), smoothstep(px, -px, length(ac - 0.5) - 0.20));
+#elif defined(TOWN_KINSHASA)
+			float zig = abs(fract(t.x + 0.5 * step(0.5, one) + (t.y - 0.5) * sign(one - 0.5)) - 0.5); float line_ = abs(fract((abs(c.x) + abs(c.y)) * 3.0) - 0.5) - 0.24; tile = mix(vec3(0.255, 0.170, 0.085), vec3(0.062, 0.036, 0.026), smoothstep(px * 3.0, -px * 3.0, line_)); tile = mix(tile, tile * vec3(1.15, 0.80, 0.62), step(0.25, zig) * 0.5);
+#else
+			float petal = min(length(ac - vec2(0.5, 0.0)) - 0.24, length(ac - vec2(0.0, 0.5)) - 0.24); tile = mix(vec3(0.330, 0.300, 0.235), vec3(0.045, 0.090, 0.190), smoothstep(px, -px, abs(length(ac - 0.5) - 0.34) - 0.075)); tile = mix(tile, vec3(0.090, 0.180, 0.235), smoothstep(px, -px, petal + 0.10)); tile = mix(tile, vec3(0.360, 0.215, 0.050), smoothstep(px, -px, ac.x + ac.y - 0.15));
+#endif
+			float grout = min(min(t.x, 1.0 - t.x), min(t.y, 1.0 - t.y)); tile *= (0.80 + 0.30 * one) * (0.70 + 0.55 * mid.g); tile = mix(vec3(0.062, 0.052, 0.042), tile, smoothstep(0.012, 0.030 + px, grout));
+			tile = mix(tile, pv * 0.9, smoothstep(0.62, 0.78, big.b * 0.5 + mid.g * 0.5) * 0.7); pv = mix(pv, tile, hem);      // and here and there it is worn away
+		}
 		ra = mix(ra, pv, kept); road = max(road, kept); rn = mix(rn, vec3(0.5, 0.5, 1.0), kept * 0.8); ro = mix(ro, vec3(0.75 + 0.25 * st.x, mix(0.78, 0.45, inlay), 0.6), kept);
-		vec3 fire = team < 0.5 ? vec3(0.10, 0.85, 0.42) : vec3(1.0, 0.24, 0.06); float alive = team < 0.5 ? hearth.x : hearth.y; glow = fire * kept * inlay * 0.10 * mix(0.3, 1.0, dusk) * alive;
-		// the well where heroes come back: rings of light spreading over still water
-		float well = distance(p, vec2(mix(well_at.x, 160.0 - well_at.x, team), well_at.y)); if (well < 3.4) { float rim = smoothstep(0.10 + aa, 0.10 - aa, abs(well - 2.75)) + smoothstep(0.32, 0.26, abs(well - 2.95)) * 0.0; float wave = pow(0.5 + 0.5 * sin(well * 5.0 - TIME * 1.6 + mid.r * 3.0), 3.0); float in_ = smoothstep(2.66 + aa, 2.66 - aa, well); ra = mix(ra, fire * 0.03, in_); ra = mix(ra, metal * 1.3, clamp(rim, 0.0, 1.0)); ro = mix(ro, vec3(1.0, 0.12, 0.5), in_); glow += fire * fire * in_ * (0.16 + 0.75 * wave) * (1.0 - well / 3.4 * 0.5) * mix(0.8, 1.4, dusk) * alive; road = max(road, max(in_, clamp(rim, 0.0, 1.0))); }
+		vec3 fire = team < 0.5 ? vec3(0.10, 0.85, 0.42) : vec3(1.0, 0.24, 0.06); float alive = team < 0.5 ? hearth.x : hearth.y; glow = fire * kept * inlay * mix(0.07, 0.03, half_) * mix(0.3, 1.0, dusk) * alive;
+		// the well where heroes come back: a stone basin, water, and on its tiled floor the side's sign once more
+		vec2 wq = p - vec2(mix(well_at.x, 160.0 - well_at.x, team), well_at.y); float well = length(wq);
+		if (well < 3.3) {
+			float wa = atan(wq.y, wq.x) / 6.2832 * 20.0; float cut = min(fract(wa), 1.0 - fract(wa)) * 0.94; float one = fract(floor(wa) * 0.618); vec2 away = wq / max(well, 0.01);
+			vec3 curb = mix(vec3(0.330, 0.290, 0.225), vec3(0.290, 0.225, 0.185), team) * (0.80 + 0.32 * one) * (0.72 + 0.5 * mid.g); curb *= mix(0.35, 1.0, smoothstep(0.015, 0.045 + aa, cut)); curb *= 1.0 - 0.55 * smoothstep(0.10, 0.0, abs(well - 3.12)) - 0.35 * smoothstep(0.12, 0.0, well - 2.52);
+			float lip = smoothstep(3.12, 2.98, well) - smoothstep(2.72, 2.56, well);      // which way the curb is rounded: 0 is flat
+			vec3 look = normalize(CAMERA_POSITION_WORLD - wp); float ripple = sin(well * 7.0 - TIME * 2.1) * smoothstep(2.6, 0.4, well); vec2 sway = 0.040 * vec2(sin(p.y * 3.1 + TIME * 1.3) + sin(p.x * 2.3 + p.y * 1.7 - TIME * 0.9), sin(p.x * 2.9 - TIME * 1.1) + sin(p.y * 2.1 - p.x * 1.9 + TIME * 0.8)) + away * ripple * 0.045;
+			vec2 fq = wq - look.xz / max(look.y, 0.3) * 0.55 + sway; float fr = length(fq); float fa = atan(fq.y, fq.x);      // the floor, half a metre further down
+			vec2 ft = rings(fq, 0.36, 0.40); float px = fwidth(well) + 0.02; float sign_;
+			if (team < 0.5) { float k = 6.2832 / 8.0; sign_ = min(fr - 0.52, max(abs(mod(fa + k * 0.5, k) - k * 0.5) * fr - 0.26 * (1.62 - fr), 0.66 - fr)); } else sign_ = max(fr - 1.25, 0.98 - length(fq - vec2(0.50, 0.0)));
+			vec3 bed = mix(vec3(0.030, 0.120, 0.085), vec3(0.185, 0.040, 0.022), team) * (0.65 + 0.7 * ft.y); bed = mix(bed, vec3(0.340, 0.300, 0.215) * (0.8 + 0.3 * ft.y), smoothstep(px, -px, sign_)); bed = mix(bed, bed * 1.7, smoothstep(0.09 + px, 0.09 - px, abs(fr - 2.05))); bed *= mix(0.45, 1.0, ft.x); bed = mix(bed, curb * 0.30, smoothstep(2.44, 2.50, fr));      // the wall of the basin
+			vec2 cq = fq * 3.3; cq += 0.75 * vec2(sin(cq.y * 1.3 + TIME * 0.7), sin(cq.x * 1.5 - TIME * 0.6)); cq += 0.45 * vec2(sin(cq.y * 2.3 - TIME * 0.9), sin(cq.x * 2.1 + TIME * 0.8)); float net = 1.0 - min(abs(sin(cq.x * 0.9 + cq.y * 0.5)), abs(sin(cq.y * 0.95 - cq.x * 0.45 + 1.0))) * 1.5; net = clamp(net, 0.0, 1.0); net *= net * net * net * 0.75;      // light through moving water
+			float in_ = smoothstep(2.54 + aa, 2.54 - aa, well); float stone_ = smoothstep(3.16 + aa, 3.16 - aa, well);
+			ra = mix(ra, curb, stone_); ra = mix(ra, bed * 0.75, in_); road = max(road, stone_); rn = mix(rn, vec3(0.5 + away.x * lip * 0.42, 0.5 - away.y * lip * 0.42, 1.0), stone_); rn = mix(rn, vec3(0.5 + sway * 1.3, 1.0), in_); ro = mix(ro, vec3(1.0, 0.72, 0.6), stone_); ro = mix(ro, vec3(1.0, 0.10, 0.5), in_);
+			glow *= 1.0 - stone_; glow += fire * in_ * (0.060 + 0.20 * net + 0.16 * smoothstep(px, -px, sign_) + 0.05 * max(ripple, 0.0)) * mix(0.9, 1.5, dusk) * mix(0.15, 1.0, alive);
+		}
 	}
 	// Where The Mountain sleeps: black rock with a sun of yellow tuff in it. Nothing red and nothing that glows but the joints at its feet: its warnings are red rays.
 	vec2 kq = (p - vec2(80.0, 30.0)) * 1.55; float kr = length(kq);

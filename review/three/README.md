@@ -241,6 +241,14 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The home squares**, before and after: green in Naples, red in Naples, Iquitos, Kinshasa
+
+![Home squares](home_squares.jpg)
+
+Their wells, which were plain discs in the pictures above: close up, and from the match camera by night and by day
+
+![Wells](home_wells.jpg)
+
 **The way below, from well to well**: down, across, up; and two others coming back
 
 ![Under the city](under.jpg)

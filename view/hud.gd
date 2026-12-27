@@ -776,8 +776,13 @@ func _minimap() -> void:
 		elif game.dens.due(i) <= w.t:
 			round_face(p, 7.5, portraits.get(TownWords.model(w.map.town, c.type)), Dens.HUE[c.type].darkened(0.62), Dens.HUE[c.type].lightened(0.15), Color.WHITE, 0.16)
 		else:
-			dot(p, 3.2, Color(0, 0, 0, 0.7))
-			dot(p, 2.2, Color(Dens.HUE[c.type].darkened(0.45), 0.9))
+			var wait: float = game.dens.due(i) - w.t          # a small clock: it fills until the animal is back, and stirs shortly before
+			var full := clampf(1.0 - wait / World.CAMP_RESPAWN, 0.0, 1.0)
+			var stir := 0.8 * maxf(0.0, sin(w.t * 6.0)) * float(wait < 10.0)
+			dot(p, 6.0 + stir, Color(0.03, 0.06, 0.12, 0.9))
+			dot(p, 4.8 + stir, Dens.HUE[c.type].darkened(0.68))
+			if full > 0.02:
+				draw_arc(p, (4.8 + stir) * 0.5, -PI * 0.5, -PI * 0.5 + TAU * full, 24, Dens.HUE[c.type].lightened(0.2), 4.8 + stir)
 	if w.lotto.lane >= 0:
 		tile(map_rect.position + w.map.lotto_spots[w.lotto.lane] * k, 9.0 + 1.5 * sin(w.t * 6.0) * float(not w.lotto.open), w.lotto.n)
 	for x in w.watch:                       # the balconies that keep watch for somebody

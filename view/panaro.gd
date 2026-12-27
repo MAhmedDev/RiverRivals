@@ -4,6 +4,7 @@ const BIG := 1.45
 const LOAD := 1.15
 const TAKE := ["Take, take! It is still warm!", "You there! You look hungry!", "Quick, before it gets cold!", "Mind the rope!"]
 const BYE := ["So thin... eat!", "And send the basket back up!", "Say hello to your mother!", "Put on a scarf!"]
+const SEEN := ["%s is sneaking about down here!", "I can see you, %s!", "%s! Does your mother know you are here?", "There goes %s, on tiptoe!"]
 const WARM := Color(1.0, 0.80, 0.42)
 
 var game: MatchView
@@ -43,7 +44,17 @@ func _ready() -> void:
 			ring.position = Vector3(at.x, game.scenery.foot_y(at) + 0.06, at.y)
 			ring.visible = false
 			add_child(ring)
-			homes.append({"pair": pair, "side": side, "floor": g, "high": high, "foot": foot, "granny": granny, "basket": basket, "rope": rope, "ring": ring, "down": 0.0, "words": "", "since": -99.0})
+			var cloth := MeshInstance3D.new()          # over her railing, in the colour of the side she keeps watch for
+			cloth.mesh = _cloth()
+			cloth.material_override = StandardMaterial3D.new()
+			cloth.material_override.vertex_color_use_as_albedo = true
+			cloth.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+			cloth.material_override.roughness = 0.95
+			cloth.position = Vector3(foot.x - 0.62, g + high + 0.66, foot.y + 0.93)
+			cloth.visible = false
+			cloth.visibility_range_end = 80.0
+			add_child(cloth)
+			homes.append({"cloth": cloth, "i": pair * 2 + side, "pair": pair, "side": side, "floor": g, "high": high, "foot": foot, "granny": granny, "basket": basket, "rope": rope, "ring": ring, "down": 0.0, "words": "", "since": -99.0})
 
 func _process(dt: float) -> void:
 	var b := game.world.baskets
@@ -65,6 +76,11 @@ func _process(dt: float) -> void:
 		var way: Vector3 = hand - knot
 		var long := maxf(0.05, way.length())
 		h.rope.transform = Transform3D(Basis(Quaternion(Vector3.UP, way / long)).scaled_local(Vector3(1, long, 1)), (hand + knot) * 0.5)
+		var side: int = game.world.watch[h.i].team
+		h.cloth.visible = side >= 0
+		if side >= 0:
+			h.cloth.material_override.albedo_color = Game.TEAM_COLOR[side]
+			h.cloth.rotation.x = 0.05 * sin(t * 1.7 + foot.x) - 0.04
 		# she puts her back into it
 		var pull := sin(t * 7.0) * 0.05 if h.down > 0.02 and h.down < 0.98 else 0.0
 		h.granny.position.y = h.floor + h.high + absf(pull) * 0.3
@@ -89,6 +105,34 @@ func news(e: Dictionary) -> void:
 				game.sfx.at("heal", e.u.pos, 0.6, 1.2)
 			if e.u == game.me:
 				game.hud.number({"gold": true, "pos": e.u.pos, "amount": int(World.BASKET_GOLD)})
+				game.hud.hints.tell("watch")
+		"called_out":                              # her side hears it everywhere, the one she means only from below
+			if e.team != game.my_team and e.u != game.me:
+				return
+			for h in homes:
+				if h.i == e.i:
+					_talk(h, SEEN)
+					h.words = h.words % e.u.name
+					game.sfx.at("rattle", h.foot, 0.5, 1.5)
+			if e.team == game.my_team:
+				game.hud.ping(e.pos)
+				game.hud.chat(null, "From the balcony: %s!" % e.u.name)
+
+## A bath towel with folds that open downwards and two pale stripes along its hem. The colour comes from the material.
+static func _cloth() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var at := func(x: int, y: int) -> void:
+		var u := x / 14.0
+		var v := y / 10.0
+		st.set_color(Color(1, 1, 1) * (0.80 + 0.20 * cos(u * 19.0)) if y < 7 or y == 8 else Color(2.2, 2.1, 1.9))
+		st.add_vertex(Vector3((u - 0.5) * (0.62 + 0.10 * v), -0.80 * v, 0.02 + 0.045 * v * sin(u * 19.0) - 0.10 * maxf(0.0, 0.1 - v) * 10.0))
+	for y in 10:
+		for x in 14:
+			for c: Array in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				at.call(x + c[0], y + c[1])
+	st.generate_normals()
+	return st.commit()
 
 func _talk(h: Dictionary, what: Array) -> void:
 	h.words = what[randi() % what.size()]

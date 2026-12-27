@@ -290,7 +290,17 @@ func _balconies() -> void:
 			continue
 		var p := hud.game.screen_of(h.foot, h.floor + h.high + 1.5)
 		if Rect2(Vector2.ZERO, hud.size).has_point(p):
-			txt(p, h.words, 14, Color(1.0, 0.92, 0.74, clampf((5.0 - age) * 2.0, 0.0, 1.0)), 1)
+			_paper(p, h.words, clampf(age * 8.0, 0.0, 1.0) * clampf((5.0 - age) * 2.0, 0.0, 1.0))
+
+## Dark words on a slip of paper, its tip at p.
+func _paper(p: Vector2, words: String, a: float) -> void:
+	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18.0
+	var r := Rect2(p - Vector2(w * 0.5, 28.0), Vector2(w, 22.0))
+	paper.bg_color = Color(0.98, 0.95, 0.87, 0.94 * a)
+	paper.border_color = Color(0.25, 0.16, 0.12, 0.8 * a)
+	draw_style_box(paper, r)
+	draw_colored_polygon(PackedVector2Array([Vector2(p.x - 5, r.end.y - 1), Vector2(p.x + 5, r.end.y - 1), Vector2(p.x, r.end.y + 6)]), Color(0.98, 0.95, 0.87, 0.94 * a))
+	txt(Vector2(p.x, r.end.y - 6), words, 13, Color(0.20, 0.12, 0.10, a), 1, null, 0)
 
 ## A golden saucer: the next one is paid for.
 func _saucer(p: Vector2) -> void:

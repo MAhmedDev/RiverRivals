@@ -44,6 +44,9 @@ const BASKET_EVERY := 70.0
 const BASKET_STAYS := 45.0
 const BASKET_R := 1.9
 const BASKET_GOLD := 30.0
+const WATCH_FOR := 90.0          # so long the grandmother keeps an eye on her corner for whoever took her basket
+const WATCH_SIGHT := 12.0
+const WATCH_AGAIN := 10.0        # and calls the same one out again after so long out of her sight
 ## The man with the coat: every few minutes in one of the alleys, one thing cheaper than in the shop, and gone when it is sold.
 const COAT_FIRST := 165.0
 const COAT_EVERY := 160.0
@@ -151,6 +154,7 @@ var scooters: Array[Dictionary] = []      # {id, side, s: how far along, pos, di
 var traffic_at := TRAFFIC_FIRST
 var horned := false
 var lotto := {"at": LOTTO_FIRST, "lane": -1, "n": 0, "open": false, "by": -1, "progress": 0.0}   # lane and n are known once the crier calls
+var watch: Array = []             # one for each balcony, pair * 2 + side: {"pos", "team": -1 for nobody, "until", "told": {hero id: when last seen}}
 var baskets := {"at": BASKET_FIRST, "pair": -1, "left": [false, false], "until": 0.0}     # one on each half; left: still hanging there
 var coat := {"at": COAT_FIRST, "spot": -1, "east": false, "until": 0.0, "item": "", "trick": false, "met": false}      # spot: -1 while he is not there; trick is not known to anybody
 var order := {"at": ORDER_FIRST, "spot": -1, "until": 0.0}     # spot is known while somebody waits for a pizza
@@ -190,6 +194,9 @@ func _init(seed_value: int = 1, shared_map: GameMap = null) -> void:
 	for p: Vector2 in map.cafes:
 		cafes.append({"pos": p, "team": -1, "until": 0.0, "progress": 0.0, "by": -1, "cups": 0, "brewed": 0.0, "paid": -1})
 		bars.append(_body(p, CAFE_BODY))
+	for pair in map.basket_houses.size():
+		for side in 2:
+			watch.append({"pos": basket_spot(pair, side), "team": -1, "until": 0.0, "told": {}})
 	for pair: Array in map.wells:
 		wells.append({"ends": [map.settle(pair[0]), map.settle(pair[1])], "who": null, "at": 0, "to": 0, "until": 0.0, "out": -9.0, "ready": WELL_FIRST, "board": 0.0, "next": null})
 	for line in map.taxi_ways.size():
@@ -846,6 +853,7 @@ func step() -> void:
 		_update_lotto(DT * 3.0)
 		_update_order()
 		_update_baskets()
+		_update_watch()
 		_update_eel()
 		_update_food()
 		_update_coat()
@@ -3645,10 +3653,30 @@ func _update_baskets() -> void:
 			heal(first, first, 50.0 + first.max_hp * 0.10, false)
 			first.mana = minf(first.max_mana, first.mana + first.max_mana * 0.12)
 			_gain_gold(first, BASKET_GOLD)
+			watch[baskets.pair * 2 + side].merge({"team": first.team, "until": t + WATCH_FOR, "told": {}}, true)
 			emit({"t": "basket_taken", "pair": baskets.pair, "side": side, "u": first})
 	if t >= baskets.until or not baskets.left[0] and not baskets.left[1]:
 		baskets.pair = -1
 		baskets.at += BASKET_EVERY * (0.7 if quick else 1.0)
+
+## Whoever sneaks past below is called out, once. In the streets everybody can see for themselves.
+func _update_watch() -> void:
+	for i in watch.size():
+		var x: Dictionary = watch[i]
+		if x.team < 0:
+			continue
+		if t >= x.until:
+			x.team = -1
+			continue
+		for h in heroes:
+			if h.team == x.team or not h.alive or h.inside != null or (h.vis_mask >> int(x.team)) & 1 == 0 or not _watched(x, h.pos) or not _off_the_street(h.pos):
+				continue
+			if t - x.told.get(h.id, -99.0) > WATCH_AGAIN:
+				emit({"t": "called_out", "i": i, "u": h, "team": x.team, "pos": h.pos})
+			x.told[h.id] = t
+
+func _watched(x: Dictionary, p: Vector2) -> bool:
+	return p.distance_to(x.pos) < WATCH_SIGHT and map.clear_line(x.pos, p)
 
 ## Where the boat is now.
 func taxi_at(x: Dictionary) -> Vector2:
@@ -3896,5 +3924,8 @@ func point_visible(team: int, p: Vector2, eyes: Array[Unit]) -> bool:
 	if patch == 0:
 		for l in cafes:
 			if l.team == team and p.distance_to(l.pos) < CAFE_SIGHT and map.clear_line(l.pos, p):
+				return true
+		for x in watch:
+			if x.team == team and _watched(x, p):
 				return true
 	return false

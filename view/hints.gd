@@ -10,6 +10,7 @@ const TEXT := {
 	"cafe": ["Coffee bar", "Stand by it for two seconds and it opens for your side. It shows you the streets around it and brews coffee."],
 	"cup": ["A cup is waiting", "Hurt or tired? Walk up to your coffee bar and drink: some health, some mana and quick feet."],
 	"paid": ["One for a stranger", "You left a paid coffee at the bar for 15 gold. Whoever drinks there next gets a better one, friend or rival, and you get 35 gold in thanks."],
+	"watch": ["She likes you now", "For a minute and a half she watches her corner for your side: the cloth on her balcony has your colour. Whoever sneaks past is called out. Not behind the washing. The next to empty her basket can win her over."],
 	"basket": ["A basket on a rope", "A grandmother has let something warm down from her balcony. Stand under it: health, mana and a little gold for whoever comes first. There is one on their half too."],
 	"hands": ["Speak with your hands", "Keys 1 to 4: what do you want, perfect, against bad luck, come here. The first three change nothing and matter a great deal. The fourth fetches whoever works the alleys, if they can."],
 	"lotto": ["Numbers are being called", "Win the draw by standing at the table, on the bridge that is marked, with no rival beside you. Every number means something."],

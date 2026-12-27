@@ -775,6 +775,12 @@ func _minimap() -> void:
 			dot(p, 2.2, Color(Dens.HUE[c.type].darkened(0.45), 0.9))
 	if w.lotto.lane >= 0:
 		tile(map_rect.position + w.map.lotto_spots[w.lotto.lane] * k, 9.0 + 1.5 * sin(w.t * 6.0) * float(not w.lotto.open), w.lotto.n)
+	for x in w.watch:                       # the balconies that keep watch for somebody
+		if x.team >= 0:
+			var p: Vector2 = map_rect.position + x.pos * k
+			dot(p, 4.2, Color(0, 0, 0, 0.75))
+			dot(p, 3.0, Game.TEAM_COLOR[x.team])
+			dot(p, 1.3, Color(1, 1, 1))
 	for side in 2:
 		if w.baskets.pair >= 0 and w.baskets.left[side]:
 			var p: Vector2 = map_rect.position + w.basket_spot(w.baskets.pair, side) * k

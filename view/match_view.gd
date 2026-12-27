@@ -825,6 +825,15 @@ func _sync_fog(dt: float) -> void:
 					fog_static[k] = _cells(_stamp(l.pos, World.CAFE_SIGHT, b))
 				for c: int in fog_static[k]:
 					fog_goal[c] = 1.0
+		for i in world.watch.size():
+			if world.watch[i].team == my_team:
+				var k := -100 - i
+				if not fog_static.has(k):
+					var b := PackedFloat32Array()
+					b.resize(FW * FH)
+					fog_static[k] = _cells(_stamp(world.watch[i].pos, World.WATCH_SIGHT, b))
+				for c: int in fog_static[k]:
+					fog_goal[c] = 1.0
 		for h in world.heroes:
 			if h.alive and h.team == my_team and not h.below:
 				fog_goal = _stamp(h.pos, h.sight, fog_goal)
@@ -1156,7 +1165,7 @@ func _consume_events() -> void:
 				coat_man.news(e)
 			"food", "food_lost", "food_in", "baking", "pizza", "pizza_gone":
 				larder.news(e)
-			"basket_down", "basket_taken":
+			"basket_down", "basket_taken", "called_out":
 				if e.t == "basket_taken":
 					_count("basket", e.u)
 				panaro.news(e)

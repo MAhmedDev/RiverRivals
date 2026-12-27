@@ -54,6 +54,7 @@ func _init() -> void:
 	_steps()
 	_taxi()
 	_wells()
+	_watch()
 	_wade()
 	_hunt()
 	_cook()
@@ -349,6 +350,33 @@ func _wells() -> void:
 	w.cmd_well(h, 0)
 	for i in 90: w.step()
 	ok("and then the pair rests", not h.below and w.wells[0].ready > w.t)
+	w.dispose()
+
+## Whoever takes the basket has the grandmother on their side: she sees her corner for them and calls out who sneaks past, once.
+func _watch() -> void:
+	var w := world()
+	w.brains.clear()
+	var h := w.heroes[0]
+	var foe: Unit = w.heroes.filter(func(u: Unit) -> bool: return u.team != h.team)[0]
+	while w.baskets.pair < 0: w.step()
+	w.baskets.pair = 1
+	h.pos = w.basket_spot(1, 0); h.prev = h.pos
+	for i in 3: w.step()
+	var x: Dictionary = w.watch[2]
+	ok("the basket wins her over", x.team == h.team and x.until > w.t + World.WATCH_FOR - 2.0)
+	for u in w.heroes: u.pos = w.map.fountain[u.team]; u.prev = u.pos
+	var spot := Vector2.ZERO
+	for k in 200:
+		var p := w.map.settle(x.pos + Vector2.from_angle(k * 0.4) * (3.0 + k * 0.03))
+		if w._off_the_street(p) and w._watched(x, p) and w.map.reed_at(p) == 0: spot = p
+	foe.pos = spot; foe.prev = spot
+	w.events.clear()
+	for i in 60: w.step()
+	var calls := w.events.filter(func(e: Dictionary) -> bool: return e.t == "called_out").size()
+	ok("she sees who sneaks past and calls once", w.sees(h.team, foe) and calls == 1, "%d calls" % calls)
+	x.until = w.t
+	for i in 60: w.step()
+	ok("and after a minute and a half she goes in", x.team == -1 and not w.sees(h.team, foe))
 	w.dispose()
 
 func _taxi() -> void:

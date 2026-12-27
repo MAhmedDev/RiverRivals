@@ -189,6 +189,21 @@ void fragment() {
 			vec3 strip = vec3(0.290, 0.250, 0.190) * (0.64 + 0.50 * sid) * (0.85 + 0.3 * mid.g); strip = mix(strip, vec3(0.085, 0.072, 0.054), sj * 0.8); vec3 stone_ = vec3(0.300, 0.272, 0.226) * (0.70 + 0.46 * hash(vec2(floor(s / 1.7 + 0.5), 1.0))) * (0.85 + 0.3 * mid.g);
 			ra = mix(ra, mix(strip, stone_, kerb), max(spine, kerb) * 0.92); rn = mix(rn, vec3(0.5, 0.5, 1.0), max(spine, kerb) * 0.8); ra *= 1.0 - 0.50 * smoothstep(0.45, 0.0, abs(at - 2.56)) * (1.0 - kerb);      // dirt collects along the kerb
 			cut = clamp(kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.64)) + smoothstep(0.05, 0.02, abs(at - 2.70)), 0.0, 1.0); ra = mix(ra, vec3(0.055, 0.047, 0.036), cut * 0.75); road = edge; firm = 0.85;
+			vec2 bq_ = p - vec2(80.0, 50.0);
+			if (abs(bq_.x) < 5.7 && at < 2.9) {      // the bridge in the middle of the city: a deck of pale stone between two bands of tiles, and a slice of lemon let into it
+				float ba = fwidth(p.x) + fwidth(p.y) + 0.004; float bx = abs(bq_.x); float rowx = floor(bq_.x / 0.92); vec2 bs = vec2(fract(bq_.x / 0.92) * 0.92, fract(bq_.y / 1.45 + 0.5 * mod(rowx, 2.0)) * 1.45); float bone = hash(vec2(rowx, floor(bq_.y / 1.45 + 0.5 * mod(rowx, 2.0))) + 9.0);
+				float bj = smoothstep(0.045 + ba * 0.5, 0.015, min(min(bs.x, 0.92 - bs.x), min(bs.y, 1.45 - bs.y))); float dirt_ = 0.78 + 0.44 * mid.g;
+				vec3 deck = vec3(0.215, 0.192, 0.152) * (0.72 + 0.44 * bone) * dirt_; deck = mix(deck, vec3(0.085, 0.074, 0.058), bj * 0.75);
+				vec2 bt = vec2(bx - 5.0, bq_.y) / 0.30; vec2 btf = abs(fract(bt) - 0.5); float bchk = mod(floor(bt.x) + floor(bt.y), 2.0); vec3 btile = mix(vec3(0.270, 0.245, 0.190), vec3(0.006, 0.050, 0.125), bchk) * (0.85 + 0.3 * hash(floor(bt))) * dirt_; btile = mix(btile, vec3(0.110, 0.096, 0.076), smoothstep(0.40, 0.48, max(btf.x, btf.y)) * 0.6);
+				deck = mix(deck, btile, smoothstep(5.0 - ba, 5.0 + ba, bx));
+				float lr = length(bq_); float la = atan(bq_.y, bq_.x) / 6.2832 * 9.0 + 0.25; float lf = (abs(fract(la) - 0.5) - 0.5) * -6.2832 / 9.0 * lr; float chip = hash(floor(bq_ / 0.23));
+				vec3 rind = vec3(0.330, 0.175, 0.008) * (0.86 + 0.24 * chip) * dirt_; vec3 pith = vec3(0.330, 0.295, 0.205) * (0.88 + 0.2 * chip) * dirt_; vec3 pulp = mix(vec3(0.345, 0.225, 0.012), vec3(0.300, 0.175, 0.008), smoothstep(1.7, 0.4, lr)) * (0.80 + 0.36 * chip) * dirt_;
+				float seg = smoothstep(0.075 - ba, 0.075 + ba, lf) * smoothstep(1.88 + ba, 1.88 - ba, lr) * smoothstep(0.30 - ba, 0.30 + ba, lr); vec3 lemon = mix(pith, pulp, seg); lemon = mix(lemon, rind, smoothstep(2.06 - ba, 2.06 + ba, lr));
+				float pip = length(vec2((lr - 0.78) / 1.7, (abs(fract(la) - 0.5)) * 6.2832 / 9.0 * lr)); lemon = mix(lemon, pith * 0.75, smoothstep(0.075 + ba, 0.075, pip) * step(0.5, fract(floor(la) * 0.5)));
+				vec2 lg = abs(fract(bq_ / 0.23) - 0.5); lemon = mix(lemon, vec3(0.110, 0.090, 0.055), smoothstep(0.40, 0.49, max(lg.x, lg.y)) * smoothstep(0.75, 0.25, ba / 0.23) * 0.35);
+				deck = mix(deck, vec3(0.095, 0.082, 0.064), smoothstep(2.34 + ba, 2.34 - ba, lr)); deck = mix(deck, lemon, smoothstep(2.27 + ba, 2.27 - ba, lr));
+				float on_ = smoothstep(5.62 + ba, 5.62 - ba, bx) * smoothstep(2.72 + aa, 2.72 - aa, at); ra = mix(ra, deck, on_); rn = mix(rn, vec3(0.5, 0.5, 1.0), on_ * 0.9); ro.g = mix(ro.g, 0.55, on_ * 0.6);
+			}
 		} else {
 			r = vec2(t, s) / 5.4; rx = dFdx(r); ry = dFdy(r); ra = IN(textureGrad(slab_a, r, rx, ry).rgb); rn = textureGrad(slab_n, r, rx, ry).rgb; ro = SLAB_O(r, rx, ry);
 			// The seafront: pale slabs, and through them a wave of glazed tiles, sea blue, with a thin one on either side; every few steps a creature of the sea or an anchor

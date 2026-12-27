@@ -292,20 +292,30 @@ def siren():
     return s, dict(voxel=.0092, faces=34000)
 def mountain():
     """The volcano, out for a walk. Someone's vineyard is still on its shoulders."""
-    s = Creature(dict(hips=(0, .80, 0), chest=(0, 1.1, 0), head=(.10, 1.42, 0), arm_r=(0, 1.36, .46), arm_l=(0, 1.36, -.46), leg_r=(0, .72, .22), leg_l=(0, .72, -.22), cape1=(-.18, 1.50, 0), skirt_f=(0, .90, 0), hair=(-.02, 1.98, 0)), size=2.15)
-    rock, dark, lava, hot, green, trunk, wall, roof, vine, tooth = s.mat((.29, .24, .235), STONE), s.mat((.17, .14, .145), STONE), s.mat((1.0, .31, .015), GLOW, glow=1.7), s.mat((1.0, .56, .08), GLOW, glow=2.8), s.mat((.17, .33, .10), HAIR), s.mat((.33, .21, .14), WOOD), s.mat((.95, .80, .56), STONE, rough=.8), s.mat((.72, .28, .15), STONE, rough=.8), s.mat((.36, .48, .14), HAIR), s.mat((.86, .78, .66), STONE, rough=.7); g = np.random.default_rng(12)
-    def crag(c, r, bone, n=9, k=.035, m=rock):
-        """A lump of broken rock: a soft core with slabs set into it."""
-        c, r = np.array(c, float), np.array(r, float); s.ball(c, r * .92, m, bone, k)
+    s = Creature(dict(hips=(0, .80, 0), chest=(0, 1.1, 0), head=(.10, 1.42, 0), arm_r=(0, 1.36, .46), arm_l=(0, 1.36, -.46), leg_r=(0, .72, .22), leg_l=(0, .72, -.22), cape1=(-.18, 1.50, 0), skirt_f=(0, .90, 0), hair=(-.02, 1.98, 0)), size=2.35)
+    rock, dark, lava, hot, green, trunk, wall, roof, vine, tooth = s.mat((.37, .315, .32), STONE), s.mat((.235, .20, .215), STONE), s.mat((1.0, .31, .015), GLOW, glow=1.7), s.mat((1.0, .56, .08), GLOW, glow=2.8), s.mat((.19, .34, .11), HAIR), s.mat((.33, .21, .14), WOOD), s.mat((.95, .80, .56), STONE, rough=.8), s.mat((.72, .28, .15), STONE, rough=.8), s.mat((.36, .48, .14), HAIR), s.mat((.86, .78, .66), STONE, rough=.7); broom = s.mat((.98, .80, .12), HAIR); g = np.random.default_rng(12)
+    def crag(c, r, bone, n=9, k=.035, m=rock, core=None):
+        """A lump of broken rock: a soft core with slabs set into it. With a core of lava the fire shows between the slabs."""
+        c, r = np.array(c, float), np.array(r, float); s.ball(c, r * (.92 if core is None else .84), m if core is None else core, bone, k)
         for _ in range(n): d = g.normal(size=3); d /= np.linalg.norm(d); s.slab(c + d * r * .72, r * g.uniform(.28, .46, 3), m if g.random() < .7 else dark, bone, .018, R=rot(g.normal(size=3), g.uniform(0, 90)), bevel=.03)
-    crag((0, 1.18, 0), (.36, .40, .46), "chest", 18); crag((-.02, .86, 0), (.28, .24, .34), "hips", 10); s.ball(V(-.10, 1.40, 0), V(.32, .26, .44), rock, "chest", .08)
+    def plates(c, r, bone, n):
+        """Slabs laid evenly over a ball of fire, with gaps between them."""
+        c, r = np.array(c, float), np.array(r, float); s.ball(c, r * .93, lava, bone, .01)
+        for i in range(n):
+            y = 1 - 2 * (i + .5) / n; a = i * 2.39996; d = V(np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a)); w = np.sqrt(4 * np.pi / n) * r.mean() * g.uniform(.335, .385)
+            u = np.cross(d, V(.3, .2, 1)); u /= np.linalg.norm(u); s.slab(c + d * r * .97, V(w, .070, w * g.uniform(.88, 1.08)), rock if g.random() < .72 else dark, bone, .004, R=np.stack([u, d, np.cross(u, d)], 1) @ rot(Y, g.uniform(0, 90)), bevel=.030)
+    def slope(c, r, bone, n=5):
+        """What grows on old lava: grass, and broom in flower."""
+        c, r = np.array(c, float), np.array(r, float)
+        for i in range(7): a = i * 2.4 + c[2] * 5; f = .72 * np.sqrt(i / 6); q = c + V(np.cos(a) * r[0] * f, -r[1] * (.2 + 1.5 * f * f), np.sin(a) * r[2] * f); s.ball(q, V(.105, .062, .105) * g.uniform(.85, 1.15), green, bone, .05)      # hangs down over the edge, no two tufts alike
+        for i in range(n): a = i * 2.4 + c[0] * 9; f = .25 + .60 * ((i * .618) % 1); q = c + V(np.cos(a) * r[0] * f, r[1] * (.60 - 1.4 * f * f), np.sin(a) * r[2] * f); s.ball(q, V(.046, .040, .046), broom, bone, .004)
+    plates((0, 1.16, 0), (.37, .42, .47), "chest", 30); plates((-.02, .84, 0), (.29, .24, .35), "hips", 18); s.ball(V(-.10, 1.40, 0), V(.32, .26, .44), rock, "chest", .08)
     for z, q in ((1, "r"), (-1, "l")):
         crag((.02, .60, .23 * z), (.175, .22, .175), "leg_" + q, 6); crag((.02, .28, .25 * z), (.165, .24, .165), "leg_" + q, 6); crag((.09, .08, .26 * z), (.235, .11, .185), "leg_" + q, 6); s.ring(V(.02, .44, .24 * z), .135, .030, lava, "leg_" + q, .01)
-        crag((0, 1.42, .52 * z), (.22, .20, .20), "arm_" + q, 8); crag((.06, 1.12, .64 * z), (.150, .22, .150), "arm_" + q, 6); crag((.22, .78, .64 * z), (.180, .24, .175), "arm_" + q, 8); crag((.34, .52, .60 * z), (.185, .17, .175), "arm_" + q, 7); [s.limb(V(.44, .50 - .02 * abs(j), (.60 + .075 * j) * z), V(.50, .37, (.59 + .070 * j) * z), .056, .042, dark, "arm_" + q, .015) for j in (-1, 0, 1)]; s.ball(V(.12, .95, .645 * z), V(.13, .045, .13), lava, "arm_" + q, .01)
-    # fire showing through the cracks
-    for i in range(11):
-        a = g.uniform(-1.9, 1.9); y = g.uniform(.86, 1.26); p = V(np.cos(a) * .345, y, np.sin(a) * .43)
-        for _ in range(3): a += g.uniform(-.28, .28); y -= g.uniform(.05, .11); q2 = V(np.cos(a) * .355, y, np.sin(a) * .445); s.limb(p, q2, .026, .020, lava, "chest", .006); p = q2
+        crag((0, 1.42, .52 * z), (.22, .20, .20), "arm_" + q, 8); crag((.06, 1.12, .64 * z), (.150, .22, .150), "arm_" + q, 6); plates((.22, .78, .64 * z), (.165, .225, .160), "arm_" + q, 14); crag((.34, .52, .60 * z), (.185, .17, .175), "arm_" + q, 7); [s.limb(V(.44, .50 - .02 * abs(j), (.60 + .075 * j) * z), V(.50, .37, (.59 + .070 * j) * z), .056, .042, dark, "arm_" + q, .015) for j in (-1, 0, 1)]; s.ball(V(.12, .95, .645 * z), V(.13, .045, .13), lava, "arm_" + q, .01)
+    # green on whatever faces the sky
+    for z, q in ((1, "r"), (-1, "l")): slope((-.02, 1.600, .50 * z), (.215, .085, .205), "arm_" + q, 5)
+    slope((-.24, 1.64, .02), (.20, .085, .30), "chest", 5)
     # head: a cone with a crater, and no patience
     H = V(.12, 1.62, 0); s.lathe(V(-.02, 1.38, 0), [(0, .37), (.16, .31), (.36, .225), (.54, .160), (.60, .150)], rock, "head", .04); [s.slab(V(-.02 + np.cos(a) * (.33 - .28 * f), 1.40 + f * .58, np.sin(a) * (.33 - .28 * f)), g.uniform(.035, .080, 3), rock if g.random() < .6 else dark, "head", .016, R=rot(g.normal(size=3), g.uniform(0, 90)), bevel=.018) for a, f in zip(g.uniform(0, 6.28, 34), g.uniform(0, 1, 34)) if not (abs(np.arctan2(np.sin(a), np.cos(a))) < .75 and f < .62)]
     s.ball(V(-.02, 2.02, 0), V(.115, .11, .115), dark, "head", .02, cut=True); s.ball(V(-.02, 1.95, 0), V(.115, .045, .115), hot, "head", .005); [s.limb(V(-.02 + a * .135, 1.985, b * .135), V(-.02 + a * (.17 + .11 * L), 1.985 - L, b * (.17 + .11 * L)), .032, .024, lava, "head", .01) for (a, b), L in zip(AROUND(7, .9), (.16, .34, .12, .26, .18, .38, .22))]

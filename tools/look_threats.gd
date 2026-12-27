@@ -43,7 +43,8 @@ func _initialize() -> void:
 			g.locked = false
 			g.focus = m.home
 			g.zoom = float(o.rest)
-			for i in 40: await process_frame
+			var till := w.tick + 24                  # in steps of the match: frames may be far shorter
+			while w.tick < till: await process_frame
 			await _shot(g, "%s/rest_%s%s.png" % [o.out, key, o.get("dusk", "")])
 			continue
 		m.target = u

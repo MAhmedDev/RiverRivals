@@ -241,6 +241,8 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The seafront** (`seafront_tiles.jpg`): top left before; the others after, by day and by night.
+
 **The alleys have an edge** (`alley_edges.jpg`): slabs of lava stone along the houses, left before, right after.
 
 **Hats pushed back** (`hats_back.jpg`): Gennaro and Gaetano from above, top before, bottom after.

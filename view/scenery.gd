@@ -350,6 +350,7 @@ func _plan() -> ImageTexture:
 	px.resize(hw * hh * 4)
 	for i in hw * hh:
 		px[i * 4 + 2] = wall_dist[i]
+		px[i * 4 + 1] = 9.0              # far from any lane
 	if map.town == "naples":
 		_out_into_the_street(px)
 	var near := PackedFloat32Array()

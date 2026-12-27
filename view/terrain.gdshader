@@ -33,7 +33,13 @@ uniform sampler2D slab_o : filter_linear_mipmap_anisotropic, repeat_enable;
 #define SLAB_O(at_, dx_, dy_) textureGrad(slab_o, at_, dx_, dy_).rgb
 #define ROCK_O(qa_, qb_, qc_, part_) (texture(rock_o, qa_).rgb * part_.x + texture(rock_o, qb_).rgb * part_.y + texture(rock_o, qc_).rgb * part_.z)
 #endif
-const float INLAY = 0.80;
+#if defined(TOWN_IQUITOS) || defined(TOWN_KINSHASA)
+#define NEAR_LANE smoothstep(0.04, 0.12, m.g)
+#define LANE_HERE m.g > 0.01
+#else
+#define NEAR_LANE inside * step(ea, 3.0 * (fwidth(p.x) + fwidth(p.y)))      // cut stone ends in a straight line, it does not fray; and where t jumps to "far away" there is no lane
+#define LANE_HERE abs(t) < 3.7 && edge > 0.0
+#endif
 global uniform sampler2D fog_tex : filter_linear, repeat_disable;
 varying vec3 wp; varying float hollow;
 
@@ -109,8 +115,8 @@ void fragment() {
 	// Three roads, laid along their lanes: worn cobbles on the ridge, dressed flagstones on the causeway, boards over the marsh
 	vec4 pl = texture(plan, (p + margin) / area); float s = pl.r; float t = pl.g; float land = pl.b; vec2 go = vec2(cos(pl.a), sin(pl.a)); vec2 across = vec2(-go.y, go.x);
 	vec3 ra = vec3(0.0); vec3 rn = vec3(0.5, 0.5, 1.0); vec3 ro = vec3(1.0, 0.9, 0.0); float road = 0.0; float firm = 1.15;
-	float ea = fwidth(t); float edge = smoothstep(3.42 + ea, 3.42 - ea, abs(t)) * smoothstep(0.04, 0.12, m.g); float gutter = smoothstep(0.10 + ea, 0.04, abs(abs(t) - 3.34));
-	if (m.g > 0.01) {
+	float ea = fwidth(t); float edge = smoothstep(3.42 + ea, 3.42 - ea, abs(t)) * NEAR_LANE; float gutter = smoothstep(0.10 + ea, 0.04, abs(abs(t) - 3.34));
+	if (LANE_HERE) {
 		float zone = p.y + (mid.r - 0.5) * 3.0;
 		vec2 r = vec2(t + 0.35 * sin(s * 0.37), s) / 4.8; vec2 rx = dFdx(r); vec2 ry = dFdy(r);
 #ifdef TOWN_IQUITOS
@@ -185,8 +191,32 @@ void fragment() {
 			cut = clamp(kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.64)) + smoothstep(0.05, 0.02, abs(at - 2.70)), 0.0, 1.0); ra = mix(ra, vec3(0.055, 0.047, 0.036), cut * 0.75); road = edge; firm = 0.85;
 		} else {
 			r = vec2(t, s) / 5.4; rx = dFdx(r); ry = dFdy(r); ra = IN(textureGrad(slab_a, r, rx, ry).rgb); rn = textureGrad(slab_n, r, rx, ry).rgb; ro = SLAB_O(r, rx, ry);
-			ra = vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.62, 1.50, 1.30) + 0.045; float aa = fwidth(t) + 0.01; float wave = t - 0.55 * sin(s * 1.15); float dark = smoothstep(0.30 + aa, 0.30 - aa, abs(abs(wave) - 0.62)); ra = mix(ra, vec3(0.105, 0.115, 0.130) * (0.8 + 0.4 * mid.g), dark * INLAY);
-			float line_ = smoothstep(0.09 + aa, 0.09, abs(abs(t) - 2.55)); ra = mix(ra, vec3(0.42, 0.17, 0.10) * (0.8 + 0.4 * mid.g), line_ * 0.8); road = edge; firm = 0.7;
+			// The seafront: pale slabs, and through them a wave of glazed tiles, sea blue, with a thin one on either side; every few steps a creature of the sea or an anchor
+			ra = vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.62, 1.50, 1.30) + 0.045; float aa = fwidth(t) + 0.004; float at = abs(t); float worn = 0.78 + 0.44 * mid.g;
+			float wave = (t - 0.62 * sin(s * 0.85)) / sqrt(1.0 + 0.278 * squared(cos(s * 0.85))); float aw = abs(wave);
+			vec2 ts = vec2(s, t) / 0.21; vec2 tf = abs(fract(ts) - 0.5); float tp = max(fwidth(ts.x), fwidth(ts.y)); float soft = smoothstep(0.75, 0.25, tp); float one = mix(0.5, hash(floor(ts)), soft); float grout = smoothstep(0.38, 0.47, max(tf.x, tf.y)) * soft;
+			vec3 sea = mix(vec3(0.006, 0.052, 0.140), vec3(0.010, 0.120, 0.165), smoothstep(0.35, 0.95, one)) * worn; vec3 cream = vec3(0.420, 0.385, 0.310) * (0.80 + 0.30 * one) * worn;
+			vec3 lay_ = mix(sea, vec3(0.120, 0.105, 0.085), grout * 0.55); vec3 pale = mix(cream, vec3(0.120, 0.105, 0.085), grout * 0.40);
+			float band = smoothstep(0.46 + aa, 0.46 - aa, aw); float hem_ = smoothstep(0.62 + aa, 0.62 - aa, aw) * (1.0 - band); float thin = smoothstep(0.11 + aa, 0.11 - aa, abs(aw - 1.02));
+			// medallions
+			float ms = 15.0; float mi_ = floor(s / ms); vec2 mq = vec2(s - (mi_ + 0.5) * ms, t); float md = length(mq); float disc = smoothstep(1.62 + aa, 1.62 - aa, md);
+			float kind = mod(mi_, 3.0); float f_ = 9.0; float ma = atan(mq.x, -mq.y);
+			if (kind < 0.5) { float k_ = 6.2832 / 5.0; float w_ = abs(mod(ma + k_ * 0.5, k_) - k_ * 0.5) / (k_ * 0.5); f_ = md - mix(1.18, 0.42, sqrt(w_)); }      // a starfish
+			else if (kind < 1.5) {      // an octopus: a round head, and eight arms that curl
+				f_ = length((mq - vec2(0.0, -0.42)) * vec2(1.0, 0.86)) - 0.46; float ax = abs(mq.x);
+				for (int j_ = 0; j_ < 4; j_++) { float fj = float(j_); float y_ = clamp((mq.y + 0.12) / (1.12 - 0.16 * fj), 0.0, 1.0); float x_ = (0.10 + 0.25 * fj) * (0.7 + 0.9 * y_) + 0.09 * sin(y_ * 6.5 + fj); f_ = min(f_, max(abs(ax - x_) - mix(0.115, 0.045, y_), max(-mq.y - 0.12, mq.y - 1.00 + 0.16 * fj))); }
+				f_ = max(f_, 0.075 - length(vec2(ax - 0.16, mq.y + 0.30)));
+			} else {                    // an anchor
+				float ax = abs(mq.x); f_ = max(ax - 0.095, abs(mq.y - 0.05) - 0.85); f_ = min(f_, abs(length(mq - vec2(0.0, -0.98)) - 0.17) - 0.07); f_ = min(f_, max(ax - 0.46, abs(mq.y + 0.58) - 0.085));
+				f_ = min(f_, max(abs(length(mq - vec2(0.0, 0.05)) - 0.88) - 0.10, 0.22 - mq.y)); f_ = min(f_, max(abs(ax - 0.86) - 0.26 * clamp((mq.y - 0.02) / 0.40, 0.0, 1.0), abs(mq.y - 0.22) - 0.20));
+			}
+			float inside_ = smoothstep(aa, -aa, f_); float hoop = smoothstep(0.12 + aa, 0.12 - aa, abs(md - 1.50)); vec3 yolk = mix(vec3(0.420, 0.235, 0.050) * (0.82 + 0.30 * one) * worn, vec3(0.120, 0.090, 0.050), grout * 0.45);
+			ra = mix(ra, pale, hem_ * 0.85); ra = mix(ra, lay_, max(band, thin * 0.85) * 0.94); vec3 coin = mix(pale, kind < 0.5 ? yolk : lay_, inside_); coin = mix(coin, lay_, hoop); ra = mix(ra, coin, disc * 0.95);
+			// along both sides a row of blue and cream tiles, then blocks of white stone
+			float row_ = smoothstep(0.105 + aa, 0.105 - aa, abs(at - 2.73)); float alt = step(0.5, fract(floor(s / 0.42) * 0.5)); ra = mix(ra, mix(lay_, pale, alt), row_ * 0.92);
+			float curb = smoothstep(2.84 - aa, 2.84 + aa, at); float cut = smoothstep(0.045, 0.015, (0.5 - abs(fract(s / 1.6) - 0.5)) * 1.6); vec3 block = vec3(0.400, 0.365, 0.300) * (0.72 + 0.42 * hash(vec2(floor(s / 1.6), sign(t)))) * worn;
+			ra = mix(ra, mix(block, vec3(0.080, 0.070, 0.056), cut * 0.8), curb * 0.94); float flat_ = max(max(band, disc), max(curb, row_)); rn = mix(rn, vec3(0.5, 0.5, 1.0), flat_ * 0.85); ro.g = mix(ro.g, 0.40, max(max(band, thin), disc) * 0.7);
+			road = edge; firm = 0.7;
 		}
 #endif
 	}

@@ -449,7 +449,7 @@ static func stone_mat(k: String, scale: float, moss: float, fogged := true) -> S
 	sm.shader = load("res://view/stone.gdshader")
 	sm.set_shader_parameter("tex_a", tex(k + "_albedo"))
 	sm.set_shader_parameter("tex_n", tex(k + "_normal"))
-	sm.set_shader_parameter("tex_o", tex(k + "_orm"))
+	if not (plain and k == "rock"): sm.set_shader_parameter("tex_o", tex(k + "_orm"))      # the browser does without this one: it reads white
 	sm.set_shader_parameter("scale", scale)
 	sm.set_shader_parameter("moss", moss)
 	sm.set_shader_parameter("use_fog", fogged)

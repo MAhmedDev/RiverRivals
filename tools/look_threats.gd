@@ -1,6 +1,6 @@
 extends SceneTree
 ## The animals' own moves from the match camera, one picture each: announced, and just after a miss.
-## tools/screen.sh godot --path . --resolution 1600x900 --audio-driver Dummy -s tools/look_threats.gd -- out=/dir [keys=gatto,gabbiano,granchio,siren,mountain] [town=naples] [bars=granchio: with the interface, and lent by that animal] [at=0.75: how far into the warning]
+## tools/screen.sh godot --path . --resolution 1600x900 --audio-driver Dummy -s tools/look_threats.gd -- out=/dir [keys=gatto,gabbiano,granchio,siren,mountain] [town=naples] [bars=granchio: with the interface, and lent by that animal] [rest=15: at rest instead, from that far] [dusk=0 to 1] [at=0.75: how far into the warning]
 func _initialize() -> void:
 	var o := {"out": "", "keys": "gatto,gabbiano,granchio,siren,mountain", "at": "0.75"}
 	for a in OS.get_cmdline_user_args():
@@ -21,6 +21,8 @@ func _initialize() -> void:
 		g.me.lent = o.bars
 		g.me.lent_until = 99.0
 	g.hud.shop_open = false
+	if o.has("dusk"):
+		g.scenery.hour_override = float(o.dusk)
 	for b: Object in w.brains: b.bots.clear()
 	for c: Dictionary in w.camps: c.at = 0.0
 	while w.tick < 40:
@@ -35,6 +37,15 @@ func _initialize() -> void:
 		u.pos = w.map.settle(m.home + Vector2(m.radius + (3.2 if key in ["gatto", "gabbiano"] else 1.2), 1.2))
 		u.prev = u.pos
 		w.cmd_stop(u)
+		if o.has("rest"):
+			u.pos = w.map.settle(m.home + Vector2(-6.5, 1.5))          # near enough to see it, too far to be bitten
+			u.prev = u.pos
+			g.locked = false
+			g.focus = m.home
+			g.zoom = float(o.rest)
+			for i in 40: await process_frame
+			await _shot(g, "%s/rest_%s%s.png" % [o.out, key, o.get("dusk", "")])
+			continue
 		m.target = u
 		m.strings = 2
 		m.atk_ready = 0.0

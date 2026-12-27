@@ -227,35 +227,69 @@ def granchio():
     s.ball(V(-.36, .72, .26), .070, cork, "chest"); s.ring(V(-.36, .72, .26), .070, .010, rope, "chest"); return s, dict(voxel=.0112, faces=9500)
 
 # ---------------------------------------------------------------- the two bosses
+def valve(s, c, R, r, mats, bone, ribs=11, bowl=.20, th=.020):
+    """Half a scallop shell, hinge at c, opening along R's x, hollow side along its y: ribs that fan out from the hinge, in two colours by turns."""
+    c = np.array(c, float); mid = c + R @ V(r * .94, 0, 0)
+    for turn, m in enumerate(mats):
+        def fn(p, turn=turn):
+            q = (p - c) @ R; ph = np.arctan2(q[:, 2], q[:, 0] + r * .10); dh = np.hypot(q[:, 0] + r * .10, q[:, 2]); wave = np.cos(ph * ribs * 1.55)
+            d = np.hypot(q[:, 0] - r * .94, q[:, 2]) / r; y = bowl * r * np.clip(d, 0, 1.2) ** 2 + .030 * r * wave * np.clip(dh / r, 0, 1.4)
+            e = np.maximum((np.abs(q[:, 1] - y) - th) * .80, (d - 1 - .035 * wave) * r)
+            return np.maximum(e, (-wave if turn == 0 else wave) * dh / (ribs * 1.55) * .9 - .004)
+        s.add(fn, mid - r * 1.25, mid + r * 1.25, m, bone, .004)
+
 def siren():
-    """Parthenope, who sang to a ship once and has kept the bay ever since."""
-    s = Creature(dict(hips=(0, .35, 0), head=(.06, 1.42, 0), arm_r=(.02, 1.20, .25), arm_l=(.02, 1.20, -.25), cape1=(-.10, 1.52, 0), hair=(0, 9, 0), skirt_f=(0, .5, 0)), dict(PEOPLE, arm_r=REACH, arm_l=REACH, hand_r=(REACH, "arm_r"), hand_l=(REACH, "arm_l"), hair=CLOTHS), size=2.1)
-    sea, foam, scale, fin, sk, hr, gold, coral, shell, pearl, eye, robe = s.mat((.05, .34, .40), GLASS, rough=.10), s.mat((.88, .96, .96), CLOTH, rough=.5), s.mat((.04, .46, .44), METAL, rough=.26), s.mat((.22, .78, .72), GLASS, glow=.55), s.mat((.62, .74, .68), SKIN), s.mat((.05, .13, .19), HAIR), s.mat((.95, .72, .30), METAL, rough=.25), s.mat((.96, .30, .22), LEATHER, rough=.4), s.mat((.96, .80, .68), LEATHER, rough=.28), s.mat((.94, .96, .94), GLASS, glow=.7), s.mat((.50, 1.0, .92), GLOW, glow=4.0), s.mat((.10, .56, .56), CLOTH, rough=.4)
-    s.lathe(V(0, 0, 0), [(0, .86), (.08, .74), (.18, .55), (.30, .44), (.38, .40)], sea, "root", folds=9, amp=.085)
-    for i in range(13): a = i * 2 * np.pi / 13; q = V(np.cos(a), 0, np.sin(a)); T1 = V(-q[2], 0, q[0]); P = [q * .74 + V(0, .04, 0), q * .62 + V(0, .24, 0) + T1 * .08, q * .72 + V(0, .38, 0) + T1 * .22, q * .84 + V(0, .33, 0) + T1 * .30]; [s.limb(P[j], P[j + 1], (.095, .070, .042)[j], (.070, .042, .020)[j], sea, "root", .05) for j in range(3)]; s.ball(P[3], V(.055, .042, .055), foam, "root", .02); s.ball(P[2] + V(0, .025, 0), V(.050, .030, .050), foam, "root", .02)
-    # tail coiled once, then out behind
-    P = [V(.02, .98, 0), V(.03, .72, .02), V(.10, .50, .16), V(-.04, .36, .36), V(-.32, .34, .26), V(-.42, .42, -.10), V(-.24, .50, -.40), V(-.30, .78, -.62), V(-.46, 1.06, -.70)]; W = (.185, .215, .200, .180, .160, .135, .105, .075, .045); [s.limb(P[i], P[i + 1], W[i], W[i + 1], scale, "chest", .05) for i in range(8)]
-    for i in range(8):
-        d = P[i + 1] - P[i]; n = max(2, int(np.linalg.norm(d) / .085)); d1 = d / np.linalg.norm(d); u = np.cross(d1, V(.2, .3, 1)); u /= np.linalg.norm(u); R = np.stack([u, d1, np.cross(u, d1)], 1)
-        for j in range(n): w = W[i] + (W[i + 1] - W[i]) * j / n; s.ring(P[i] + d * j / n, w * .985, .011, fin if j % 2 == 0 and i % 2 else scale, "chest", .010, R=R)
-    e = P[8]; [s.limb(e, e + V(-.10 + .05 * abs(i), .34 - .035 * i * i, .105 * i), .040, .060, fin, "cape1", .02, flat=(2.2, 1, 1)) or s.limb(e, e + V(-.11 + .05 * abs(i), .40 - .035 * i * i, .115 * i), .016, .006, gold, "cape1", .01) for i in range(-3, 4)]
-    # body: a high-necked bodice, a capelet of scales with a pearl hem, a fishing net worn as a sash
+    """Parthenope, who sang to a ship once and has kept the bay ever since. She sits in a scallop, as she does on the mosaic below her, and holds the horn she sings through."""
+    s = Creature(dict(hips=(0, .35, 0), head=(.06, 1.42, 0), arm_r=(.02, 1.20, .25), arm_l=(.02, 1.20, -.25), cape1=(-.10, 1.52, 0), hair=(0, 9, 0), skirt_f=(0, .5, 0), cape3=(-.16, .62, .90)), dict(PEOPLE, arm_r=REACH, arm_l=REACH, hand_r=(REACH, "arm_r"), hand_l=(REACH, "arm_l"), hair=CLOTHS, cape3=CLOTHS), size=2.35)
+    scale, light, fin, sk, hr, gold, coral, shell, blush, pearl, eye, dark, robe = (s.mat((.04, .52, .50), METAL, rough=.34, metal=.25), s.mat((.30, .80, .66), METAL, rough=.30, metal=.25), s.mat((.95, .42, .30), LEATHER, rough=.35),
+        s.mat((.74, .60, .47), SKIN), s.mat((.045, .10, .16), HAIR), s.mat((.95, .72, .30), METAL, rough=.25), s.mat((.96, .30, .22), LEATHER, rough=.4), s.mat((.97, .90, .78), LEATHER, rough=.30), s.mat((.93, .64, .54), LEATHER, rough=.30), s.mat((.94, .96, .94), GLASS, glow=.5),
+        s.mat((.98, .97, .92), LEATHER, rough=.25), s.mat((.03, .08, .12), LEATHER, rough=.2), s.mat((.10, .56, .56), CLOTH, rough=.4))
+    # the scallop: one half lies on the water, the other stands behind her like the back of a chair
+    valve(s, V(-.60, .195, 0), rot(Z, 2), .74, (shell, blush), "root"); valve(s, V(-.56, .23, 0), rot(Z, 66) @ np.diag([1., -1., -1.]), .70, (shell, blush), "root", bowl=.16)
+    s.limb(V(-.62, .22, .22), V(-.62, .22, -.22), .070, .070, blush, "root", .02)
+    # the tail comes forward over the lip and rises beside her, the fin spread where everybody can see it
+    P = [V(.02, .98, 0), V(.06, .72, .02), V(.20, .54, .06), V(.42, .48, .24), V(.44, .43, .54), V(.18, .40, .78), V(-.06, .54, .90), V(-.18, .82, .92)]; W = (.185, .215, .210, .195, .165, .130, .095, .060); B = ("chest",) * 5 + ("cape3",) * 2
+    [s.limb(P[i], P[i + 1], W[i], W[i + 1], scale, B[i], .05) for i in range(7)]
+    for i in range(7):
+        d = P[i + 1] - P[i]; n = max(2, int(np.linalg.norm(d) / .095)); d1 = d / np.linalg.norm(d); u = np.cross(d1, V(.2, .3, 1)); u /= np.linalg.norm(u); R = np.stack([u, d1, np.cross(u, d1)], 1)
+        for j in range(n): w = W[i] + (W[i + 1] - W[i]) * j / n; s.ring(P[i] + d * j / n, w * .985, .016, light, B[i], .012, R=R)
+    e = P[7]; see = V(.50, .86, 0) / np.linalg.norm(V(.50, .86, 0)); up = V(-.86, .50, 0) / np.linalg.norm(V(.86, .50, 0)); side = V(0, 0, 1)      # it faces whoever looks down from the south
+    for z in (1, -1):
+        l = up * .62 + side * z * .78; l /= np.linalg.norm(l); w = np.cross(see, l) * -z; c = e + l * .20; s.ball(c, V(.032, .230, .110), fin, "cape3", .03, R=np.stack([see, l, w], 1)); s.limb(e + l * .20, e + l * .47 + up * .16, .105, .010, fin, "cape3", .05, flat=(1.9, 1.5, 1)); s.limb(e + l * .16, e + l * .40 - up * .03, .070, .008, fin, "cape3", .05, flat=(1.9, 1.5, 1))
+        [s.limb(e + l * .05 + see * .026, e + t + see * .030, .014, .006, gold, "cape3", .006) for t in (l * .43 + up * .13, l * .38 + up * .02, l * .22 + up * .12)]
+    s.ring(e, .070, .020, gold, "cape3", R=np.stack([see, up, side], 1))
+    # body: a high-necked bodice and a capelet of scales with a pearl hem
     s.ball(V(.02, 1.04, 0), V(.130, .17, .155), robe, "chest", .06); s.ball(V(.02, 1.18, 0), V(.135, .14, .185), robe, "chest", .06); s.limb(V(.01, 1.235, .20), V(.01, 1.235, -.20), .072, .072, robe, "chest", .05); s.limb(V(.01, 1.24, 0), V(.05, 1.44, 0), .066, .058, sk, "head", .04)
     s.lathe(V(.02, .90, 0), [(-.05, .215), (.03, .185), (.06, .170)], gold, "chest", thick=.012, folds=9, amp=.02); [s.ball(V(.02 + .215 * a, .855, .215 * b), V(.026, .034, .026), pearl, "chest", .003) for a, b in AROUND(12)]
     s.lathe(V(.02, 1.06, 0), [(0, .285), (.07, .262), (.15, .215), (.215, .130), (.265, .082), (.315, .078)], scale, "chest", .02, folds=11, amp=.012, squash=(.80, 1.0))
     for y, r, m, w in ((1.062, .290, gold, .013), (1.150, .252, fin, .010), (1.225, .190, fin, .009), (1.372, .080, gold, .012)): s.ring(V(.02, y, 0), r, w, m, "chest", .004, squash=(.80, 1.0))
     [s.ball(V(.02 + .232 * a, 1.032, .290 * b), .021, pearl, "chest", .002) for a, b in AROUND(18)]; s.ball(V(.185, 1.262, 0), V(.030, .046, .046), coral, "chest", .004); [s.limb(V(.190, 1.262, 0), V(.186, 1.262 + .070 * np.sin(q), .070 * np.cos(q)), .013, .007, gold, "chest", .004) for q in np.linspace(0, 5.24, 6)]
-    H = V(.09, 1.56, 0); s.ball(H + V(-.01, .02, 0), V(.112, .128, .100), sk, "head", .03); s.ball(H + V(.025, -.055, 0), V(.075, .078, .066), sk, "head", .03); s.limb(H + V(.100, .02, 0), H + V(.122, -.028, 0), .011, .016, sk, "head", .012); s.limb(H + V(.096, -.072, .020), H + V(.096, -.072, -.020), .011, .011, coral, "head", .008); [s.ball(H + V(.090, .016, .040 * z), V(.020, .015, .022), eye, "head", .002) or s.limb(H + V(.106, .044, .016 * z), H + V(.080, .052, .070 * z), .009, .006, hr, "head", .004) for z in (1, -1)]
-    s.ball(H + V(-.045, .045, 0), V(.125, .132, .122), hr, "head", .03)
-    for i in range(15):
-        a = .85 + i / 14 * (2 * np.pi - 1.7); o = H + V(-.04 + .115 * np.cos(a), .03, .120 * np.sin(a)); L = .78 - .16 * abs(np.cos(a / 2 + np.pi / 2)); w1 = o + V(.05 * np.cos(a) - .05, -L * .35, .075 * np.sin(a) + .03 * np.sin(i * 2)); w2 = w1 + V(.05 * np.cos(a) - .07, -L * .35, .05 * np.sin(a) - .04 * np.sin(i * 2)); w3 = w2 + V(-.06, -L * .28, .06 * np.sin(a) + .05 * np.sin(i * 1.7)); s.limb(o, w1, .042, .046, hr, "head", .025); s.limb(w1, w2, .046, .038, hr, "cape1", .025); s.limb(w2, w3, .038, .008, hr if i % 4 else fin, "cape1", .02)
-    s.ring(H + V(-.02, .095, 0), .122, .013, gold, "head", R=rot(Z, -10))
-    for i, q in enumerate(np.linspace(-1.5, 1.5, 7)): o = H + V(-.02 + .122 * np.cos(q), .105 - .01 * abs(q), .122 * np.sin(q)); L = .24 - .05 * abs(q); m = o + V(.02 * np.cos(q), L * .55, .03 * np.sin(q)); s.limb(o, m, .020, .015, coral, "head", .01); s.limb(m, m + V(.01, L * .45, .03 * np.sin(q) + .02), .014, .006, coral, "head", .008); s.limb(m, m + V(0, L * .30, .03 * np.sin(q) - .035), .012, .005, coral, "head", .008); s.ball(o + V(.012, .010, 0), .019, pearl, "head", .002)
+    # a larger head, leaning back a little, so that the face can be read from above
+    H = V(.10, 1.60, 0); T = rot(Z, 20); K = 1.34; at = lambda x, y, z: H + T @ (V(x, y, z) * K); r3 = lambda *r: V(*r) * K
+    s.ball(at(-.01, .02, 0), r3(.112, .124, .106), sk, "head", .03, R=T); s.ball(at(.022, -.052, 0), r3(.080, .074, .076), sk, "head", .03, R=T); s.limb(at(.104, .012, 0), at(.120, -.020, 0), .012, .017, sk, "head", .012)
+    s.ball(at(.094, -.066, 0), r3(.016, .017, .021), coral, "head", .003, R=T); s.ball(at(.106, -.066, 0), r3(.010, .008, .011), dark, "head", .002, R=T)                      # singing
+    for z in (1, -1):
+        s.ball(at(.082, .014, .047 * z), r3(.026, .031, .036), eye, "head", .002, R=T); s.ball(at(.101, .012, .045 * z), r3(.011, .018, .016), scale, "head", .001, R=T); s.ball(at(.108, .012, .044 * z), r3(.0085, .0115, .0105), dark, "head", .001, R=T); s.ball(at(.115, .020, .037 * z), r3(.006, .007, .007), eye, "head", .001, R=T)
+        s.limb(at(.108, .040, .016 * z), at(.103, .050, .046 * z), .009, .012, dark, "head", .003); s.limb(at(.103, .050, .046 * z), at(.070, .042, .092 * z), .012, .006, dark, "head", .003); s.limb(at(.106, .096, .022 * z), at(.088, .092, .072 * z), .009, .006, hr, "head", .004)
+    s.ball(at(-.050, .045, 0), r3(.122, .128, .128), hr, "head", .03, R=T)
+    # her hair floats out behind and to one side, dark on the light shell
+    for i in range(13):
+        q = (i - 6) / 6; o = at(-.075 - .03 * (1 - abs(q)), .05 - .03 * abs(q), .118 * q); f = np.sin(i * 1.7); w1 = o + V(-.10, -.16 - .05 * abs(q), .17 * q - .05); w2 = w1 + V(-.10 - .03 * f, -.20, .17 * q - .13); w3 = w2 + V(-.02 + .05 * f, -.17 + .05 * f, .12 * q - .15)
+        s.limb(o, w1, .062, .060, hr, "head", .02); s.limb(w1, w2, .060, .046, hr, "cape1", .02); s.limb(w2, w3, .046, .010, light if i % 4 == 1 else hr, "cape1", .015)
+    s.ring(at(-.02, .095, 0), .122 * K, .016, gold, "head", R=T @ rot(Z, -10))
+    for i, q in enumerate(np.linspace(-1.5, 1.5, 7)):
+        L = (.21 - .05 * abs(q)) / K; o = (-.02 + .122 * np.cos(q), .105 - .01 * abs(q), .122 * np.sin(q)); m = (o[0] + .02 * np.cos(q), o[1] + L * .55, o[2] + .03 * np.sin(q)); s.limb(at(*o), at(*m), .024, .019, coral, "head", .01)
+        s.limb(at(*m), at(m[0] + .01, m[1] + L * .45, m[2] + .03 * np.sin(q) + .02), .018, .008, coral, "head", .008); s.limb(at(*m), at(m[0], m[1] + L * .30, m[2] + .03 * np.sin(q) - .035), .015, .007, coral, "head", .008); s.ball(at(o[0] + .012, o[1] + .010, o[2]), .024, pearl, "head", .002)
+    s.limb(V(.01, 1.24, 0), H + V(-.02, -.06, 0), .066, .062, sk, "head", .04)
     for q, z in (("r", 1), ("l", -1)):
-        a = V(.02, 1.225, .22 * z); e = V(.10, 1.00, .42 * z); h = V(.38, 1.06, .46 * z); s.limb(a, e, .058, .046, sk, "arm_" + q, .03); s.limb(e, h, .045, .032, sk, "arm_" + q, .03); s.ball(h + V(.035, 0, 0), V(.045, .034, .030), sk, "arm_" + q, .02); s.ring(a + (e - a) * .45, .056, .012, gold, "arm_" + q, R=rot(X, -40 * z)); s.ring(e + (h - e) * .78, .038, .014, gold, "arm_" + q, R=rot(Z, 80)); [s.limb(e + (h - e) * f + V(0, -.02, .02 * z), e + (h - e) * f + V(-.07, -.13, .05 * z), .030, .006, fin, "arm_" + q, .01, flat=(1, 1, 1.6)) for f in (.05, .30, .55)]
-        if z < 0: [s.limb(h + V(.06, .012 * j, .016 * j), h + V(.125, .035 + .016 * j, .022 * j), .012, .007, sk, "arm_l", .006) for j in (-1, 0, 1)]; s.ball(h + V(.13, .115, 0), .075, pearl, "arm_l")
-    h = V(.42, 1.06, .46); u = rot(Z, -8) @ V(0, 1, 0); s.limb(h - u * .80, h + u * .72, .020, .020, gold, "arm_r"); c = h + u * .72; s.ball(c, V(.045, .035, .070), gold, "arm_r"); s.limb(c - V(0, 0, .13), c + V(0, 0, .13), .018, .018, gold, "arm_r", .01); [s.limb(c + V(0, 0, z), c + V(0, 0, z) + u * (.36 if z == 0 else .28), .019, .010, gold, "arm_r", .01) or s.limb(c + V(0, 0, z) + u * (.34 if z == 0 else .26), c + V(0, 0, z) + u * (.46 if z == 0 else .37), .034, .002, fin, "arm_r", .004) for z in (-.13, 0, .13)]
-    s.lit = [(V(.22, 1.18, -.46), .25, .3)]; return s, dict(voxel=.0108, faces=26000)
+        a = V(.02, 1.225, .22 * z); e = V(.10, 1.02, .42 * z); h = V(.38, 1.10, .44 * z) if z > 0 else V(.24, 1.26, -.60); s.limb(a, e, .060, .050, sk, "arm_" + q, .03); s.limb(e, h, .050, .036, sk, "arm_" + q, .03); s.ball(h + V(.035, 0, 0), V(.052, .040, .036), sk, "arm_" + q, .02)
+        s.ring(a + (e - a) * .45, .060, .014, gold, "arm_" + q, R=rot(X, -40 * z)); d = (h - e) / np.linalg.norm(h - e); u = np.cross(d, V(0, 1, 0)); u /= np.linalg.norm(u); s.ring(e + (h - e) * .78, .042, .016, gold, "arm_" + q, R=np.stack([u, d, np.cross(u, d)], 1))
+    [s.limb(V(.27, 1.28 + .012 * j, -.60 + .022 * j), V(.31 + .01 * j, 1.37, -.60 + .050 * j), .015, .010, sk, "arm_l", .006) for j in (-1, 0, 1)]
+    # the horn: a sea snail as long as her arm, the thin end to her lips
+    c0 = V(.47, 1.13, .45); ax = V(.62, -.42, .60); ax /= np.linalg.norm(ax); u = np.cross(ax, V(0, 0, 1)); u /= np.linalg.norm(u); v = np.cross(ax, u)
+    for i in range(26): t = i / 25; a = t * 5.2 * np.pi; rr = .135 * (1 - t) ** .9 + .012; s.ball(c0 - ax * (.44 * t ** .85 - .12) + (u * np.cos(a) + v * np.sin(a)) * rr * .42, rr, shell if i % 4 else blush, "arm_r", .02)
+    s.lathe(c0 + ax * .14, [(0, .085), (.08, .125), (.15, .205)], shell, "arm_r", .02, R=np.stack([u, ax, np.cross(u, ax)], 1), thick=.014, squash=(1.0, .72)); s.lathe(c0 + ax * .15, [(0, .074), (.08, .112), (.135, .182)], blush, "arm_r", .001, R=np.stack([u, ax, np.cross(u, ax)], 1), thick=.012, squash=(1.0, .72))
+    return s, dict(voxel=.0092, faces=34000)
 def mountain():
     """The volcano, out for a walk. Someone's vineyard is still on its shoulders."""
     s = Creature(dict(hips=(0, .80, 0), chest=(0, 1.1, 0), head=(.10, 1.42, 0), arm_r=(0, 1.36, .46), arm_l=(0, 1.36, -.46), leg_r=(0, .72, .22), leg_l=(0, .72, -.22), cape1=(-.18, 1.50, 0), skirt_f=(0, .90, 0), hair=(-.02, 1.98, 0)), size=2.15)

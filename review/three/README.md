@@ -225,6 +225,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Dens](naples_dens.jpg)
 
+**Parthenope**: left before, right after
+
+![Parthenope](parthenope.jpg)
+
 **The animals' own moves**: the cat jumps, the gull dives, the crab snaps, the mountain throws stones. Whoever leaves the chalk marks is not hurt
 
 ![Animals](animal_moves.jpg)

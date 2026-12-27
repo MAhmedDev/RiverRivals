@@ -13,6 +13,7 @@ var hw := 0
 var hh := 0
 var height := PackedFloat32Array()
 var wall_dist := PackedFloat32Array()
+var shore := PackedFloat32Array()      # how much of what is around is water: 0.47 is the edge of a quay
 var plant_mats: Array[ShaderMaterial] = []
 var leaves: GeometryInstance3D        # GPUParticles3D, and in a browser Drift
 var flies: GeometryInstance3D
@@ -166,6 +167,7 @@ func _sculpt() -> void:
 	if _kept.has(map.town):
 		height = _kept[map.town][0]
 		wall_dist = _kept[map.town][1]
+		shore = _kept[map.town][2]
 		return
 	var naples := map.town == "naples"
 	var dist := PackedFloat32Array()
@@ -182,7 +184,7 @@ func _sculpt() -> void:
 			dist[y * gw + x] = Vector2(x - MARGIN - n % GameMap.W, y - MARGIN - n / GameMap.W).length()
 			if x - MARGIN == cx and y - MARGIN == cy:
 				wet[y * gw + x] = map.water[i]
-	for pass_ in 2:
+	for pass_ in (6 if naples else 2):          # a quay runs smoothly, a riverbank does not
 		var soft := wet.duplicate()
 		for y in range(1, gh - 1):
 			for x in range(1, gw - 1):
@@ -199,6 +201,7 @@ func _sculpt() -> void:
 	fine.fractal_type = FastNoiseLite.FRACTAL_RIDGED
 	fine.fractal_octaves = 3
 	height.resize(hw * hh)
+	shore.resize(hw * hh)
 	wall_dist.resize(hw * hh)
 	for y in hh:
 		for x in hw:
@@ -206,7 +209,8 @@ func _sculpt() -> void:
 			var fy := (y + 0.5) / RES - 0.5
 			var d := _lerp2(dist, gw, gh, fx, fy)
 			var bend := broad.get_noise_2d(fx * 7.0, fy * 7.0) * 1.7
-			var w := _lerp2(wet, gw, gh, fx + bend, fy + broad.get_noise_2d(fx * 7.0 + 300.0, fy * 7.0) * 2.2)
+			var w := _lerp2(wet, gw, gh, fx, fy) if naples else _lerp2(wet, gw, gh, fx + bend, fy + broad.get_noise_2d(fx * 7.0 + 300.0, fy * 7.0) * 2.2)
+			shore[y * hw + x] = w
 			var wx := fx + 0.5
 			var wy := fy + 0.5
 			var h := 0.0
@@ -220,8 +224,8 @@ func _sculpt() -> void:
 				h = broad.get_noise_2d(wx * 3.0, wy * 3.0) * 0.015
 			# The quay: a raised kerb, then a wall straight down into the water
 			if d <= 0.35:
-				h += 0.075 * smoothstep(0.30, 0.36, w) * smoothstep(0.52, 0.47, w)
-			h -= smoothstep(0.47, 0.60, w) * (0.62 + 0.25 * fine.get_noise_2d(wx * 0.7, wy * 0.7))
+				h += 0.075 * smoothstep(0.24 if naples else 0.30, 0.28 if naples else 0.36, w) * smoothstep(0.52, 0.47, w)
+			h -= smoothstep(0.47, 0.53 if naples else 0.60, w) * (0.62 + 0.25 * fine.get_noise_2d(wx * 0.7, wy * 0.7))
 			height[y * hw + x] = h
 			wall_dist[y * hw + x] = d
 	if naples: _shape(Rect2(70, 0, 20, 10), func(p: Vector2, h: float) -> float:      # the channel below the aqueduct, and the hill behind it
@@ -259,7 +263,7 @@ func _sculpt() -> void:
 		var r: float = c[1]
 		_shape(Rect2(at - Vector2.ONE * (r + 2.0), Vector2.ONE * (r + 2.0) * 2.0), func(p: Vector2, h: float) -> float:
 			return h if dist_at(p) < 0.3 else lerpf(h, minf(c[2], 0.25 + dist_at(p) * 0.7), smoothstep(r + 1.6, r * 0.8, p.distance_to(at))))
-	_kept[map.town] = [height, wall_dist]
+	_kept[map.town] = [height, wall_dist, shore]
 
 func _shape(area: Rect2, f: Callable) -> void:
 	for y in range(maxi(0, int((area.position.y + MARGIN) * RES)), mini(hh, int((area.end.y + MARGIN) * RES) + 1)):
@@ -357,7 +361,12 @@ func foot_y(p: Vector2) -> float:
 	return y
 
 func _ground(mask: Texture2D) -> void:
-	var img := Image.create_from_data(hw, hh, false, Image.FORMAT_RF, height.to_byte_array())
+	var both := PackedFloat32Array()
+	both.resize(hw * hh * 2)
+	for i in hw * hh:
+		both[i * 2] = height[i]
+		both[i * 2 + 1] = shore[i]
+	var img := Image.create_from_data(hw, hh, false, Image.FORMAT_RGF, both.to_byte_array())
 	var sm := ShaderMaterial.new()
 	sm.shader = Dress.shader("terrain", map.town)
 	sm.set_shader_parameter("core_at", map.core[0])

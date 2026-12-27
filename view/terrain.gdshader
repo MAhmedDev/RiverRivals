@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://view/screen.gdshaderinc"
 // Sculpted ground: volcanic paving, steps, promenade and rock blended by painted mask, slope and stone height.
-uniform sampler2D height_tex : filter_linear, repeat_disable;
+uniform sampler2D height_tex : filter_linear, repeat_disable;      // height, and how much of what is around is water
 uniform sampler2D mask : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D cobble_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -269,11 +269,20 @@ void fragment() {
 #endif
 	ca = mix(ca, rim, kerb_ * 0.85); ca *= 1.0 - 0.35 * smoothstep(0.32, 0.20, land) * smoothstep(0.02, 0.20, land);
 	// The quay's edge: long blocks of pale lava stone, worn by ropes
-	float by = min(min(abs(p.y - 12.0), abs(p.y - 50.0)), abs(p.y - 88.0)); float quay = smoothstep(0.030, 0.045, wp.y) * smoothstep(0.12, 0.10, wp.y) * smoothstep(0.25, 0.15, land) * smoothstep(14.0, 12.0, abs(p.x - 80.0)) * smoothstep(3.0, 3.6, by) * inside;
-#if defined(TOWN_IQUITOS) || defined(TOWN_KINSHASA)
-	quay = 0.0;
+	float by = min(min(abs(p.y - 12.0), abs(p.y - 50.0)), abs(p.y - 88.0)); float quay = 0.0; float off_ = 9.0;
+#if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
+	{	// off_: metres from the edge, on land above 0. The blocks lie across the shore, whichever way it runs
+		vec2 u_ = (p + margin) / area; vec2 du = vec2(0.6, 0.0) / area.x; vec2 dv = vec2(0.0, 0.6) / area.y; float w = texture(height_tex, u_).g;
+		vec2 gr_ = vec2(texture(height_tex, u_ + du).g - texture(height_tex, u_ - du).g, texture(height_tex, u_ + dv).g - texture(height_tex, u_ - dv).g) / 1.2; float len = length(gr_); off_ = (0.47 - w) / max(len, 0.05); float aa = fwidth(off_) + 0.01;
+		quay = smoothstep(0.86 + aa, 0.86 - aa, off_) * smoothstep(0.02, 0.10, len) * smoothstep(3.0, 3.6, by) * smoothstep(16.0, 14.0, abs(p.x - 80.0)) * smoothstep(9.6, 10.6, kr) * inside;      // not on the Mountain's island
+		float along = abs(gr_.x) > abs(gr_.y) ? p.y : p.x + 40.0; float bl = along / 1.45; float id = floor(bl); float px = fwidth(p.x) + fwidth(p.y); float cut = smoothstep(0.030 + px, 0.015, abs(fract(bl) - 0.5) * 1.45 - 0.0); id = floor(bl + 0.5);
+		vec3 stone_ = vec3(0.500, 0.462, 0.388) * (0.70 + 0.42 * hash(vec2(id, 7.0))) * (0.78 + 0.44 * mid.r); stone_ *= 0.86 + 0.30 * smoothstep(0.42, 0.05, off_);      // rubbed pale by ropes along the very edge
+		stone_ = mix(stone_, vec3(0.070, 0.062, 0.052), max(cut, smoothstep(0.045 + aa, 0.02, abs(off_ - 0.84))) * 0.78);
+		// every fourth block has an iron ring let into it
+		vec2 at_ = vec2((bl - id) * 1.45, off_ - 0.45); float d_ = length(at_); float has = step(abs(mod(id, 4.0) - 1.0), 0.1); stone_ = mix(stone_, stone_ * vec3(0.62, 0.48, 0.38), has * smoothstep(0.34, 0.12, length(at_ * vec2(1.0, 0.7) + vec2(0.0, 0.10))) * 0.8); stone_ = mix(stone_, vec3(0.035, 0.032, 0.034), has * smoothstep(0.045 + px, 0.035, abs(d_ - 0.17)));
+		ca = mix(ca, stone_, quay * 0.94); ra = mix(ra, stone_ * 0.8, quay * 0.94); cn = mix(cn, vec3(0.5, 0.5, 1.0), quay * 0.8); rn = mix(rn, vec3(0.5, 0.5, 1.0), quay * 0.8);
+	}
 #endif
-	ca = mix(ca, vec3(0.330, 0.305, 0.265) * (0.62 + 0.7 * mid.r) * (0.80 + 0.4 * hash(floor(p / 1.7))), quay * 0.9);
 	ra = mix(ra, vec3(0.060, 0.055, 0.050), gutter * edge * 0.6);
 	vec3 a = mix(ca, ra * 1.25, road);
 	vec3 o = mix(co, ro, road);
@@ -290,6 +299,12 @@ void fragment() {
 		ka *= mix(vec3(1.18, 1.0, 0.84), vec3(0.78, 0.92, 0.88), south);
 #if defined(TOWN_IQUITOS) || defined(TOWN_KINSHASA)
 		ka = mix(ka, vec3(0.175, 0.092, 0.050) * (0.5 + 1.6 * dot(ka, vec3(0.333))), 0.80);
+#endif
+#if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
+		{	// the wall of the quay: courses of stone, green where the water reaches
+			float wall_ = smoothstep(0.02, -0.02, off_ - 0.05) * smoothstep(-1.6, -1.2, off_) * smoothstep(16.0, 14.0, abs(p.x - 80.0)) * inside; float row = wp.y / 0.26; float run = (abs(n0.x) > abs(n0.z) ? p.y : p.x) / 0.9 + 0.5 * mod(floor(row), 2.0); vec2 c_ = abs(fract(vec2(run, row)) - 0.5);
+			vec3 kw = vec3(0.250, 0.222, 0.178) * (0.62 + 0.6 * hash(vec2(floor(run), floor(row)))); kw = mix(kw, vec3(0.055, 0.048, 0.040), smoothstep(0.38, 0.48, max(c_.x * 0.98, c_.y)) * 0.8); kw = mix(kw, vec3(0.050, 0.082, 0.032), smoothstep(-0.05, -0.26, wp.y + (mid.g - 0.5) * 0.2) * 0.75); ka = mix(ka, kw, wall_ * 0.9);
+		}
 #endif
 		a = mix(a, ka, cliff); o = mix(o, ko, cliff); n = normalize(mix(n, kn, cliff));
 	}

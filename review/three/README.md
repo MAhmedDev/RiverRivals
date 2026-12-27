@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The quay of the canal**: top row before and after, below at the Mountain's island and by night
+
+![Quay](quay.jpg)
+
 **The Hundred Steps**: top row before and after, below at the canal and by night
 
 ![Steps](hundred_steps.jpg)

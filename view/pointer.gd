@@ -198,7 +198,7 @@ static func _line(kind: String, c: Color, mesh: MeshInstance3D) -> ShaderMateria
 			shell.code = _shell(src.shader.code)
 			_shells[src.shader] = shell
 		m.shader = _shells[src.shader]
-		for p: String in ["hip", "leg_swing", "bob", "melts", "beast"]:
+		for p: String in ["hip", "leg_swing", "bob", "melts", "beast", "chin", "curl"]:
 			var val: Variant = src.get_shader_parameter(p)
 			if val != null:
 				m.set_shader_parameter(p, val)

@@ -95,7 +95,7 @@ func setup(u: Unit, my_team: int, town := "naples") -> void:
 		body.scale = Vector3.ONE * 1.26
 	if u.kind == Unit.Kind.TOWER or u.kind == Unit.Kind.CORE:
 		body.rotation.y = -0.5 if u.team == 0 else PI + 0.5   # doors face the lane, turned toward the camera
-	yaw = -u.facing.angle() if u.kind != Unit.Kind.MONSTER else -PI * 0.5 + 0.55 * sin(u.id * 2.4)
+	yaw = -u.facing.angle() if u.kind != Unit.Kind.MONSTER else _rests()
 	if u.kind == Unit.Kind.HERO:
 		var c := _mark(my_team)
 		halo = Fx.disc_mesh(0.88, Color(c.r, c.g, c.b, 0.75), 0.05, 0.045) if not u.is_player else Fx.disc_mesh(1.02, Color(c.r, c.g, c.b, 0.95), 0.03, 0.075)
@@ -443,6 +443,9 @@ func _fly(dt: float) -> void:
 		body.scale = Vector3.ONE * size_
 		body.rotation.z = 0.0
 
+func _rests() -> float:
+	return Creatures.rests(TownWords.model(world.map.town, unit.key), unit.home, smoothstep(0.0, 1.0, nap))
+
 func _sync_mob(alpha: float, dt: float) -> void:
 	var goal := unit.prev.lerp(unit.pos, alpha)
 	var v := (unit.pos - unit.prev) / World.DT
@@ -455,7 +458,7 @@ func _sync_mob(alpha: float, dt: float) -> void:
 	_glide(goal, pace, dt, 16.0)
 	# Animals with nobody to chase turn, in their own time, toward whoever is watching the match
 	var idle := unit.kind == Unit.Kind.MONSTER and unit.target == null and pace.length() < 0.2
-	yaw = lerp_angle(yaw, -PI * 0.5 + 0.55 * sin(unit.id * 2.4) if idle else -unit.facing.angle(), 1.0 - exp(-dt * (2.5 if idle else 12.0)))
+	yaw = lerp_angle(yaw, _rests() if idle else -unit.facing.angle(), 1.0 - exp(-dt * (2.5 if idle else 12.0)))
 	body.rotation.y = yaw + (0.26 * sin(walk * 0.9) if unit.key == "capitone" else 0.0)      # an eel does not swim straight
 	var speed := pace.length() if was == Vector2.INF or dt <= 0.0 else was.distance_to(spot) / dt
 	gait = _gait()

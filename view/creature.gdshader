@@ -14,6 +14,8 @@ uniform float hip = 0.3;          // height the body leans around
 uniform float leg_swing = 0.6;
 uniform float bob = 0.05;
 uniform float melts = 0.0;        // candle-folk die by melting, others topple
+uniform float curl = 0.0;         // asleep it rolls up: how far round, in radians for every metre of cat
+uniform float chin = 0.0;         // how far it lifts its head while it stands about, so that a face can be seen from above
 uniform float beast = 0.0;        // strikes with the head instead of an arm
 uniform float moss = 0.0;
 uniform float building = 0.0;     // dims under fog of war like the ground does
@@ -40,7 +42,7 @@ void vertex() {
 	else if (ch == 3.0) { m = rz((sin(ph) * 0.28 * st + raise * 0.25 - hit * 0.35 + sin(t * 1.6 + 1.0) * 0.04) * w); }
 	else if (ch == 4.0) { m = rz(sin(ph) * leg_swing * st * w); }
 	else if (ch == 5.0) { m = rz(-sin(ph) * leg_swing * st * w); }
-	else if (ch == 6.0) { m = rz((beast * (raise * 0.55 - hit * 0.75) + sin(t * 1.1) * 0.05 + sin(ph * 2.0) * 0.05 * st) * w) * ry(sin(t * 0.47) * 0.18 * (1.0 - st) * w); }
+	else if (ch == 6.0) { m = rz((beast * (raise * 0.55 - hit * 0.75) + sin(t * 1.1) * 0.05 + sin(ph * 2.0) * 0.05 * st + chin * (1.0 - st) * (1.0 - nap) * (1.0 - hit) * (1.0 - raise)) * w) * ry(sin(t * 0.47) * 0.18 * (1.0 - st) * w); }
 	else if (ch == 8.0) { float d = length(v - piv); m = rz((-0.55 * st + sin(t * 2.1 + d * 5.0) * 0.07 + sin(t * 7.0 + d * 9.0) * 0.05 * st) * w); }
 	else if (ch == 9.0) { m = ry(t * 0.6 * w); }
 	else if (ch == 10.0) { m = rz(-ph * 0.55); }
@@ -69,6 +71,9 @@ void vertex() {
 		if (ch == 6.0) { mat3 h = rz(-0.30 * nap * w); v = piv + h * (v - piv); n = h * n; }
 		if (ch == 8.0) { mat3 h = rz(1.35 * nap * w * smoothstep(-0.06, 0.02, rest.y - piv.y)); v = piv + h * (v - piv); n = h * n; }      // a raised tail comes down behind it
 		float low = min(v.y, hip) * mix(1.0, 0.30, nap) + max(v.y - hip, 0.0); v.y = low * (1.0 + nap * 0.035 * sin(t * 1.5) * smoothstep(0.0, hip, v.y)); v.xz *= 1.0 + 0.05 * nap;
+		if (curl > 0.0) {
+			float c_ = curl * nap; float a = v.x * c_; float r = max(1.0 / c_ - v.z, 0.04); v.x = r * sin(a); v.z = 1.0 / c_ - r * cos(a) - nap / curl; n.xz = n.x * vec2(cos(a), sin(a)) + n.z * vec2(-sin(a), cos(a));
+		}
 	}
 	float dead = state.y;
 	if (dead > 0.0) {

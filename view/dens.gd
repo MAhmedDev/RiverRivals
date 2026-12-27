@@ -34,7 +34,7 @@ func _ready() -> void:
 		var at := game.world.map.clamp_walk(c.pos)
 		var m := Creatures.spawn(TownWords.model(game.world.map.town, c.type))          # stands in for the animal while nobody is near enough to see the real one
 		m.scale = Vector3.ONE * SIZE[c.type]
-		m.rotation.y = -PI * 0.5 + 0.3 * sin(i * 2.4)
+		m.rotation.y = Creatures.rests(TownWords.model(game.world.map.town, c.type), at)
 		m.set_instance_shader_parameter("pose", Vector4(0, 0, 1, i * 0.21))
 		add_child(m)
 		m.position = Vector3(at.x, 0, at.y)
@@ -76,5 +76,6 @@ func _process(dt: float) -> void:
 			d.beast.position.y = game.scenery.foot_y(d.at)
 			d.nap = move_toward(d.nap, 1.0 if w.naps(c.type) else 0.0, dt * 0.7)
 			d.beast.set_instance_shader_parameter("nap", smoothstep(0.0, 1.0, d.nap))
+			d.beast.rotation.y = Creatures.rests(TownWords.model(game.world.map.town, c.type), d.at, smoothstep(0.0, 1.0, d.nap))
 			d.floor.set_instance_shader_parameter("home", d.home)
 			d.floor.set_instance_shader_parameter("turn", clampf(1.0 - wait / World.CAMP_RESPAWN, 0.0, 1.0))

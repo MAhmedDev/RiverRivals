@@ -8,16 +8,25 @@ static var _mat: Dictionary = {}
 
 const LOOK := {
 	"melee": {"bob": 0.055, "leg_swing": 0.85, "grain": 1.6}, "ranged": {"bob": 0.045, "leg_swing": 0.7, "grain": 1.6}, "siege": {"bob": 0.02, "grain": 1.4},
-	"gatto": {"lids": Vector4(0.785, 1.105, 0.108, 0.068), "lid": Vector3(0.3, 0.07, 0.008), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"lids": Vector4(0.42, 1.27, 0.108, 0.046), "lid": Vector3(0.55, 0.55, 0.53), "beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
+	"gatto": {"curl": 2.6, "chin": 0.62, "lids": Vector4(0.792, 1.115, 0.126, 0.082), "lid": Vector3(0.3, 0.07, 0.008), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"lids": Vector4(0.42, 1.27, 0.108, 0.046), "lid": Vector3(0.55, 0.55, 0.53), "beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
 	"capitone": {"beast": 1.0, "bob": 0.06, "leg_swing": 0.0, "grain": 0.5},
 	"siren": {"bob": 0.05, "leg_swing": 0.0, "grain": 0.6}, "mountain": {"bob": 0.10, "leg_swing": 0.45, "grain": 0.55},
-	"tigrillo": {"lids": Vector4(0.765, 1.07, 0.1, 0.072), "lid": Vector3(0.55, 0.22, 0.03), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "lobo": {"lids": Vector4(0.62, 0.925, 0.101, 0.056), "lid": Vector3(0.12, 0.038, 0.008), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "motelo": {"beast": 1.0, "bob": 0.02, "leg_swing": 0.30},
+	"tigrillo": {"curl": 2.6, "chin": 0.26, "lids": Vector4(0.765, 1.07, 0.1, 0.072), "lid": Vector3(0.55, 0.22, 0.03), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "lobo": {"lids": Vector4(0.62, 0.925, 0.101, 0.056), "lid": Vector3(0.12, 0.038, 0.008), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "motelo": {"beast": 1.0, "bob": 0.02, "leg_swing": 0.30},
 	"yacumama": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "isla": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.32, "grain": 0.6}, "goat": {"lids": Vector4(0.6, 1.155, 0.116, 0.068), "lid": Vector3(0.23, 0.052, 0.006), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "shoebill": {"lids": Vector4(0.29, 1.465, 0.114, 0.062), "lid": Vector3(0.1, 0.15, 0.21), "beast": 1.0, "bob": 0.05, "leg_swing": 0.45}, "pangolin": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45},
 	"mokele": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "engine": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.30, "grain": 0.6}, "minibus": {}, "buspark": {"building": 1.0}, "busload": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02},
 	"mototaxi": {}, "motopark": {"building": 1.0}, "aboard": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02},
 	"tower": {"building": 1.0, "moss": 0.12, "grain": 0.75}, "core": {"building": 1.0, "moss": 0.08, "grain": 0.7}, "post": {"building": 1.0}, "lotto": {"building": 1.0},
 	"baker": {"building": 1.0, "leg_swing": 0.7, "bob": 0.03}, "customer": {"building": 1.0}, "taxi": {"building": 1.0}, "p_box": {}, "p_whistle": {}, "p_wave": {}, "p_parcel": {}, "p_rose": {}, "p_heart": {}, "p_spout": {}, "p_lick": {}, "p_tongue": {}, "p_news": {}, "p_coat": {}, "p_word": {}, "p_word_y": {}, "p_word_r": {}, "p_front": {}, "p_wall": {}, "p_wall_w": {}, "p_anchor": {}, "p_rope": {}, "p_hammock": {}, "p_nightboat": {}, "p_paw": {}, "p_reach": {}, "lights": {}, "lamp_r": {}, "lamp_a": {}, "lamp_g": {}, "zebra": {}, "glove": {}, "sweeper": {"building": 1.0, "leg_swing": 0.1, "bob": 0.01}, "signora": {"building": 1.0, "leg_swing": 0.0, "bob": 0.0}, "panaro": {"building": 1.0}, "player": {"building": 1.0, "hip": 0.26}, "musician": {"building": 1.0, "leg_swing": 0.15, "bob": 0.03}, "zampognaro": {"building": 1.0, "leg_swing": 0.12, "bob": 0.03}, "supporter": {"building": 1.0, "leg_swing": 0.2}, "scooter": {}, "strillone": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02}, "tourist": {"building": 1.0, "leg_swing": 0.0, "bob": 0.01}, "kid": {"building": 1.0, "leg_swing": 0.95, "bob": 0.10}, "parked": {"building": 1.0}, "riders": {"building": 1.0, "leg_swing": 0.0, "bob": 0.025}, "chandelier": {}, "drum": {}, "hoof": {},
 	"p_cheese": {}, "p_ball": {}, "p_tomato": {}, "p_calzone": {}, "p_cutter": {}, "p_rocket": {}, "p_shard": {}, "p_writ": {}, "p_keys": {}, "p_card": {}, "p_thorns": {}, "p_drop": {}, "p_cloud": {}, "p_bolt": {}, "p_low": {}, "p_cap": {}, "p_cap_y": {}, "p_cap_b": {}, "p_cap_g": {}, "p_lid": {}, "p_tchalk": {}, "p_glove": {}, "p_carpet": {}, "p_note": {}, "p_lemon": {}, "coatman": {"building": 1.0}, "brick": {}, "p_mozzarella": {}, "p_anchovies": {}, "p_clams": {}, "piano": {}, "horn": {}, "haunt": {}, "pot": {}}
+
+## Which way an animal stands while nobody bothers it: towards whoever is watching, but the long ones a good way round, or a body hides
+## behind its own head and a tail behind the body. East and west turn opposite ways, like everything on the map.
+const TURNED := {"gatto": 0.85, "tigrillo": 0.85, "goat": 0.70, "lobo": 0.85, "pangolin": 0.90, "motelo": 0.45, "gabbiano": 0.40, "shoebill": 0.35, "granchio": 0.15}
+static func rests(key: String, at: Vector2, nap := 0.0) -> float:
+	var side := 1.0 if (at.x < 80.0) == (at.y < 50.0) else -1.0
+	if float(LOOK[key].get("curl", 0.0)) > 0.0:      # rolled up, its face has gone round with the rest of it
+		return -PI * 0.5 + lerpf(TURNED[key] * side, 1.15 + 0.2 * side, nap)
+	return -PI * 0.5 + float(TURNED.get(key, 0.0)) * side
 
 ## Kitchen hands come in three faces each, so that a wave looks like a crew.
 static func hand(kind: String, team: int, n: int) -> String:

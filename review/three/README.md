@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The cat of the alleys**: before and after from the match camera; before, asleep, awake; and the others that now stand at an angle
+
+![The cat](cat.jpg)
+
 **The home squares**, before and after: green in Naples, red in Naples, Iquitos, Kinshasa
 
 ![Home squares](home_squares.jpg)

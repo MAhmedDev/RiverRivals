@@ -8,9 +8,9 @@ const EVERY := 3              # every third time an animal strikes it is its own
 ## wind: seconds of warning. r: size of a ring, length of a lane, depth of a wedge. wide: half of a lane, or half the angle of a wedge.
 ## hit: share of the animal's attack damage. from: how far off it starts one. many: how many heroes at once.
 const MOVES := {
-	"gatto": {"shape": Shape.RING, "wind": 0.95, "r": 1.5, "hit": 1.8, "from": 6.5},                                   # jumps to where you stood
-	"gabbiano": {"shape": Shape.LANE, "wind": 0.85, "r": 7.0, "wide": 0.8, "hit": 1.8, "from": 6.5},                    # straight through you
-	"granchio": {"shape": Shape.WEDGE, "wind": 0.95, "r": 3.4, "wide": 0.90, "hit": 1.4, "root": 0.8, "from": 2.6},     # snaps at whoever is in front
+	"gatto": {"shape": Shape.RING, "wind": 0.95, "r": 1.5, "hit": 2.7, "from": 6.5},                                   # jumps to where you stood
+	"gabbiano": {"shape": Shape.LANE, "wind": 0.85, "r": 7.0, "wide": 0.8, "hit": 2.7, "from": 6.5},                    # straight through you
+	"granchio": {"shape": Shape.WEDGE, "wind": 0.95, "r": 3.4, "wide": 0.90, "hit": 2.3, "root": 0.8, "from": 2.6},     # snaps at whoever is in front
 	"siren": {"shape": Shape.RING, "wind": 1.4, "r": 2.3, "hit": 1.2, "from": 9.0, "many": 3, "type": "magic"},         # a wave under the nearest three
 	"mountain": {"shape": Shape.RING, "wind": 1.4, "r": 2.4, "hit": 0.9, "from": 9.0, "many": 5, "type": "magic"}}      # stones on everybody
 ## The great move of each boss, at two thirds and at one third of its health. Whoever is near enough to her hears nothing of the song: go to her, not

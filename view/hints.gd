@@ -11,7 +11,7 @@ const TEXT := {
 	"cup": ["A cup is waiting", "Hurt or tired? Walk up to your coffee bar and drink: some health, some mana and quick feet."],
 	"paid": ["One for a stranger", "You left a paid coffee at the bar for 15 gold. Whoever drinks there next gets a better one, friend or rival, and you get 35 gold in thanks."],
 	"basket": ["A basket on a rope", "A grandmother has let something warm down from her balcony. Stand under it: health, mana and a little gold for whoever comes first. There is one on their half too."],
-	"hands": ["Speak with your hands", "Keys 1 to 4: what do you want, perfect, against bad luck, come here. It changes nothing, and it matters a great deal. Somebody may answer."],
+	"hands": ["Speak with your hands", "Keys 1 to 4: what do you want, perfect, against bad luck, come here. The first three change nothing and matter a great deal. The fourth fetches whoever works the alleys, if they can."],
 	"lotto": ["Numbers are being called", "Win the draw by standing at the table, on the bridge that is marked, with no rival beside you. Every number means something."],
 	"order": ["Somebody is hungry", "Pass your own Great Oven (B takes you home) and you carry a hot pizza. Bring it to the boat before they do. Fall, and they eat it."],
 	"food": ["Stolen goods", "The animals took food from the kitchens. It helps you while you carry it. Three pieces brought to your Great Oven (B takes you home) make a pizza that strengthens the whole team. If you fall, you drop them."],

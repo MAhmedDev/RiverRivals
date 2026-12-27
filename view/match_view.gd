@@ -1114,6 +1114,12 @@ func _consume_events() -> void:
 			"paid_left":
 				if e.u == me:
 					hud.hints.tell("paid")
+			"invite":
+				if e.team == my_team:
+					gesture(e.u, 3, false)
+					hud.ping(e.on.pos)
+					hud.chat(e.u, "Come here! %s %s." % [e.on.name, "is badly hurt" if e.on.hp_frac() <= 0.6 else "is far from home"])
+					hud.note("%s waves you over: %s" % [e.u.name, e.on.name], Color(0.6, 0.95, 1.0), 2.5)
 			"say":
 				if e.team == my_team:
 					hud.chat(e.u, e.text)
@@ -1349,10 +1355,23 @@ func _key(e: InputEventKey) -> void:
 				pick_topping(e.keycode - KEY_1)
 			elif me.alive and world.t >= _waved:
 				_waved = world.t + 1.5
-				gesture(me, e.keycode - KEY_1)
+				gesture(me, e.keycode - KEY_1, e.keycode != KEY_4)
+				if e.keycode == KEY_4:
+					_call()
 		KEY_G:
 			var p := hud.minimap_point(get_viewport().get_mouse_position())
 			rally(p if p != Vector2.INF else ground_at(get_viewport().get_mouse_position()))
+
+## "Come here!" is meant: whoever works the alleys comes, or says why not.
+func _call() -> void:
+	var r: Dictionary = world.brains[my_team].call_for(me)
+	if r.is_empty():
+		return
+	_answers.append({"u": r.u, "n": 2 if r.has("why") else 1, "at": world.t + 0.6})
+	hud.chat(r.u, r.why if r.has("why") else "Coming, %d seconds." % ceili(r.secs))
+	hud.note("%s: %s" % [r.u.name, r.why if r.has("why") else "coming, %d seconds" % ceili(r.secs)], Color(1, 0.8, 0.6) if r.has("why") else Color(0.6, 0.95, 1.0), 2.0)
+	if not r.has("why"):
+		hud.ping(r.u.pos)
 
 func pick_topping(i: int) -> void:
 	world.top(me, i)

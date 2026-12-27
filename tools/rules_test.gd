@@ -42,6 +42,7 @@ func _init() -> void:
 	_passives()
 	_cards()
 	_tricks()
+	_calls()
 	_moves()
 	_lent()
 	_registered()
@@ -1536,3 +1537,54 @@ func _in_time() -> void:
 	ok("four seconds later is on the beat, straight away is not", fast.call() and not before and me.beats == 1, str([before, fast.call(), me.beats]))
 	ok("from the top: three seconds sooner", absf(pal.cd[0] - w.t - 2.0) < 0.05, str(pal.cd[0] - w.t))
 	w.dispose()
+
+## Key 4: the one who works the alleys comes, or says why not. And a person who works them is waved over by the streets.
+func _calls() -> void:
+	var w := world()
+	for team in 2: w.brains.append(TeamBrain.new(w, team, {}))
+	var by: Unit = w.heroes.filter(func(h: Unit) -> bool: return h.role == "steps" and h.team == 0)[0]
+	var pro: Unit = w.heroes.filter(func(h: Unit) -> bool: return h.role == "alleys" and h.team == 0)[0]
+	var foe: Unit = w.heroes.filter(func(h: Unit) -> bool: return h.role == "steps" and h.team == 1)[0]
+	var bot: Bot = w.brains[0].add_bot(pro, "master")
+	while w.t < 70.0:
+		w.step()
+	for h in w.heroes:
+		h.level = 6
+		h.pos = w.map.fountain[h.team]
+		w.recalc(h)
+		h.hp = h.max_hp
+	by.pos = w.map.lane_point(0, w.map.lane_len[0] * 0.5)
+	pro.pos = w.camps[0].pos
+	pro.hp = pro.max_hp * 0.3
+	ok("whoever is hurt says so", w.brains[0].call_for(by).get("why", "") == "Not now, I am hurt." and bot.called.is_empty())
+	pro.hp = pro.max_hp
+	var r: Dictionary = w.brains[0].call_for(by)
+	var far := pro.pos.distance_to(by.pos)
+	ok("otherwise they say how long it takes", r.get("u") == pro and r.get("secs", 0.0) > 2.0, str(r.get("secs")))
+	var there := -1.0
+	var from := w.t
+	while w.t < from + 25.0 and there < 0.0:
+		w.step()
+		if pro.pos.distance_to(by.pos) < 7.0:
+			there = w.t - from
+	ok("and are there about then", there > 0.0 and there < r.get("secs", 0.0) + 3.0, "%.1f s for %.0f m, said %.1f" % [there, far, r.get("secs", 0.0)])
+	while w.t < from + r.get("secs", 0.0) + 12.0:
+		w.step()
+	ok("then back to work", bot.called.is_empty() and bot.mode != "called", bot.mode)
+	# the other way round
+	w.brains[0].bots.clear()
+	pro.is_player = true
+	var friend: Bot = w.brains[0].add_bot(by, "master")
+	friend.set_job({"type": "lane", "lane": 0, "push": false})
+	var got: Array = []
+	for i in 90:
+		by.pos = w.map.lane_point(0, 40.0)
+		foe.pos = w.map.lane_point(0, 47.0)
+		foe.hp = foe.max_hp * 0.35
+		by.hp = by.max_hp
+		pro.pos = w.map.lane_point(0, 40.0) + Vector2(0, 22)
+		pro.last_combat = -99.0
+		w.events.clear()
+		w.step()
+		got.append_array(w.events.filter(func(e: Dictionary) -> bool: return e.t == "invite"))
+	ok("a person who works the alleys is waved over, once", got.size() == 1 and got[0].u == by and got[0].on == foe, str(got.size()))

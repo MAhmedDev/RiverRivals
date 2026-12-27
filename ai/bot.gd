@@ -39,6 +39,7 @@ var larder := Vector2.ZERO    # under which balcony something is waiting for us
 var cup := -1                  # the bar we are off to for a coffee
 var gank: Dictionary = {}
 var next_gank_check := 0.0
+var called := {}                # somebody waved us over: {by, until}
 var shots_out: Array[Dictionary] = []
 var move_goal := Vector2(-99, -99)
 var move_at := -9.0
@@ -132,6 +133,7 @@ func think() -> void:
 		"retreat": _retreat()
 		"recall": _recall()
 		"gank": _do_gank()
+		"called": _come()
 		"cafe": _do_cafe()
 		"coffee": _go(world.cafes[cup].pos)
 		"lotto": _do_lotto()
@@ -269,6 +271,11 @@ func _decide() -> void:
 		_consider_gank()
 	if not gank.is_empty():
 		scores["gank"] = gank.score
+	if not called.is_empty():
+		if t > called.until or not called.by.alive or hpf < 0.35:
+			called = {}
+		else:
+			scores["called"] = 0.66
 	# --- open a coffee bar on the way
 	var li := _cafe_to_light()
 	if li >= 0:
@@ -1401,15 +1408,7 @@ func _consider_gank() -> void:
 		if d < 10.0 or d > (55.0 if role == "alleys" else 38.0) or brain._enemy_tower_guard(f):
 			continue
 		var travel := d / me.ms_now
-		var depth := f.pos.x if f.team == 1 else GameMap.W - f.pos.x
-		var over := clampf((110.0 - depth) / 60.0, 0.0, 1.0)   # how far they are from home
-		var mine := world.allies_of(me.team, f.pos, 12.0)
-		if not mine.has(me):
-			mine.append(me)
-		var theirs := world.enemies_of(me.team, f.pos, 12.0)
-		var odds: float = Fight.estimate(world, brain, mine, theirs, f.pos).margin
-		var cc := Fight.control(brain, me)
-		var s: float = 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(cc, 1.5) * 0.05 - travel * 0.016 - skill.gank + (0.06 if world.t + travel < me.lent_until else 0.0)
+		var s: float = brain.visit_worth(me, f) - skill.gank
 		if s > bs:
 			bs = s
 			best = {"target": f, "score": s, "until": world.t + travel + 7.0}
@@ -1440,6 +1439,37 @@ func _do_gank() -> void:
 	if _lies_in_wait(p, f):
 		return
 	_go(cut)
+
+## Why we cannot come over now, or "" if we can.
+func excuse() -> String:
+	if me.hp_frac() < 0.45:
+		return "Not now, I am hurt."
+	if mode == "fight" or world.t - me.last_combat < 2.0 and not foes.is_empty():
+		return "Not now, I am in a fight."
+	if job.type == "boss" or brain.plan.type == "defend":
+		return "Not now, I am needed here."
+	if role != "alleys" and brain.laning():
+		return "I cannot leave my street yet."
+	return ""
+
+## To whoever waved, and round behind the one who troubles them.
+func _come() -> void:
+	var by: Unit = called.by
+	var f: Unit = null
+	for h in world.heroes:
+		if h.team != me.team and h.alive and brain.unseen_for(h) < 4.0 and brain.last_pos(h).distance_to(by.pos) < 15.0 and not brain._enemy_tower_guard(h):
+			if f == null or h.hp_frac() < f.hp_frac():
+				f = h
+	if f == null:
+		if me.pos.distance_to(by.pos) > 5.0:
+			_go(by.pos)
+		else:
+			_clear_nearby()
+		return
+	var had := gank
+	gank = {"target": f, "score": 0.66, "until": called.until}
+	_do_gank()
+	gank = had
 
 ## Kapi stops at the last corner until nobody believes in him any more. Then the tongue, or he comes out: the first blow counts for more.
 func _lies_in_wait(p: Vector2, f: Unit) -> bool:

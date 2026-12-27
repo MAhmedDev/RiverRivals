@@ -174,8 +174,72 @@ func think() -> void:
 		_observe()
 	if world.tick % 30 == 10 + team * 5 and world.yard == null:      # nobody to give orders to in practice
 		_strategize()
+		_invite()
 	for b in bots:
 		b.think()
+
+## What it would bring if u paid that enemy a visit: 0.46 is worth the walk.
+func visit_worth(u: Unit, f: Unit) -> float:
+	var travel := f.pos.distance_to(u.pos) / u.ms_now
+	var depth := f.pos.x if f.team == 1 else GameMap.W - f.pos.x
+	var over := clampf((110.0 - depth) / 60.0, 0.0, 1.0)   # how far they are from home
+	var mine := world.allies_of(u.team, f.pos, 12.0)
+	if not mine.has(u):
+		mine.append(u)
+	var theirs := world.enemies_of(u.team, f.pos, 12.0)
+	var odds: float = Fight.estimate(world, self, mine, theirs, f.pos).margin
+	return 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(Fight.control(self, u), 1.5) * 0.05 - travel * 0.016 + (0.06 if world.t + travel < u.lent_until else 0.0)
+
+## "Come here!" Whoever works the alleys is asked first. {u, secs} when somebody comes, {u, why} when they cannot.
+func call_for(by: Unit) -> Dictionary:
+	var best: Bot = null
+	var least := INF
+	for b in bots:
+		if b.me == by or not b.me.alive:
+			continue
+		var cost: float = b.me.pos.distance_to(by.pos) / b.me.ms_now - (8.0 if b.role == "alleys" else 0.0) + (0.0 if b.excuse() == "" else 60.0)
+		if cost < least:
+			least = cost
+			best = b
+	if best == null:
+		return {}
+	var secs: float = best.me.pos.distance_to(by.pos) / best.me.ms_now * 1.2       # nobody walks through houses
+	var why := best.excuse()
+	if why == "" and secs > 20.0:
+		why = "Too far away."
+	if why != "":
+		return {"u": best.me, "why": why}
+	best.called = {"by": by, "until": world.t + secs + 8.0}
+	return {"u": best.me, "secs": secs}
+
+## The other way round: when a person works the alleys, those in the streets wave them over if it looks promising.
+var next_invite := 0.0
+func _invite() -> void:
+	var t := world.t
+	if t < next_invite:
+		return
+	for u in world.heroes:
+		if u.team != team or not u.is_player or u.role != "alleys" or not u.alive or u.level < 3 or u.hp_frac() < 0.55 or t - u.last_combat < 3.0:
+			continue
+		var most: float = w.gank_need + 0.16          # clearly better than what a computer player sets out for: whoever waves all the time is ignored
+		var on: Unit = null
+		var from: Unit = null
+		for f in world.heroes:
+			if f.team == team or not f.alive or not world.sees(team, f) or f.pos.distance_to(u.pos) < 12.0 or f.pos.distance_to(u.pos) > 36.0 or _enemy_tower_guard(f):
+				continue
+			if f.hp_frac() > 0.6 and (f.pos.x if f.team == 1 else GameMap.W - f.pos.x) > 75.0:       # neither hurt nor far from home
+				continue
+			for b in bots:
+				if b.me != u and b.me.alive and b.me.hp_frac() > 0.4 and b.job.type == "lane" and b.me.pos.distance_to(f.pos) < 13.0:
+					var s := visit_worth(u, f)
+					if s > most:
+						most = s
+						on = f
+						from = b.me
+					break
+		if on != null:
+			next_invite = t + 60.0
+			world.emit({"t": "invite", "team": team, "u": from, "on": on})
 
 func _available(b_only := false) -> Array[Unit]:
 	var out: Array[Unit] = []

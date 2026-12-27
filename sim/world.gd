@@ -2412,7 +2412,7 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 			heal(src, src, amount * 0.01 * crowd(src), true)
 		if src.kind == Unit.Kind.HERO:
 			src.reveal_until = maxf(src.reveal_until, t + 0.8)
-	emit({"t": "dmg", "v": dst, "u": src, "amount": amount, "type": type, "crit": info.get("crit", false), "slot": info.get("slot", -1)})
+	emit({"t": "dmg", "v": dst, "u": src, "amount": amount, "type": type, "crit": info.get("crit", false), "slot": info.get("slot", -1), "threat": info.has("threat")})
 	if dst.hp <= 0.0:
 		_kill(src, dst)
 	return amount

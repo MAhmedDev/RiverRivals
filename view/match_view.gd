@@ -879,17 +879,18 @@ func _seen(p: Vector2) -> bool:
 ## The weight of a blow: both fighters freeze for an instant, and the camera jolts if the player gave or took it.
 func _impact(e: Dictionary) -> void:
 	var h := UnitView.heft(e)
-	if h < 0.22 or e.u.kind != Unit.Kind.HERO:
+	var beast: bool = e.get("threat", false)          # an animal's own move, the one it announced; its bites in between are not felt like this
+	if h < 0.22 or e.u.kind != Unit.Kind.HERO and not beast:
 		return
 	var close: bool = e.u.pos.distance_to(e.v.pos) < 3.6
-	if close or e.slot >= 0:
+	if close or beast or e.slot >= 0:
 		var sec := lerpf(0.035, 0.085, minf(1.0, h))
 		if views.has(e.v.id):
 			views[e.v.id].hold_pose(sec)
 		if close and views.has(e.u.id):
 			views[e.u.id].hold_pose(sec)
 	if me and (e.u == me or e.v == me) and settings.get("camera_kick", true):
-		var dir: Vector2 = (e.v.pos - e.u.pos).normalized()
+		var dir: Vector2 = (e.v.pos - e.u.pos).normalized() if e.v.pos.distance_to(e.u.pos) > 0.2 else Vector2.DOWN      # it landed on top of you
 		jolt_v = (jolt_v + dir * minf(h, 1.0) * (5.5 if e.v == me else 4.0)).limit_length(7.0)
 
 func _consume_events() -> void:
@@ -934,7 +935,7 @@ func _consume_events() -> void:
 					_impact(e)
 					if e.v.kind == Unit.Kind.HERO or (e.u and e.u.kind == Unit.Kind.HERO):
 						var c := Color(1.0, 0.75, 0.4) if e.type == "phys" else Color(0.65, 0.6, 1.0)
-						fx.sparks(e.v.pos, c, 5 if e.slot < 0 else 9)
+						fx.sparks(e.v.pos, c, 14 if e.get("threat", false) else (5 if e.slot < 0 else 9))
 			"heal":
 				if shown(e.v):
 					hud.number({"heal": true, "v": e.v, "amount": e.amount, "u": e.u})

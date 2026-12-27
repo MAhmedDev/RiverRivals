@@ -150,7 +150,7 @@ void fragment() {
 		if (zone < 37.0) {
 			ra = IN(textureGrad(cobble_a, r, rx, ry).rgb); rn = textureGrad(cobble_n, r, rx, ry).rgb; ro = COBBLE_O(r, rx, ry);
 			// Joints packed with earth instead of black gaps; some stretches have sunk almost out of sight; two wheel ruts run through it
-			vec3 fill = vec3(0.135, 0.112, 0.086) * (0.75 + 0.5 * mid.g); float rut = exp(-pow((abs(t) - 1.05) * 3.2, 2.0)) * smoothstep(0.35, 0.6, big.g);
+			vec3 fill = vec3(0.135, 0.112, 0.086) * (0.75 + 0.5 * mid.g); float rut = exp(-squared((abs(t) - 1.05) * 3.2)) * smoothstep(0.35, 0.6, big.g);
 			float sunk = smoothstep(0.50, 0.74, big.b * 0.55 + mid.b * 0.45 + rut * 0.22); float joint = smoothstep(0.52 + sunk * 0.22, 0.20 + sunk * 0.22, ro.b);
 			ra = mix(ra, vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.05, 0.97, 0.88), 0.35); ra = mix(ra, fill, joint * 0.45) * 0.95; 
 			{	// A stairway: broad low steps, after every six a landing of brick with a band of painted tiles, stone along both sides
@@ -158,7 +158,7 @@ void fragment() {
 				vec2 b_ = vec2(t / 0.34, k * 1.35 / 0.17); float bp = max(aa / 0.34, px * 1.35 / 0.17); b_.x += 0.5 * mod(floor(b_.y), 2.0); float soft = smoothstep(0.9, 0.3, bp); vec2 bq = abs(fract(b_) - 0.5); float bj = smoothstep(0.40 - bp * 0.5, 0.49, max(bq.x, bq.y)) * soft;
 				vec3 brick = mix(vec3(0.215, 0.118, 0.078), vec3(0.262, 0.172, 0.112), mix(0.5, hash(floor(b_) + id), soft)) * (0.72 + 0.5 * mid.g); brick = mix(brick, vec3(0.085, 0.070, 0.054), bj * 0.7); ra = mix(ra, brick, landing * 0.90 * step(at, 2.72)); rn = mix(rn, vec3(0.5, 0.5, 1.0), landing * 0.7);
 				// trodden hollow and pale in the middle, where everybody walks
-				float trod = exp(-pow(at * 0.72, 2.0)) * smoothstep(0.25, 0.60, mid.g * 0.6 + big.b * 0.4); ra *= mix(1.0, (0.74 + 0.44 * mix(k, 0.5 * (k + second), landing)) * (0.90 + 0.42 * trod), far_);
+				float trod = exp(-squared(at * 0.72)) * smoothstep(0.25, 0.60, mid.g * 0.6 + big.b * 0.4); ra *= mix(1.0, (0.74 + 0.44 * mix(k, 0.5 * (k + second), landing)) * (0.90 + 0.42 * trod), far_);
 				float side = smoothstep(2.72 - aa, 2.72 + aa, at); vec3 block = vec3(0.330, 0.298, 0.245) * (0.66 + 0.50 * mix(0.5, hash(vec2(id, sign(t))), far_)) * (0.80 + 0.4 * mid.g); ra = mix(ra, block, side * 0.90); ra *= 1.0 - 0.45 * smoothstep(0.35, 0.0, abs(at - 2.60)) * (1.0 - side); ra = mix(ra, vec3(0.055, 0.047, 0.036), smoothstep(0.05, 0.02, abs(at - 2.72)) * 0.7);
 				// the band of tiles: blue on cream, a yellow heart
 				vec2 q = vec2(t / 0.27, (k - 0.66) * 1.35 / 0.27); vec2 qc = abs(fract(q) - 0.5); float qp = aa / 0.27; float band = second * smoothstep(0.66 - px, 0.66 + px, k) * (1.0 - side); float ring = abs(qc.x + qc.y - 0.36); float tone = smoothstep(0.9, 0.35, qp);
@@ -179,7 +179,7 @@ void fragment() {
 			vec2 hole_ = vec2((t + 1.60) / 1.05, s / 1.45 + 0.35); float who_ = hash(floor(hole_) + 3.7); vec2 hq = abs(fract(hole_) - 0.5); float mend = step(who_, 0.17) * smoothstep(0.47 + 0.01, 0.47 - 0.02, max(hq.x, hq.y) + (mid.b - 0.5) * 0.10) * step(at, 2.62) * step(0.68, at);
 			vec3 small_ = mix(vec3(0.205, 0.150, 0.105), vec3(0.092, 0.092, 0.100), step(0.075, who_)) * (0.55 + 0.72 * sid); small_ = mix(small_, vec3(0.060, 0.052, 0.040), sj * 0.75); ra = mix(ra, small_, mend * 0.92); rn = mix(rn, vec3(0.5, 0.5, 1.0), mend * 0.8);
 			// Polished by a few hundred years of wheels: two tracks that shine a little
-			float worn = (exp(-pow((at - 1.30) * 2.4, 2.0)) * 0.85 + 0.15) * smoothstep(0.30, 0.62, big.b * 0.4 + mid.g * 0.6) * (1.0 - mend); ra *= 0.90 + 0.62 * worn; ro.g = mix(ro.g, 0.46, worn * 0.65);
+			float worn = (exp(-squared((at - 1.30) * 2.4)) * 0.85 + 0.15) * smoothstep(0.30, 0.62, big.b * 0.4 + mid.g * 0.6) * (1.0 - mend); ra *= 0.90 + 0.62 * worn; ro.g = mix(ro.g, 0.46, worn * 0.65);
 			vec3 strip = vec3(0.290, 0.250, 0.190) * (0.64 + 0.50 * sid) * (0.85 + 0.3 * mid.g); strip = mix(strip, vec3(0.085, 0.072, 0.054), sj * 0.8); vec3 stone_ = vec3(0.300, 0.272, 0.226) * (0.70 + 0.46 * hash(vec2(floor(s / 1.7 + 0.5), 1.0))) * (0.85 + 0.3 * mid.g);
 			ra = mix(ra, mix(strip, stone_, kerb), max(spine, kerb) * 0.92); rn = mix(rn, vec3(0.5, 0.5, 1.0), max(spine, kerb) * 0.8); ra *= 1.0 - 0.50 * smoothstep(0.45, 0.0, abs(at - 2.56)) * (1.0 - kerb);      // dirt collects along the kerb
 			cut = clamp(kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.64)) + smoothstep(0.05, 0.02, abs(at - 2.70)), 0.0, 1.0); ra = mix(ra, vec3(0.055, 0.047, 0.036), cut * 0.75); road = edge; firm = 0.85;

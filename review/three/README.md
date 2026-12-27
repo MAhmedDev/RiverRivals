@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The canal of Naples**: before, after, and by night. The "before" row also has a fault of the test computer in it: at the highest quality it showed all water without depth.
+
+![Canal](canal.jpg)
+
 **The eye beside your own bar**: nobody in view sees you, somebody does, and on the street
 
 ![Eye](eye.jpg)

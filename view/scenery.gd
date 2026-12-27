@@ -72,6 +72,10 @@ static var render_scale := 1.0        # the player's 3D resolution setting; main
 
 ## Edge smoothing and render scale for a preset.
 static func view_quality(vp: Viewport, q: int) -> void:
+	# Software renderers know one sample a pixel or four. Asked for two they lose the depth, and the water takes every bank for bottomless.
+	if q > 1 and RenderingServer.get_video_adapter_name().contains("llvmpipe"):
+		view_quality(vp, 1)
+		return
 	vp.msaa_3d = Viewport.MSAA_2X if q > 1 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if q > 1 else (Viewport.SCREEN_SPACE_AA_SMAA if q == 1 else Viewport.SCREEN_SPACE_AA_FXAA)
 	vp.scaling_3d_scale = (0.77 if q == 0 else 1.0) * render_scale

@@ -84,7 +84,7 @@ void fragment() {
 	float cloud = textureLod(noise_tex, sky * 0.42 + q * 0.012 + vec2(TIME * 0.003, 0.0), 3.0).r * 0.65 + textureLod(noise_tex, sky * 1.1 + q * 0.030 - vec2(TIME * 0.004, 0.0), 3.5).g * 0.35; cloud = smoothstep(0.40, 0.70, cloud);
 	vec3 dawn = mix(mix(vec3(0.070, 0.190, 0.270), vec3(0.66, 0.47, 0.38), cloud), mix(vec3(0.045, 0.045, 0.110), vec3(0.36, 0.17, 0.25), cloud), dusk);
 	vec3 night = mix(mix(vec3(0.10, 0.17, 0.34), vec3(0.34, 0.44, 0.62), cloud), mix(vec3(0.020, 0.030, 0.085), vec3(0.12, 0.16, 0.42), cloud), dusk);
-	vec3 sheen = mix(dawn, night, side); float meet = exp(-pow((side - 0.5) * 3.4, 2.0));
+	vec3 sheen = mix(dawn, night, side); float meet = exp(-squared((side - 0.5) * 3.4));
 	// Smooth wavelets (the noise is read blurred: its finest detail looks like scratches) lie across the view, so the sky breaks into fine bars; where the water runs smooth they join up
 	float w1 = textureLod(noise_tex, vec2(q.x / 6.0 + rip.x * 0.16, q.y / 2.6 - TIME * 0.030), 4.0).g; float w2 = textureLod(noise_tex, vec2(q.x / 2.8 - rip.y * 0.12, q.y / 1.1 - TIME * 0.052), 4.0).g; float calm = texture(noise_tex, q / 23.0 + vec2(0.0, -TIME * 0.006)).b;
 	float glint = smoothstep(0.34, 0.86, w1 * 0.55 + w2 * 0.45 + (cloud - 0.5) * 0.16 + (calm - 0.5) * 0.34 + meet * 0.05); float mirror = (0.10 + 0.62 * glint) * mix(1.0, 1.2, dusk) * (1.0 - mire * 0.30) * mix(1.0, 0.40, court);
@@ -133,9 +133,13 @@ void fragment() {
 	net *= 0.0;
 #endif
 	float scum = 0.0;
+	vec3 through = vec3(0.78, 0.94, 0.92);
+#if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
+	through = mix(vec3(0.86, 0.96, 0.94), mix(vec3(0.42, 0.80, 0.86), vec3(0.20, 0.92, 0.90), mire), 1.0 - exp(-gap2 * 3.5));      // clear water swallows red first: the deeper the floor lies, the bluer it is
+#endif
 	ALBEDO = mix(mix(body * murk * (1.0 - dark * 0.30), vec3(0.050, 0.095, 0.026) * lit * mix(1.0, 0.5, dusk), scum), vec3(0.34, 0.37, 0.35) * lit * mix(1.0, 0.45, dusk), foam * 0.42);
 	float sk = mirror * smoothstep(0.0, 0.30, murk) * (1.0 - scum); ALBEDO *= 1.0 - sk;
-	EMISSION = (body * (0.32 + streak * 0.40) * murk * (1.0 - sk) + sheen * sk + mix(vec3(0.34, 0.36, 0.26), vec3(0.20, 0.22, 0.36), dusk) * net * 0.45) * lit + bed * (1.0 - murk) * (1.0 - foam * 0.6) * (1.0 - scum) * vec3(0.78, 0.94, 0.92);
+	EMISSION = (body * (0.32 + streak * 0.40) * murk * (1.0 - sk) + sheen * sk + mix(vec3(0.34, 0.36, 0.26), vec3(0.20, 0.22, 0.36), dusk) * net * 0.45) * lit + bed * (1.0 - murk) * (1.0 - foam * 0.6) * (1.0 - scum) * through;
 #if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
 	EMISSION += mix(vec3(0.30, 0.42, 0.42), vec3(0.20, 0.26, 0.42), dusk) * bows * 0.55 * lit;
 #endif

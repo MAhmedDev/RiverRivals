@@ -8,7 +8,7 @@ uniform vec4 taxis[4];        // the water taxis: everything small makes way for
 #ifdef TOWN_IQUITOS
 const float FIRST = 2.0;
 // How far each arm of the river lies from the middle of the map
-float arm(float y) { return 20.0 * smoothstep(21.0, 46.0, y) * smoothstep(72.0, 53.0, y) + 5.0 * exp(-pow((y - 29.0) / 5.0, 2.0)) + 3.0 * exp(-pow((y - 66.0) / 3.5, 2.0)); }
+float arm(float y) { return 20.0 * smoothstep(21.0, 46.0, y) * smoothstep(72.0, 53.0, y) + 5.0 * exp(-squared((y - 29.0) / 5.0)) + 3.0 * exp(-squared((y - 66.0) / 3.5)); }
 #elif defined(TOWN_KINSHASA)
 const float FIRST = 3.0;      // here the river runs from west to east
 // The middle of the river at a distance d from the middle of the map
@@ -28,7 +28,7 @@ vec3 drift(vec3 home, vec4 data) {
 	float show = 1.0; vec2 p = home.xz; float sway = clock * 0.35 + data.w * 40.0;
 	if (data.x >= 0.0) {
 		float len = LAST - FIRST; float along = mod(data.y - FIRST + (clock - data.x) * (0.50 + 0.22 * data.w), len); p.y = FIRST + along;
-		float wide = 2.3 + 2.6 * (exp(-pow((p.y - 30.0) / 5.5, 2.0)) + exp(-pow((p.y - 70.0) / 5.5, 2.0)));
+		float wide = 2.3 + 2.6 * (exp(-squared((p.y - 30.0) / 5.5)) + exp(-squared((p.y - 70.0) / 5.5)));
 		p.x = 80.0 + data.z * wide + sin(p.y * 0.21 + data.w * 6.0) * 0.9 + sin(sway) * 0.15;
 #ifdef TOWN_IQUITOS
 		float way = data.z < 0.0 ? -1.0 : 1.0; p.x = 80.0 + way * arm(p.y) + (abs(data.z) - 0.5) * 3.4 + sin(sway) * 0.15;

@@ -55,7 +55,7 @@ func _process(dt: float) -> void:
 		var want := atan2(way.x, way.y)
 		yaw[line] = lerp_angle(yaw[line], want, 1.0 - exp(-dt * (7.0 if going else 1.6)))
 		bow[line] = move_toward(bow[line], 1.0 if going else 0.0, dt * 2.0)
-		b.position = Vector3(p.x, -0.12 + 0.035 * sin(w.t * 1.8 + line * 2.0), p.y)
+		b.position = Vector3(p.x, -0.05 + 0.030 * sin(w.t * 1.8 + line * 2.0), p.y)
 		b.rotation = Vector3(-0.13 * bow[line] + 0.03 * sin(w.t * 1.3 + line), yaw[line], 0.05 * sin(w.t * 1.1 + line))
 		var row := fposmod(w.t * 1.9, 1.0) if going else 0.0
 		b.set_instance_shader_parameter("pose", Vector4(0, 0, row, 0.45))

@@ -513,6 +513,34 @@ func _seek(w: World, what: String) -> Vector2:
 				for i in 30:
 					w.step()
 				return m.pos
+	if what == "crab":              # until=crab: our animal with the claws has just announced its blow, a rival has walked past with wet feet and looks at us
+		match_view.hud.shop_open = false
+		for c: Dictionary in w.camps: c.at = 0.0
+		for i in 40: w.step()
+		for b: Object in w.brains: b.bots.clear()
+		for m in w.monsters:
+			if m.key == "granchio" and m.alive:
+				var u := match_view.me
+				var f: Unit = w.heroes.filter(func(h: Unit) -> bool: return h.team != u.team)[0]
+				u.max_hp = 9000.0
+				u.hp = 9000.0
+				u.pos = w.map.settle(m.home + Vector2(m.radius + 1.2, 1.2))
+				u.prev = u.pos
+				w.cmd_stop(u)
+				f.pos = w.map.settle(m.home + Vector2(-7.0, -2.5))
+				f.prev = f.pos
+				f.max_hp = 9000.0
+				f.hp = 9000.0
+				f.step_at = f.pos
+				f.drips = w.t + World.DRIPS
+				w.cmd_move(f, m.home + Vector2(1.5, -5.5))
+				for i in 36: w.step()
+				m.target = u
+				m.atk_ready = 0.0
+				for i in 60:
+					w.step()
+					if not w.threats.is_empty() and w.t > lerpf(w.threats[0].born, w.threats[0].at, 0.6): break
+				return m.home
 	var stop := w.t + (900.0 if what != "win" else 3600.0)
 	while w.t < stop and w.winner < 0:
 		w.step()

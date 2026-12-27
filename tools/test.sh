@@ -50,5 +50,7 @@ grep -h '^FAIL' "$out/steps.log" && bad=1; echo "a new player's first steps: $(g
 grep -h '^FAIL' "$out"/moves_?.log && bad=1; n=$(cat "$out"/moves_?.log | grep -c '^PASS'); echo "every hero does everything, drawn: $n of 30"; [ "$n" = 30 ] || bad=1
 grep -h '^BAD' "$out/power.log" && { bad=1; echo "a price or an upgrade in the shop makes no sense"; }; grep -q 'thermos' "$out/power.log" || bad=1
 if grep -lE 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log; then grep -hE -A4 'SCRIPT ERROR|SHADER ERROR|Parse Error' "$out"/*.log | sort | uniq -c | sort -rn | head -20; bad=1; fi
+# A power of a negative number is undefined in a shader: the rowing boats were missing on one kind of renderer because of it
+if grep -nE 'pow\([^;]*, ?2(\.0)?\)' view/*.gdshader view/*.gdshaderinc | grep -v '// pow()'; then echo "use squared() instead of pow(x, 2.0)"; bad=1; fi
 [ $bad = 0 ] && echo "ALL GOOD" || echo "SOMETHING IS WRONG, logs in $out"
 exit $bad

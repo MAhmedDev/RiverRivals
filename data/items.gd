@@ -14,16 +14,16 @@ const DB := {
 	"lemon": {"name": "Sun Lemon", "cost": 225, "stats": {"mana": 220, "mreg": 0.8}},
 	"boots": {"name": "Worn Sneakers", "cost": 250, "stats": {"ms": 0.25}},
 	# Boots upgrades
-	"boots_haste": {"name": "Delivery Sneakers", "cost": 800, "from": ["boots"], "stats": {"ms": 0.45, "haste": 18}, "unique": "doorstep", "desc": "10% faster still when no hero has touched you for 5 seconds."},
-	"boots_war": {"name": "Five-a-Side Boots", "cost": 900, "from": ["boots", "scooter_gloves"], "stats": {"ms": 0.45, "aspd": 0.30}, "unique": "kickoff", "desc": "Hitting a hero makes you 8% faster for a second."},
+	"boots_haste": {"name": "Delivery Sneakers", "cost": 800, "from": ["boots"], "stats": {"ms": 0.45, "haste": 18}, "unique": "doorstep", "desc": "10% faster still when you have been out of every fight for 5 seconds."},
+	"boots_war": {"name": "Five-a-Side Boots", "cost": 900, "from": ["boots", "scooter_gloves"], "stats": {"ms": 0.45, "aspd": 0.30}, "unique": "kickoff", "desc": "Attacks on heroes make you 8% faster for a second."},
 	"boots_guard": {"name": "Kitchen Clogs", "cost": 750, "from": ["boots", "pan_lid"], "stats": {"ms": 0.45, "armor": 26}, "unique": "clogs", "desc": "Attacks of heroes do 8% less to you."},
 	"boots_ward": {"name": "Fishing Waders", "cost": 800, "from": ["boots", "apron"], "stats": {"ms": 0.45, "mr": 30}, "unique": "waders", "desc": "Slows on you are 30% weaker."},
 	# Attack
 	"long_peel": {"name": "The Long Peel", "cost": 2100, "from": ["anchovies", "rolling_pin"], "stats": {"ad": 60, "ls": 0.14, "haste": 10}, "desc": "Every hit feeds you: heals you for part of your attack damage."},
 	"mandolin": {"name": "Devil's Mandolin", "cost": 1800, "from": ["cards", "scooter_gloves"], "stats": {"ad": 20, "aspd": 0.32, "crit": 0.22, "ms": 0.15}, "unique": "encore", "desc": "Every third attack rings on: two enemies beside the target take 45% of your attack damage."},
 	"pizza_wheel": {"name": "Master Pizza Wheel", "cost": 2200, "from": ["cutter", "knife"], "stats": {"ad": 45, "crit": 0.1, "apen": 0.28, "haste": 5}, "desc": "Cuts to the edge. Ignores 28% of armor."},
-	"red_horn": {"name": "The Red Horn", "cost": 2400, "from": ["rolling_pin", "cards"], "stats": {"ad": 60, "crit": 0.25, "aspd": 0.15}, "unique": "critdmg", "desc": "Luck, worn on a chain. Critical strikes deal 30% more damage."},
-	"swordfish": {"name": "Frozen Swordfish", "cost": 2100, "from": ["cleaver", "rolling_pin"], "stats": {"ad": 48, "hp": 380, "haste": 15}, "unique": "frozen", "desc": "Frozen solid. Every 6 seconds your next hit on a hero slows them by 30%."},
+	"red_horn": {"name": "The Red Horn", "cost": 2400, "from": ["rolling_pin", "cards"], "stats": {"ad": 60, "crit": 0.25, "aspd": 0.15}, "unique": "critdmg", "desc": "Luck, worn on a chain. Your critical strikes deal 205% damage instead of 175%."},
+	"swordfish": {"name": "Frozen Swordfish", "cost": 2100, "from": ["cleaver", "rolling_pin"], "stats": {"ad": 48, "hp": 380, "haste": 15}, "unique": "frozen", "desc": "Frozen solid. Every 6 seconds your next attack on a hero slows them by 30%."},
 	"grater": {"name": "Grater of Ruin", "cost": 1800, "from": ["anchovies", "scooter_gloves"], "stats": {"ad": 32, "aspd": 0.30, "ls": 0.08}, "unique": "giant", "desc": "Attacks shave off 4% of the target's current health."},
 	# Magic
 	"limoncello": {"name": "Limoncello Flask", "cost": 2100, "from": ["score", "moka"], "stats": {"ap": 90, "haste": 20, "mana": 260, "mreg": 0.9}, "unique": "toast", "desc": "A toast to every ultimate: using yours gives back 20% of your mana and 8% of your health."},
@@ -31,7 +31,7 @@ const DB := {
 	"chilli_oil": {"name": "Chilli Oil", "cost": 2050, "from": ["pepper", "moka"], "stats": {"ap": 75, "mpen": 0.32}, "desc": "Gets into everything. Ignores 32% of magic resist."},
 	"opening_night": {"name": "Opening Night Crown", "cost": 2300, "from": ["moka", "moka"], "stats": {"ap": 115}, "unique": "amp", "desc": "Increases your ability power by 20%."},
 	"granita": {"name": "Lemon Granita", "cost": 1950, "from": ["cassata", "moka"], "stats": {"ap": 75, "hp": 330, "haste": 5}, "unique": "chill", "desc": "Brain freeze: your abilities slow heroes by 20% for 1s."},
-	"sfogliatella": {"name": "Tray of Sfogliatelle", "cost": 1650, "from": ["score", "espresso"], "stats": {"ap": 48, "haste": 18, "mana": 260, "mreg": 1.8}, "unique": "healpower", "desc": "Nobody says no. Your heals and shields are 20% stronger."},
+	"sfogliatella": {"name": "Tray of Sfogliatelle", "cost": 1650, "from": ["score", "espresso"], "stats": {"ap": 48, "haste": 18, "mana": 260, "mreg": 1.8}, "unique": "healpower", "desc": "Nobody says no. Heals and shields you give to friends are 20% stronger."},
 	# Defense
 	"sea_urchin": {"name": "Sea Urchin Plate", "cost": 1650, "from": ["mussels", "pan_lid"], "stats": {"armor": 60, "hp": 330, "haste": 10}, "unique": "thorns", "desc": "Do not touch. Attackers take magic damage."},
 	"laundry_cape": {"name": "Sheet off the Line", "cost": 1700, "from": ["umbrella", "tomato"], "stats": {"mr": 60, "hp": 400, "hreg": 2.5}, "unique": "sheet", "desc": "The first ability of a hero that hits you every 20 seconds gets tangled in it and does half its damage."},

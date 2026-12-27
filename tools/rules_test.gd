@@ -38,6 +38,7 @@ func _init() -> void:
 	_caps()
 	_in_time()
 	_touches()
+	_promises()
 	_registered()
 	_steps()
 	_taxi()
@@ -1031,6 +1032,110 @@ func _rain() -> void:
 	w._ability_hit(me, 2, foe, 1.0)
 	ok("a gust pushes away from her", foe.push.dot(foe.pos - me.pos) > 0.0 and was > 0.0, str(foe.push))
 	w.dispose()
+
+## What the shop promises about an item, measured with it and without it. Each number stands in its description in data/items.gd.
+func _promises() -> void:
+	var seen := {}
+	var near := func(a: float, b: float) -> bool: return absf(a - b) <= 0.02 * absf(b)
+	var says := func(id: String, got: float, want: float) -> void:
+		seen[Items.DB[id].unique] = true
+		ok("%s does what it says" % Items.DB[id].name, near.call(got, want), "%.3f, should be %.3f" % [got, want])
+	# me and a friend against two, in the middle of a street, nobody else near
+	var scene := func(id: String, on_foe := false) -> Dictionary:
+		var w := World.new(7)
+		var d := {"w": w, "me": w.add_hero("carmela", 0), "pal": w.add_hero("gaetano", 0), "foe": w.add_hero("pasquale", 1), "two": w.add_hero("gaetano", 1)}
+		w.next_wave = INF
+		w.t = 200.0
+		var spot := w.map.lane_point(1, 60.0)
+		for k: String in ["me", "pal", "foe", "two"]:
+			var u: Unit = d[k]
+			u.pos = spot + {"me": Vector2.ZERO, "pal": Vector2(-2, 0), "foe": Vector2(2, 0), "two": Vector2(3, 1)}[k]
+			u.prev = u.pos
+			u.level = 11
+			u.ranks = [3, 3, 3, 2]
+			u.items = []
+			if id != "" and u == (d.foe if on_foe else d.me):
+				u.items.append(id)
+			w.recalc(u)
+			u.hp = u.max_hp
+			u.mana = u.max_mana
+			u.last_combat = -99.0
+		return d
+	var step := func(d: Dictionary, secs: float) -> void:
+		for i in roundi(secs / World.DT):
+			d.w.step()
+	var hit := func(d: Dictionary, crit := 0.0) -> float:          # one attack, and what it took off
+		d.me.crit = crit
+		d.me.windup_target = d.foe
+		d.w._release_attack(d.me)
+		var before: float = d.foe.hp
+		for i in 40:
+			d.w.step()
+			if d.foe.hp < before:
+				return before - d.foe.hp
+		return 0.0
+	var d: Dictionary
+	# speed
+	for t: Array in [["boots_haste", 1.10, 0.0], ["boots_haste", 1.0, 200.0]]:
+		d = scene.call(t[0])
+		d.me.last_combat = t[2]
+		d.w.step()
+		says.call(t[0], d.me.ms_now / d.me.ms, t[1])
+	d = scene.call("boots_war"); hit.call(d); d.w.step()
+	ok("Five-a-Side Boots: faster after an attack", d.me.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.HASTE and near.call(e.amount, 0.08))); seen.kickoff = true
+	d = scene.call("coffee_tray"); step.call(d, 1.0)
+	ok("Coffee Tray: friends walk faster", d.pal.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.HASTE and near.call(e.amount, 0.06))); seen.round = true
+	# numbers that change a hit
+	d = scene.call("boots_guard", true)
+	var c: Dictionary = scene.call("", true)
+	d.foe.armor = 50.0; c.foe.armor = 50.0
+	says.call("boots_guard", d.w.damage(d.me, d.foe, 100.0, "phys", {"attack": true}) / c.w.damage(c.me, c.foe, 100.0, "phys", {"attack": true}), 0.92)
+	d = scene.call("laundry_cape", true); d.foe.mr = 0.0
+	var once: float = d.w.damage(d.me, d.foe, 100.0, "magic", {"slot": 0})
+	says.call("laundry_cape", once / d.w.damage(d.me, d.foe, 100.0, "magic", {"slot": 0}), 0.5)
+	var by := func(id: String, crit: float) -> float:
+		var one: Dictionary = scene.call(id)
+		one.foe.armor = 0.0; one.foe.hreg = 0.0; one.foe.max_hp = 2000.0; one.foe.hp = 2000.0; one.me.ad = 100.0
+		return hit.call(one, crit)
+	says.call("red_horn", by.call("red_horn", 1.0) / by.call("", 1.0), 2.05 / 1.75)
+	var plain: float = by.call("", 0.0)
+	var shaved: float = by.call("grater", 0.0)
+	says.call("grater", (shaved - plain) / 2000.0, 0.04)
+	d = scene.call("mandolin"); d.two.armor = 0.0; d.me.ad = 100.0
+	for i in 3: hit.call(d)
+	says.call("mandolin", d.two.max_hp - d.two.hp, 45.0)
+	d = scene.call("opening_night"); says.call("opening_night", d.me.ap, 115.0 * 1.2)
+	# slows
+	d = scene.call("swordfish"); hit.call(d)
+	ok("Frozen Swordfish: an attack slows", d.foe.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.SLOW and near.call(e.amount, 0.30))); seen.frozen = true
+	d = scene.call("granita"); d.w._ability_hit(d.me, 0, d.foe, 50.0)
+	ok("Lemon Granita: an ability slows", d.foe.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.SLOW and near.call(e.amount, 0.20))); seen.chill = true
+	d = scene.call("boots_ward", true); d.w.add_effect(d.foe, Unit.Fx.SLOW, 2.0, 0.5, d.me); says.call("boots_ward", d.foe.effects.back().amount, 0.35)
+	d = scene.call("drain_cover", true); d.foe.key = "gaetano"; d.w.add_effect(d.foe, Unit.Fx.STUN, 2.0, 1.0, d.me); says.call("drain_cover", d.foe.stun_until - d.w.t, 1.6)
+	# healing, and what stops it
+	for id: String in ["garlic", "burnt_moka"]:
+		d = scene.call(id); d.foe.hp = 300.0; d.w.damage(d.me, d.foe, 10.0, "true", {}); var low: float = d.foe.hp
+		d.w.heal(d.foe, d.foe, 100.0, true); says.call(id, d.foe.hp - low, 65.0)
+	d = scene.call("parmigiana", true); d.foe.hp = d.foe.max_hp * 0.41; d.w.damage(d.me, d.foe, d.foe.max_hp * 0.02, "true", {}); says.call("parmigiana", d.foe.hp / d.foe.max_hp, 0.53)
+	d = scene.call("second_slice", true); d.w.damage(d.me, d.foe, 99999.0, "true", {}); says.call("second_slice", d.foe.hp / d.foe.max_hp, 0.25)
+	d.w.damage(d.me, d.foe, 99999.0, "true", {}); ok("The Second Slice: only once", not d.foe.alive)
+	d = scene.call("sea_urchin", true); hit.call(d); ok("Sea Urchin Plate: the attacker is hurt", d.me.hp < d.me.max_hp); seen.thorns = true
+	# the ultimate
+	d = scene.call("limoncello"); d.me.mana = d.me.max_mana * 0.5; d.me.hp = d.me.max_hp * 0.5; var cost: float = d.me.mana_cost(3)
+	ok("the ultimate goes off", d.w.cast(d.me, 3, d.foe.pos, d.foe)); says.call("limoncello", (d.me.mana + cost) / d.me.max_mana, 0.7); says.call("limoncello", d.me.hp / d.me.max_hp, 0.58)
+	d = scene.call("drum"); d.w.cast(d.me, 3, d.foe.pos, d.foe)
+	ok("Procession Drum: friends walk and hit faster", d.pal.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.HASTE and near.call(e.amount, 0.15)) and d.pal.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.ASPD and near.call(e.amount, 0.20))); seen.march = true
+	d = scene.call("dream_book"); d.me.cd[3] = d.w.t + 80.0; d.w.damage(d.me, d.foe, 99999.0, "true", {}); says.call("dream_book", d.me.cd[3] - d.w.t, 60.0)
+	# gifts to friends
+	var gift := func(id: String) -> float:
+		var one: Dictionary = scene.call(id)
+		one.me.key = "rosaria"; one.me.ap = 0.0; one.pal.hp = 100.0; one.w._fire(one.me, 1, one.pal.pos, one.pal)
+		return one.pal.hp - 100.0
+	says.call("sfogliatella", gift.call("sfogliatella") / gift.call(""), 1.2)
+	var never := []
+	for id: String in Items.DB:
+		if Items.DB[id].has("unique") and not seen.has(Items.DB[id].unique): never.append(id)
+	ok("every promise in the shop is measured", never.is_empty(), str(never))
 
 ## What only one hero's body does really happens: once an early way out in the rig left six of them without it, and no still picture showed it.
 func _touches() -> void:

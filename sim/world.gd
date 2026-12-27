@@ -3679,6 +3679,65 @@ func _update_watch() -> void:
 func _watched(x: Dictionary, p: Vector2) -> bool:
 	return p.distance_to(x.pos) < WATCH_SIGHT and map.built_over(x.pos, p) < WATCH_OVER
 
+## What she sees off the streets, by the metre: it never changes.
+func _in_her_view(i: int) -> Dictionary:
+	if not _views.has(i):
+		var cells := {}
+		var c: Vector2 = watch[i].pos
+		for y in range(maxi(0, int(c.y - WATCH_SIGHT)), mini(GameMap.H, int(c.y + WATCH_SIGHT) + 1)):
+			for x in range(maxi(0, int(c.x - WATCH_SIGHT)), mini(GameMap.W, int(c.x + WATCH_SIGHT) + 1)):
+				var p := Vector2(x + 0.5, y + 0.5)
+				if map.walkable(p) and _off_the_street(p) and _watched(watch[i], p):
+					cells[Vector2i(x, y)] = true
+		for one: Vector2i in cells.keys():             # and a metre more, for whoever wants to be sure
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if map.walkable(Vector2(one + d) + Vector2(0.5, 0.5)):
+					cells[one + d] = true
+		_views[i] = cells
+	return _views[i]
+var _views := {}
+
+## Whether a rival grandmother would call out whoever walks from a along this way. Her towel hangs there for all to see.
+func overlooked(team: int, a: Vector2, way: PackedVector2Array) -> bool:
+	for k in watch.size():
+		if watch[k].team != 1 - team:
+			continue
+		var view := _in_her_view(k)
+		var from := a
+		for to in way:
+			var n := maxi(1, ceili(from.distance_to(to) * 1.5))
+			for i in range(1, n + 1):
+				if view.has(Vector2i(from.lerp(to, float(i) / n))):
+					return true
+			from = to
+	return false
+
+## Whether u would be called out on the way to p, and the way round, corner by corner, if there is one less than `extra` metres longer.
+func quiet_way(u: Unit, p: Vector2, extra := 14.0) -> Dictionary:
+	var shy := {}
+	for k in watch.size():
+		if watch[k].team == 1 - u.team:
+			shy.merge(_in_her_view(k))
+	if shy.is_empty():
+		return {"seen": false, "way": PackedVector2Array()}
+	var plain := map.find_path(u.team, u.pos, p, true)
+	if not overlooked(u.team, u.pos, plain):
+		return {"seen": false, "way": PackedVector2Array()}
+	var raw := map.path_around(u.team, u.pos, p, shy)
+	var out := PackedVector2Array()
+	var from := u.pos
+	var i := 0
+	while i < raw.size():
+		var j := mini(i + 24, raw.size() - 1)
+		while j > i and not (map.open_way(u.team, from, raw[j]) and not overlooked(u.team, from, [raw[j]])):
+			j = maxi(i, j - 3)
+		out.append(raw[j])
+		from = raw[j]
+		i = j + 1
+	if out.is_empty() or overlooked(u.team, u.pos, out) or GameMap.way_long(u.pos, out) > GameMap.way_long(u.pos, plain) + extra:
+		return {"seen": true, "way": PackedVector2Array()}
+	return {"seen": true, "way": out}
+
 ## Where the boat is now.
 func taxi_at(x: Dictionary) -> Vector2:
 	return map.taxi_ways[x.line].sample_baked(x.s)

@@ -382,6 +382,24 @@ func _watch() -> void:
 	for i in 60: w.step()
 	var calls := w.events.filter(func(e: Dictionary) -> bool: return e.t == "called_out").size()
 	ok("she sees who sneaks past and calls once", w.sees(h.team, foe) and calls == 1, "%d calls" % calls)
+	# the computer knows the towel too, and goes round when that is not much further
+	var seen := 0
+	var round_ := 0
+	var bad := 0
+	for k in 60:
+		foe.pos = w.map.settle(x.pos + Vector2.from_angle(k * 0.7) * (20.0 + k % 9))
+		var to := w.map.settle(x.pos - Vector2.from_angle(k * 0.7 + 0.3) * 24.0)
+		var her := w.quiet_way(foe, to)
+		seen += int(her.seen)
+		if her.way.is_empty(): continue
+		round_ += 1
+		var at := foe.pos
+		for c: Vector2 in her.way:                 # as the computer walks it: from corner to corner
+			if w.overlooked(foe.team, at, w.map.find_path(foe.team, at, c, true)): bad += 1
+			at = c
+		if at.distance_to(to) > 1.0: bad += 1
+	ok("there is often a way round her, and she does not see it", seen >= 10 and round_ >= seen / 8 and bad == 0, "%d ways past her, %d of them have another, %d wrong" % [seen, round_, bad])
+	foe.pos = spot; foe.prev = spot
 	x.until = w.t
 	for i in 60: w.step()
 	ok("and after a minute and a half she goes in", x.team == -1 and not w.sees(h.team, foe))

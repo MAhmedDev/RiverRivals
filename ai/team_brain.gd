@@ -199,6 +199,10 @@ func visit_worth(u: Unit, f: Unit) -> float:
 	var odds: float = Fight.estimate(world, self, mine, theirs, f.pos).margin
 	return 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(Fight.control(self, u), 1.5) * 0.05 - travel * 0.016 + (0.06 if world.t + travel < u.lent_until else 0.0) + (0.08 if world.t + travel < world.slippery[u.team] and signf(u.pos.x - 80.0) != signf(f.pos.x - 80.0) else 0.0)
 
+## Nobody has seen their alleys player for a while.
+func prowler_gone() -> bool:
+	return _living_foes().any(func(f: Unit) -> bool: return f.role == "alleys" and unseen_for(f) > 6.0)
+
 ## "Come here!" Whoever works the alleys is asked first. {u, secs} when somebody comes, {u, why} when they cannot.
 func call_for(by: Unit) -> Dictionary:
 	var best: Bot = null
@@ -219,6 +223,8 @@ func call_for(by: Unit) -> Dictionary:
 	if why != "":
 		return {"u": best.me, "why": why}
 	best.called = {"by": by, "until": world.t + secs + 8.0}
+	var her := best._past_her(by.pos)
+	best.called.until += 0.0 if her.way.is_empty() else 4.0
 	return {"u": best.me, "secs": secs}
 
 ## The other way round: when a person works the alleys, those in the streets wave them over if it looks promising.

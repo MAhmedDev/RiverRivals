@@ -40,7 +40,7 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 	var by_hero := {}
 	var log_at := 60.0
 	var casts := 0
-	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0, "called_out": 0}
+	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0, "called_out": 0, "went_round": 0}
 	var up := {}                       # who came out of a well, and when
 	while world.winner < 0 and world.t < max_t:
 		world.step()
@@ -73,7 +73,11 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 					stat.coat_role[e.u.role] = int(stat.coat_role.get(e.u.role, 0)) + 1
 				"coffee": stat.coffee += 1
 				"well": stat.well[e.u.role] = int(stat.well.get(e.u.role, 0)) + 1
-				"called_out": stat.called_out += 1
+				"called_out":
+					stat.called_out += 1
+					for bb in world.brains:
+						for bo: Bot in bb.bots:
+							if bo.me == e.u: stat["called_" + bo.mode] = int(stat.get("called_" + bo.mode, 0)) + 1
 				"well_out": up[e.u] = world.t
 				"bonk": stat.bonk += 1 if e.u.kind == Unit.Kind.HERO else 0
 				"kill":
@@ -118,6 +122,9 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 	var heroes := {}
 	for h in world.heroes:
 		heroes[h.key] = {"team": h.team, "lvl": h.level, "k": h.kills, "d": h.deaths, "a": h.assists, "cs": h.cs, "gold": int(h.gold_earned), "dmg": int(h.dmg_heroes)}
+	for b in world.brains:
+		for bot: Bot in b.bots:
+			stat.went_round += bot.went_round
 	var res := {"seed": seed_value, "winner": world.winner, "minutes": snappedf(world.t / 60.0, 0.1), "kills": world.team_kills, "towers_lost": world.towers_down, "stat": stat, "casts": casts, "modes": modes, "secs": snappedf(secs, 0.1), "ms_per_tick": snappedf(secs * 1000.0 / world.tick, 0.01), "heroes": heroes}
 	world.dispose()
 	return res

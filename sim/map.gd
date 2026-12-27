@@ -498,7 +498,7 @@ func set_danger(team: int, circles: Array) -> void:
 	danger[team] = circles
 	var g := astar[team]
 	g.fill_weight_scale_region(Rect2i(0, 0, W, H), 1.0)
-	for c in wet_cells:                    # water stays slow
+	for c in wet_cells:                       # water stays slow
 		g.set_point_weight_scale(c, 1.0 / WADE)
 	for c: Array in circles:
 		var p: Vector2 = c[0]
@@ -507,6 +507,31 @@ func set_danger(team: int, circles: Array) -> void:
 			for x in range(maxi(0, int(p.x - r)), mini(W, int(p.x + r) + 1)):
 				if p.distance_to(Vector2(x + 0.5, y + 0.5)) < r:
 					g.set_point_weight_scale(Vector2i(x, y), 7.0)
+
+## The way from a to b, metre by metre, that leaves these cells alone if there is any other.
+func path_around(team: int, a: Vector2, b: Vector2, cells: Dictionary) -> PackedVector2Array:
+	var g := astar[team]
+	var was := {}
+	for c: Vector2i in cells:
+		was[c] = g.get_point_weight_scale(c)
+		g.set_point_weight_scale(c, 9.0)
+	b = settle(b)
+	var raw := g.get_point_path(Vector2i(settle(a)), Vector2i(b), true)
+	for c: Vector2i in was:
+		g.set_point_weight_scale(c, was[c])
+	if not raw.is_empty():
+		raw[raw.size() - 1] = b
+	return raw
+
+func open_way(team: int, a: Vector2, b: Vector2) -> bool:
+	return _open(team, a, b, true)
+
+static func way_long(a: Vector2, way: PackedVector2Array) -> float:
+	var sum := 0.0
+	for p in way:
+		sum += a.distance_to(p)
+		a = p
+	return sum
 
 func find_path(team: int, a: Vector2, b: Vector2, avoid := false) -> PackedVector2Array:
 	b = settle(b)

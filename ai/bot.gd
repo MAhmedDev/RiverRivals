@@ -39,6 +39,10 @@ var larder := Vector2.ZERO    # under which balcony something is waiting for us
 var cup := -1                  # the bar we are off to for a coffee
 var gank: Dictionary = {}
 var next_gank_check := 0.0
+var went_round := 0                    # visits by another way because of a grandmother
+var corners := PackedVector2Array()    # that way, as far as it still lies ahead
+var corners_for: Unit = null
+var look_at := 0.0
 var called := {}                # somebody waved us over: {by, until}
 var shots_out: Array[Dictionary] = []
 var move_goal := Vector2(-99, -99)
@@ -1460,10 +1464,24 @@ func _consider_gank() -> void:
 			bs = s
 			best = {"target": f, "score": s, "until": world.t + travel + 7.0}
 	if bs > brain.w.gank_need:
+		var her := _past_her(best.target.pos)
+		if her.seen and her.way.is_empty():    # they will know: only if it is worth it all the same
+			bs -= 0.10
+			if bs <= brain.w.gank_need:
+				next_gank_check = world.t + 3.0
+				return
+		best.until += 4.0 if her.seen else 0.0
 		gank = best
 		gank.score = minf(0.68, bs + 0.05)
 		var l := _closest_lane(best.target.pos)
 		brain.say(me, "Coming to %s." % world.map.lane_names[l], 40.0)
+
+## A grandmother keeps watch for them on the way there? See World.quiet_way.
+func _past_her(p: Vector2) -> Dictionary:
+	if skill.tech <= 0.0 or world.well_for(me, p) >= 0:
+		return {"seen": false, "way": PackedVector2Array()}
+	var her := world.quiet_way(me, p)
+	return her
 
 func _closest_lane(p: Vector2) -> int:
 	var bl := 0
@@ -1484,6 +1502,19 @@ func _do_gank() -> void:
 	if _enemy_tower_at(cut, 0.5) or me.pos.distance_to(p) < 9.0:
 		cut = p
 	if _lies_in_wait(p, f):
+		return
+	if world.t >= look_at or corners_for != f:         # they walk on, and baskets are taken: look again
+		look_at = world.t + 1.5
+		var was := corners.is_empty() or corners_for != f
+		corners_for = f
+		corners = _past_her(cut).way
+		went_round += int(was and not corners.is_empty())
+	while not corners.is_empty() and me.pos.distance_to(corners[0]) < 1.3:
+		corners.remove_at(0)
+	if me.pos.distance_to(p) < 9.0:
+		corners.clear()
+	if not corners.is_empty():
+		_go(corners[0])
 		return
 	_go(cut)
 
@@ -1565,6 +1596,8 @@ func _basket_worth() -> float:
 		if not b.left[side] or d > (22.0 if role in ["support", "alleys"] else 14.0) or world.t + d / maxf(1.0, me.ms_now) > b.until or brain.threat(p, 2.0) > friends.size() + 0.3:
 			continue
 		var w := 0.53 + 0.22 * (1.0 - me.hp_frac()) - 0.008 * d
+		if role != "alleys" and world.watch[b.pair * 2 + side].team != me.team and brain.prowler_gone():
+			w += 0.06                              # she would see them coming
 		for o in brain.bots:                       # one is enough
 			if o != self and o.mode == "basket" and o.larder == p and o.me.pos.distance_to(p) < d:
 				w = 0.0

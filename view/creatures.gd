@@ -8,11 +8,11 @@ static var _mat: Dictionary = {}
 
 const LOOK := {
 	"melee": {"bob": 0.055, "leg_swing": 0.85, "grain": 1.6}, "ranged": {"bob": 0.045, "leg_swing": 0.7, "grain": 1.6}, "siege": {"bob": 0.02, "grain": 1.4},
-	"gatto": {"beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
+	"gatto": {"lids": Vector4(0.785, 1.105, 0.108, 0.068), "lid": Vector3(0.3, 0.07, 0.008), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"lids": Vector4(0.42, 1.27, 0.108, 0.046), "lid": Vector3(0.55, 0.55, 0.53), "beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
 	"capitone": {"beast": 1.0, "bob": 0.06, "leg_swing": 0.0, "grain": 0.5},
 	"siren": {"bob": 0.05, "leg_swing": 0.0, "grain": 0.6}, "mountain": {"bob": 0.10, "leg_swing": 0.45, "grain": 0.55},
-	"tigrillo": {"beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "lobo": {"beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "motelo": {"beast": 1.0, "bob": 0.02, "leg_swing": 0.30},
-	"yacumama": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "isla": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.32, "grain": 0.6}, "goat": {"beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "shoebill": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45}, "pangolin": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45},
+	"tigrillo": {"lids": Vector4(0.765, 1.07, 0.1, 0.072), "lid": Vector3(0.55, 0.22, 0.03), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "lobo": {"lids": Vector4(0.62, 0.925, 0.101, 0.056), "lid": Vector3(0.12, 0.038, 0.008), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "motelo": {"beast": 1.0, "bob": 0.02, "leg_swing": 0.30},
+	"yacumama": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "isla": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.32, "grain": 0.6}, "goat": {"lids": Vector4(0.6, 1.155, 0.116, 0.068), "lid": Vector3(0.23, 0.052, 0.006), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "shoebill": {"lids": Vector4(0.29, 1.465, 0.114, 0.062), "lid": Vector3(0.1, 0.15, 0.21), "beast": 1.0, "bob": 0.05, "leg_swing": 0.45}, "pangolin": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45},
 	"mokele": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "engine": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.30, "grain": 0.6}, "minibus": {}, "buspark": {"building": 1.0}, "busload": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02},
 	"mototaxi": {}, "motopark": {"building": 1.0}, "aboard": {"building": 1.0, "leg_swing": 0.0, "bob": 0.02},
 	"tower": {"building": 1.0, "moss": 0.12, "grain": 0.75}, "core": {"building": 1.0, "moss": 0.08, "grain": 0.7}, "post": {"building": 1.0}, "lotto": {"building": 1.0},

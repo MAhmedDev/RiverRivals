@@ -18,6 +18,8 @@ uniform float beast = 0.0;        // strikes with the head instead of an arm
 uniform float moss = 0.0;
 uniform float building = 0.0;     // dims under fog of war like the ground does
 uniform vec3 fires[6];            // x and z of the foot, height
+uniform vec4 lids = vec4(0.0);     // where one eye is, before anything moves, and how big; the other one is its mirror image
+uniform vec3 lid = vec3(0.5);
 uniform float grain = 1.0;        // texture size on the creature
 instance uniform vec4 pose = vec4(0.0, 0.0, 1.0, 0.0);      // walk phase, stride 0-1, strike 0-1 (1 = resting), seed
 instance uniform vec4 state = vec4(0.0, 0.0, 1.0, 0.0);     // hurt flash, death 0-1, flame strength, stun
@@ -121,6 +123,11 @@ void fragment() {
 		}
 		else { e = c * glow * (0.85 + 0.15 * sin(TIME * 5.0 + rest.y * 9.0)) * mix(0.15, 1.0, state.z); }
 	} else if (glow > 0.0) { e = c * c * glow * 1.7 * IN(flame_tint.rgb) * state.z * (0.9 + 0.1 * sin(TIME * 11.0 + pose.w * 20.0)); }
+	if (nap > 0.0 && lids.w > 0.0) {          // asleep: a lid of fur over each eye, and the lashes along its lower edge
+		vec3 o = (vec3(rest.xy, abs(rest.z)) - lids.xyz) / lids.w; float shut = smoothstep(0.45, 0.60, nap) * step(dot(o, o), 1.0);
+		float s = (o.z - o.x) * 0.707; float lash = smoothstep(0.24, 0.12, abs(o.y + 0.12 - 0.50 * s * s));
+		c = mix(c, mix(lid * (0.80 + 0.40 * nz), lid * 0.10, lash), shut); e *= 1.0 - shut; rough = mix(rough, 0.85, shut); metal *= 1.0 - shut;
+	}
 	if (building > 0.5) {
 		vec2 uv = base.xz / vec2(160.0, 100.0); float fog = texture(fog_tex, clamp(uv, vec2(0.0), vec2(1.0))).r; c *= mix(vec3(0.30, 0.34, 0.46), vec3(1.0), fog); e *= mix(0.6, 1.0, fog);
 	}

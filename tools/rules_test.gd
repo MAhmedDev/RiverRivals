@@ -312,6 +312,14 @@ func _wade() -> void:
 		for i in 15:
 			w.step()
 		took.append(a.distance_to(h.pos))
+	for town in ["naples", "iquitos", "kinshasa"]:
+		var m := GameMap.new(town)
+		var was: Array = []
+		for c in m.wet_cells: was.append(m.astar[1].get_point_weight_scale(c))
+		m.set_danger(1, [])
+		var lost := 0
+		for k in m.wet_cells.size(): lost += int(m.astar[1].get_point_weight_scale(m.wet_cells[k]) != was[k] or was[k] <= 1.0)
+		ok("routes know that water is slow, also once towers are marked, in " + town, m.wet_cells.size() > 100 and lost == 0, "%d of %d wet cells forgotten" % [lost, m.wet_cells.size()])
 	ok("wading is slower than walking", absf(took[1] / took[0] - GameMap.WADE) < 0.03, "%.2f of the usual speed" % (took[1] / took[0]))
 	var worst := 0.0
 	var rng := RandomNumberGenerator.new()

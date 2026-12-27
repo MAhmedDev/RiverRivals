@@ -43,6 +43,7 @@ var lane_cum: Array[PackedFloat32Array] = []
 var lane_len := PackedFloat32Array()
 var shortcuts: Array[Curve2D] = []
 var astar: Array[AStarGrid2D] = []
+var wet_cells: Array[Vector2i] = []         # the cells one wades through
 ## Enemy structure circles each team should route around: danger[team] = [[pos, range], ...]
 var danger: Array = [[], []]
 
@@ -88,6 +89,8 @@ func _init(town_ := "naples") -> void:
 					g.set_point_solid(Vector2i(x, y), true)
 				elif deep[y * W + x] == 1:
 					g.set_point_weight_scale(Vector2i(x, y), 1.0 / WADE)
+					if team == 0:
+						wet_cells.append(Vector2i(x, y))
 		astar.append(g)
 
 var _gather := {}
@@ -495,6 +498,8 @@ func set_danger(team: int, circles: Array) -> void:
 	danger[team] = circles
 	var g := astar[team]
 	g.fill_weight_scale_region(Rect2i(0, 0, W, H), 1.0)
+	for c in wet_cells:                    # water stays slow
+		g.set_point_weight_scale(c, 1.0 / WADE)
 	for c: Array in circles:
 		var p: Vector2 = c[0]
 		var r: float = c[1]

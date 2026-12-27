@@ -47,7 +47,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_fetch_later()
 	if opts.has("hero") or opts.has("watch"):
-		while town() != "naples" and not arrived:
+		while (town() != "naples" or opts.get("until", "") == "under") and not arrived:
 			await get_tree().process_frame
 		await _make_portraits()
 		settings.merge({"hero": opts.get("hero", "carmela"), "enemy": opts.get("enemy", "hard"), "ally": opts.get("ally", "hard")}, true)
@@ -513,6 +513,16 @@ func _seek(w: World, what: String) -> Vector2:
 				for i in 30:
 					w.step()
 				return m.pos
+	if what == "under" and not w.wells.is_empty():      # until=under: halfway from one well to the other
+		match_view.hud.shop_open = false
+		w.wells[0].ready = 0.0
+		match_view.me.pos = w.wells[0].ends[int(opts.get("end", "0"))]
+		match_view.me.prev = match_view.me.pos
+		w.cmd_well(match_view.me, 0)
+		for i in 300:
+			w.step()
+			if match_view.me.below and w.wells[0].until - w.t < float(opts.get("left", "1.5")): break
+		return match_view.me.pos.lerp(w.wells[0].ends[1], 0.4)
 	if what == "watch" and not w.wells.is_empty():      # until=watch: the grandmother by the north lid is on our side, a rival sneaks past her, and the lid opens for one of us
 		match_view.hud.shop_open = false
 		for c: Dictionary in w.camps: c.at = 0.0

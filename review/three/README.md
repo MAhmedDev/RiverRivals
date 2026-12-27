@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The way below, from well to well**: down, across, up; and two others coming back
+
+![Under the city](under.jpg)
+
 **A floor of its own for every animal**: first row before, the others after; Naples, Iquitos and Kinshasa, and the scooter's warning (bottom right)
 
 ![Floors](den_floors.jpg)

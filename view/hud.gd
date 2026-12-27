@@ -45,6 +45,11 @@ func _ready() -> void:
 	over.hud = self
 	over.show_behind_parent = true
 	add_child(over)
+	if not game.world.wells.is_empty():
+		var under := Under.new()
+		under.game = game
+		under.show_behind_parent = true
+		add_child(under)
 
 ## Called every frame, for what is tied to moving heroes. MatchView asks for the panels about 30 times a second.
 func refresh() -> void:

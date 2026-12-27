@@ -631,19 +631,22 @@ func _sync_threats() -> void:
 			var c := Game.foe(Color(1.0, 0.35, 0.22))
 			match th.shape:
 				Threat.Shape.LANE: n = Awareness.strip(th.r, th.wide * 2.0, c)
+				Threat.Shape.HOLE:
+					n = Fx.disc_mesh(th.r, c, 0.16, 0.03, 6.3, 1)
+					n.material_override.set_shader_parameter("inner", th.inner / th.r)
 				Threat.Shape.WEDGE: n = Fx.disc_mesh(th.r, c, 0.16, 0.03, th.wide * 2.0, 1)
 				_: n = Fx.disc_mesh(th.r, c, 0.16, 0.03, 6.3, 1)
 			var mid := th.pos + (th.dir * th.r * 0.5 if th.shape == Threat.Shape.LANE else Vector2.ZERO)
 			n.position = Vector3(mid.x, 0.07, mid.y)
 			n.rotation.y = -th.dir.angle()
 			n.material_override.render_priority = 4      # over the floor the animal lives on
-			if th.shape != Threat.Shape.LANE:            # which is as red as the chalk: something dark goes underneath
+			if th.shape not in [Threat.Shape.LANE, Threat.Shape.HOLE]:            # which is as red as the chalk: something dark goes underneath
 				var under := Fx.disc_mesh(th.r, Color(0.05, 0.04, 0.09), 0.62, 0.01, th.wide * 2.0 if th.shape == Threat.Shape.WEDGE else 6.3)
 				under.material_override.render_priority = 3
 				n.add_child(under)
 			add_child(n)
 			threat_views[th.id] = n
-		n.visible = shown(th.src)
+		n.visible = shown(th.src) and world.t + acc >= th.born
 		n.material_override.set_shader_parameter("fill", clampf((world.t + acc - th.born) / (th.at - th.born), 0.0, 1.0))
 	for id: int in threat_views.keys():
 		if not live.has(id):
@@ -852,9 +855,13 @@ func _consume_events() -> void:
 			"threat":
 				if shown(e.u) and views.has(e.u.id):
 					views[e.u.id].threat_anim(e.wind)
+				if e.has("great") and me and me.pos.distance_to(e.u.pos) < 14.0:
+					hud.note(TownWords.say(world.map.town, e.u.key + "_great"), Color(1.0, 0.86, 0.55), 2.2)
 			"landed":
 				if shown(e.u):
 					fx.dust(e.pos, minf(e.r, 2.6))
+					if e.great and e.last:
+						fx.ring(e.pos, e.r, Color(0.62, 0.86, 1.0) if e.u.key == "siren" else Color(1.0, 0.50, 0.18), 0.6)
 			"cast":
 				if shown(e.u) and views.has(e.u.id):
 					var a: Dictionary = e.u.ability(e.slot)

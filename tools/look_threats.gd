@@ -1,8 +1,8 @@
 extends SceneTree
 ## The animals' own moves from the match camera, one picture each: announced, and just after a miss.
-## tools/screen.sh godot --path . --resolution 1600x900 --audio-driver Dummy -s tools/look_threats.gd -- out=/dir [keys=gatto,gabbiano,granchio,siren,mountain] [town=naples] [bars=granchio: with the interface, and lent by that animal] [rest=15: at rest instead, from that far] [dusk=0 to 1] [at=0.75: how far into the warning]
+## tools/screen.sh godot --path . --resolution 1600x900 --audio-driver Dummy -s tools/look_threats.gd -- out=/dir [keys=gatto,gabbiano,granchio,siren,mountain] [town=naples] [bars=granchio: with the interface, and lent by that animal] [rest=15: at rest instead, from that far] [dusk=0 to 1] [when=0.75: how far into the warning] [great=1: the bosses' great moves]
 func _initialize() -> void:
-	var o := {"out": "", "keys": "gatto,gabbiano,granchio,siren,mountain", "at": "0.75"}
+	var o := {"out": "", "keys": "gatto,gabbiano,granchio,siren,mountain", "when": "0.75"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
@@ -59,16 +59,20 @@ func _initialize() -> void:
 			continue
 		m.target = u
 		m.strings = 2
+		if o.has("great"):                # the great move of a boss instead
+			m.hp = m.max_hp * 0.6
+			u.pos = w.map.settle(m.home + Vector2(-6.0, 3.0))
+			u.prev = u.pos
 		m.atk_ready = 0.0
 		g.locked = false
 		g.focus = m.home
-		g.zoom = 20.0
+		g.zoom = 26.0 if o.has("great") else 20.0
 		while w.threats.is_empty():
 			await process_frame
 		var th := w.threats[0]
-		while w.t < lerpf(th.born, th.at, float(o.at)):
+		while w.t < lerpf(th.born, th.at, float(o.when)):
 			await process_frame
-		await _shot(g, "%s/threat_%s.png" % [o.out, key])
+		await _shot(g, "%s/%s_%s%s.png" % [o.out, "great" if o.has("great") else "threat", key, o.get("dusk", "")])
 		u.pos = w.map.settle(u.pos + th.way_out(u.pos, u.radius) * 1.4)
 		u.prev = u.pos
 		while not w.threats.is_empty():

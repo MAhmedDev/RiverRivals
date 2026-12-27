@@ -237,6 +237,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Street](naples_street.jpg)
 
+**The bosses' great moves**: the Mountain cracks open (stand between the rays), the siren sings (stand close to her), the second by night
+
+![Great moves](great_moves.jpg)
+
 **Wet footprints** of somebody who has just come out of the canal, by day and by night
 
 ![Prints](wet_prints.jpg)

@@ -3,6 +3,7 @@ class_name TownWords
 ## Keys that never change (gatto, siren, ...) are what the rules know them by; model is the sculpture that stands there.
 const OF := {
 	"naples": {
+		"siren_great": "Parthenope is singing: get close to her, there you hear nothing", "mountain_great": "The Mountain cracks open: stand between the rays",
 		"vehicles": "scooters", "ads": [
 			"LOST: one shoe, by the scooters. Please return the other foot as well.",
 			"FOR SALE: umbrella, used once. Reason for sale: it was August.",
@@ -34,6 +35,7 @@ const OF := {
 		"news_mountain": ["Mountain sent home", "%s asked it to leave. It left, but the plates went on shaking for a while.", "%s climbed all over it until it lay down again. It may be back."],
 		"news_siren": ["Song in the harbour", "%s sang for %s %s. Fishermen report very calm fish.", "%s sang for %s %s. Windows were opened, for once without shouting."]},
 	"iquitos": {
+		"siren_great": "Yacumama is turning the water: get close to her", "mountain_great": "Grandfather Island is stretching: stand between the cracks",
 		"vehicles": "mototaxis", "ads": [
 			"LOST: one sandal, by the mototaxis. It was last seen going north.",
 			"FOR SALE: umbrella. Used daily. Reason for sale: it has given up.",
@@ -65,6 +67,7 @@ const OF := {
 		"news_mountain": ["Island back in its place", "%s asked it to lie down. The family on top slept through all of it.", "%s sent it back to being an island. The postman has been told."],
 		"news_siren": ["Seen in the lagoon", "%s took the side of %s %s. Fishermen report very polite fish.", "%s rose for %s %s. Those who waved say she nodded."]},
 	"kinshasa": {
+		"siren_great": "Mokele is humming: get close, there it only tickles", "mountain_great": "Old Number Seven lets off steam: stand between the jets",
 		"vehicles": "minibuses", "ads": [
 			"LOST: one two-tone shoe, by the minibuses. Its brother is taking it badly.",
 			"FOR SALE: place in the minibus queue. Good position. Some history.",

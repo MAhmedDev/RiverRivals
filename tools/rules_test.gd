@@ -44,6 +44,7 @@ func _init() -> void:
 	_tricks()
 	_calls()
 	_moves()
+	_great_moves()
 	_lent()
 	_capitone()
 	_wet_feet()
@@ -1365,6 +1366,37 @@ func _capitone() -> void:
 	var other := World.new(3, GameMap.new("iquitos"))
 	ok("the eel lives in Naples only", other.eel.at == INF)
 	other.dispose()
+
+## The great moves of the two bosses: who has to stand where, and what it costs the boss to hit nobody.
+func _great_moves() -> void:
+	for key: String in Threat.GREAT:
+		for clever in 2:
+			var w := World.new(3)
+			w.next_wave = INF
+			var u := w.add_hero("pasquale", 0)
+			w.recalc(u); u.max_hp = 9000.0; u.hp = 9000.0; u.armor = 0.0; u.mr = 0.0; u.hreg = 0.0
+			for c in w.camps: c.at = 0.0
+			while w.tick < 31: w.step()
+			var m: Unit = w.monsters.filter(func(x: Unit) -> bool: return x.key == key)[0]
+			u.pos = w.map.settle(m.pos + Vector2(6.2, 0.0)); u.prev = u.pos
+			m.target = u; m.atk_ready = 0.0; m.hp = m.max_hp * 0.6
+			w._update_monster(m)
+			var first := w.threats.duplicate()
+			ok("%s: a great move at two thirds, once" % key, m.great == 1 and first.size() == int(Threat.GREAT[key].get("rays", 1)) * (2 if Threat.GREAT[key].has("again") else 1))
+			var before := u.hp
+			while not w.threats.is_empty():
+				var next: Array = w.threats.filter(func(x: Threat) -> bool: return w.t >= x.born)
+				if clever:
+					u.pos = w.map.settle(m.pos + (Vector2(3.4, 0) if key == "siren" else (u.pos - m.pos)))
+					for th: Threat in next:
+						if th.way_out(u.pos, u.radius) != Vector2.ZERO: u.pos += th.way_out(u.pos, u.radius) * 1.05
+					u.prev = u.pos
+				w.step()
+			if clever:
+				ok("%s: whoever stands in the right place is not hurt, and the boss is out of breath" % key, u.hp == before and m.dazed_until > w.t)
+			else:
+				ok("%s: whoever stays where they are is hit" % key, u.hp < before and m.dazed_until < w.t and (key != "siren" or u.stunned(w.t)), "%.0f" % (before - u.hp))
+			w.dispose()
 
 ## What the last animal lends whoever works the alleys, and only them.
 func _lent() -> void:

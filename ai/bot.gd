@@ -773,7 +773,7 @@ func _dodge() -> bool:
 		if not world.map.walkable(me.pos + out * (need / out.length())):
 			out = -out if th.shape == Threat.Shape.LANE else out.rotated(PI * 0.5)
 			need += th.wide if th.shape == Threat.Shape.LANE else 0.5
-		if _swing_first(need, th.at - t, th.src.ad * float(Threat.MOVES[th.src.key].hit)):
+		if _swing_first(need, th.at - t, th.src.ad * float(th.move.hit)):
 			continue
 		if need / me.ms_now <= th.at - t + 0.1:
 			_sidestep(out.normalized() * (need + 0.15), need / me.ms_now)

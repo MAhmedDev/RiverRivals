@@ -394,7 +394,7 @@ func hear(e: Dictionary) -> void:
 	match e.t:
 		"threat":
 			if view.shown(e.u):
-				var voice: String = {"gatto": "miao", "gabbiano": "squawk"}.get(e.u.key, "tower_hit")
+				var voice: String = e.u.key + "_spawn" if e.has("great") else {"gatto": "miao", "gabbiano": "squawk"}.get(e.u.key, "tower_hit")
 				_start(voice, e.u.pos, 0.7, 0.72, 3)
 		"landed":
 			if view.shown(e.u):

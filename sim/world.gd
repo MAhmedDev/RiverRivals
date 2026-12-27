@@ -3156,10 +3156,15 @@ func _update_monster(m: Unit) -> void:
 			m.facing = d.normalized()
 		if m.hp < m.max_hp and t - m.last_hurt > 2.0:
 			m.hp = minf(m.max_hp, m.hp + m.max_hp * 0.12 * DT)
+			if m.hp >= m.max_hp:
+				m.great = 0
 		return
 	var to := m.target.pos - m.pos
 	var l := to.length()
-	if m.strings >= Threat.EVERY - 1 and t >= m.atk_ready and l <= Threat.MOVES[m.key].from + m.target.radius:
+	if m.great < Threat.GREAT_AT.size() and Threat.GREAT.has(m.key) and m.hp_frac() < Threat.GREAT_AT[m.great] and t >= m.atk_ready - 0.3:
+		m.great += 1
+		_great(m, to / maxf(l, 0.01))
+	elif m.strings >= Threat.EVERY - 1 and t >= m.atk_ready and l <= Threat.MOVES[m.key].from + m.target.radius:
 		m.strings = 0
 		_threaten(m, to / maxf(l, 0.01))
 	elif l <= attack_reach(m, m.target):
@@ -3254,6 +3259,7 @@ func _threaten(m: Unit, dir: Vector2) -> void:
 		th.id = next_id
 		next_id += 1
 		th.src = m
+		th.move = a
 		th.shape = a.shape
 		th.dir = dir
 		th.r = a.r
@@ -3272,6 +3278,37 @@ func _threaten(m: Unit, dir: Vector2) -> void:
 	m.busy_until = t + a.wind + DT * 0.5
 	m.atk_ready = t + a.wind + 0.55
 	emit({"t": "threat", "u": m, "wind": a.wind})
+
+func _great(m: Unit, dir: Vector2) -> void:
+	var a: Dictionary = Threat.GREAT[m.key]
+	var rays: int = a.get("rays", 1)
+	var rounds := 2 if a.has("again") else 1
+	for k in rounds:
+		for i in rays:
+			var th := Threat.new()
+			th.id = next_id
+			next_id += 1
+			th.src = m
+			th.move = a
+			th.great = true
+			th.last = k == rounds - 1 and i == rays - 1
+			th.shape = a.shape
+			th.dir = dir.rotated(TAU * (i + 0.5 * k) / rays)
+			th.r = a.r
+			th.wide = a.get("wide", 0.0)
+			th.inner = a.get("inner", 0.0)
+			th.pos = m.pos
+			th.born = t + k * float(a.get("again", 0.0))
+			th.at = th.born + a.wind
+			th.from = m.pos
+			th.to = m.pos
+			threats.append(th)
+	m.great_hit = false
+	m.facing = dir
+	m.strings = 0
+	m.busy_until = threats[-1].at + DT * 0.5
+	m.atk_ready = m.busy_until + 0.55
+	emit({"t": "threat", "u": m, "wind": a.wind, "great": true})
 
 ## As far from here to there as there is open ground.
 func _open_way(from: Vector2, to: Vector2) -> Vector2:
@@ -3297,17 +3334,23 @@ func _update_threats() -> void:
 		if t < th.at:
 			continue
 		over = true
-		var a: Dictionary = Threat.MOVES[m.key]
+		var a := th.move
 		var hurt := 0
 		for h in heroes:
 			if h.alive and h.inside == null and th.hits(h.pos, h.radius) and damage(m, h, m.ad * a.hit, a.get("type", "phys"), {"threat": true}) > 0.0:
 				hurt += 1
 				if a.has("root") and h.alive:
 					add_effect(h, Unit.Fx.ROOT, a.root, 1.0, m)
-		if hurt == 0 and not a.has("many"):
+				if a.has("stun") and h.alive:
+					add_effect(h, Unit.Fx.STUN, a.stun, 1.0, m)
+		if th.great:
+			m.great_hit = m.great_hit or hurt > 0
+			if th.last and not m.great_hit:
+				m.dazed_until = t + Threat.DAZED * 1.5
+		elif hurt == 0 and not a.has("many"):
 			m.dazed_until = t + Threat.DAZED
 		th.at = -1.0
-		emit({"t": "landed", "u": m, "pos": th.pos if a.shape == Threat.Shape.RING else m.pos, "r": th.r, "hurt": hurt})
+		emit({"t": "landed", "u": m, "pos": th.pos if a.shape == Threat.Shape.RING else m.pos, "r": th.r, "hurt": hurt, "great": th.great, "last": th.last})
 	if over:
 		threats = threats.filter(func(x: Threat) -> bool: return x.at > 0.0)
 

@@ -1,7 +1,7 @@
 class_name Creatures extends RefCounted
 ## Loads what tools/make_creatures.py sculpts: kitchen hands, street animals, bosses, oven towers, the Great Ovens, coffee bars, the scooter.
 ## People who look different in every city: name-iquitos is who does that in Iquitos.
-const NATIVES := ["sweeper", "signora", "player", "musician", "supporter", "strillone", "kid_a", "kid_b", "taxi", "customer"]
+const NATIVES := ["sweeper", "signora", "player", "musician", "supporter", "strillone", "kid_a", "kid_b", "taxi", "customer", "p_sheet"]
 static var town := "naples"
 static var _mesh: Dictionary = {}
 static var _mat: Dictionary = {}

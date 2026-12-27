@@ -153,7 +153,7 @@ void fragment() {
 			float curb = smoothstep(3.02 - aa, 3.02 + aa, abs(t)); ra = mix(ra, vec3(0.170, 0.128, 0.090) * (0.7 + 0.5 * hash(vec2(floor(s / 1.9), 2.0))), curb * 0.8); firm = 0.7;
 		}
 #else
-		if (zone < 37.0) {
+		if (p.y < 43.0) {      // the three streets part below the round square at home
 			ra = IN(textureGrad(cobble_a, r, rx, ry).rgb); rn = textureGrad(cobble_n, r, rx, ry).rgb; ro = COBBLE_O(r, rx, ry);
 			// Joints packed with earth instead of black gaps; some stretches have sunk almost out of sight; two wheel ruts run through it
 			vec3 fill = vec3(0.135, 0.112, 0.086) * (0.75 + 0.5 * mid.g); float rut = exp(-squared((abs(t) - 1.05) * 3.2)) * smoothstep(0.35, 0.6, big.g);
@@ -176,7 +176,7 @@ void fragment() {
 			}
 			ro.r = mix(ro.r, 1.0, joint * 0.55); rn = mix(rn, vec3(0.5, 0.5, 1.0), 0.12 + 0.35 * sunk);
 			road = edge;
-		} else if (zone < 63.0) {
+		} else if (p.y < 57.0) {
 			r = vec2(t, s) / 6.4; rx = dFdx(r); ry = dFdy(r); ra = IN(textureGrad(slab_a, r, rx, ry).rgb); rn = textureGrad(slab_n, r, rx, ry).rgb; ro = SLAB_O(r, rx, ry);
 			ra = mix(ra, vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.02, 0.98, 0.93), 0.45); ra = mix(vec3(0.115, 0.100, 0.082), ra * 0.74, 0.78); float at = abs(t); float aa = fwidth(t);
 			float spine = smoothstep(0.62 + aa, 0.62 - aa, at); float kerb = smoothstep(2.72 - aa, 2.72 + aa, at); float cut = kerb * smoothstep(0.05, 0.02, abs(fract(s / 1.7) - 0.5) * 1.7) + smoothstep(0.045, 0.015, abs(at - 0.46)) + smoothstep(0.05, 0.02, abs(at - 2.70)) + spine * smoothstep(0.04, 0.015, abs(fract(s / 1.25) - 0.5) * 1.25);

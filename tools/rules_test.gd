@@ -58,6 +58,7 @@ func _init() -> void:
 	_arrival()
 	_laundry()
 	_loud_gull()
+	_uninvited()
 	_bridges_wet()
 	_watch()
 	_wade()
@@ -450,6 +451,30 @@ func _loud_gull() -> void:
 			w.damage(me, beast, 99999.0, "true", {})
 			var told: bool = w.fled.told[1]
 			ok("%s beaten, rival %s: %s" % [key, "far away" if far else "20 m away", "they see it leave" if key == "gabbiano" and not far else "nobody notices"], told == (key == "gabbiano" and not far) and not beast.alive)
+
+## Out of the alleys, onto the street, and somebody goes home: that was a visit. For anybody else, or after a long walk down the street, it is not.
+func _uninvited() -> void:
+	for how: String in ["out of the alleys", "from a lane", "long on the street", "against the rival from the alleys"]:
+		var w := World.new(5, GameMap.new("naples"))
+		var me := w.add_hero("nunzia", 0)
+		var foe := w.add_hero("gennaro", 1)
+		me.role = "mid" if how == "from a lane" else "alleys"
+		foe.role = "alleys" if how.begins_with("against") else "mid"
+		me.pos = w.map.settle(w.map.camps_west[0]); me.prev = me.pos
+		foe.pos = w.map.settle(Vector2(66, 50)); foe.prev = foe.pos
+		for i in 12: w.step()
+		me.pos = w.map.settle(Vector2(64, 50)); me.prev = me.pos
+		for i in 12: w.step()
+		if how.begins_with("long"):
+			for i in int(World.VISIT / World.DT) + 6: w.step()
+		w.events.clear()
+		w.damage(me, foe, 99999.0, "true", {})
+		var guest: Variant = null
+		var said := false
+		for e in w.events:
+			if e.t == "kill": guest = e.guest
+			if e.t == "trick" and e.word == "Uninvited": said = true
+		ok("a kill on the street, %s: %s" % [how, "a visit" if how.begins_with("out") else "no visit"], not foe.alive and said == (how.begins_with("out")) and (guest == me) == said)
 
 ## The first blow out of the washing throws a sheet over them, once, and then the line hangs empty and hides nobody.
 func _laundry() -> void:

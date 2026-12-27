@@ -17,6 +17,7 @@ var runs := {}                            # hero id -> pizzas brought to the boa
 var draws: Array[int] = []                # numbers that came up
 var bumps := {}
 var cups := {}
+var guests := {}                          # who works the alleys -> visits to a street after which somebody went home
 var first: Dictionary = {}                # the first to be sent home: {u, v, t}
 var photo: ImageTexture
 var page: Dictionary = {}
@@ -39,6 +40,8 @@ func listen(w: World) -> void:
 					bumps[e.u.id] = int(bumps.get(e.u.id, 0)) + 1
 			"coffee": cups[e.u.id] = int(cups.get(e.u.id, 0)) + 1
 			"kill":
+				if e.get("guest"):
+					guests[e.guest.id] = int(guests.get(e.guest.id, 0)) + 1
 				if first.is_empty() and e.u:
 					first = {"u": e.u, "v": e.v, "t": w.t}
 
@@ -133,6 +136,10 @@ func _stories(w: World, luck: int) -> Array[Array]:
 	var u: Unit = w.by_id.get(run[0])
 	if u:
 		out.append(["Still hot on arrival", ("%s ran a pizza down to the boat %s. The rower left a tip and most of the crust." if other else "%s brought supper to the boat %s. The rower says the box was a little out of breath.") % [u.name, times(run[1])]])
+	var call_ := _most(guests)
+	u = w.by_id.get(call_[0])
+	if u and call_[1] >= 2:
+		out.append(["The uninvited guest", ("%s came out of the alleys %s without knocking. Each time somebody else had to leave." if other else "%s dropped in %s this evening. Nobody had laid a place, and nobody finished their pizza.") % [u.name, times(call_[1])]])
 	var bump := _most(bumps)
 	u = w.by_id.get(bump[0])
 	if u and bump[1] >= 2:

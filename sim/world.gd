@@ -857,6 +857,9 @@ func step() -> void:
 		_update_vision(0)
 	elif tick % 6 == 3:
 		_update_vision(1)
+		for h in heroes:
+			if h.role == "alleys" and h.alive and _off_the_street(h.pos):
+				h.alley_t = t
 	if tick % 3 == 0:
 		_update_cafes(DT * 3.0)
 		_update_lotto(DT * 3.0)
@@ -1092,6 +1095,9 @@ func _sheet(u: Unit, v: Unit) -> void:
 	add_effect(v, Unit.Fx.SLOW, SHEET_FOR, 0.30, u)
 	emit({"t": "sheet", "u": u, "v": v, "i": u.sheet_from, "pos": map.reed_spots[u.sheet_from - 1]})
 	_trick(u, v, "Washing day")
+
+## Whoever works the alleys and was still in them this many seconds ago has come for a visit.
+const VISIT := 10.0
 
 func _off_the_street(p: Vector2) -> bool:
 	if hides(p) != 0:
@@ -2722,7 +2728,14 @@ func _hero_down(killer: Unit, v: Unit) -> void:
 		if scorer and scorer.alive:
 			heal(scorer, scorer, scorer.max_hp * 0.12, false)
 		emit({"t": "order_lost", "u": v, "by": scorer})
-	emit({"t": "kill", "u": scorer, "v": v, "assists": helpers, "by": killer, "shutdown": v.streak >= 3})
+	var guest: Unit = null
+	if v.role != "alleys" and not _off_the_street(v.pos):
+		for h: Unit in helpers + ([scorer] if scorer else []):
+			if h.alive and h.role == "alleys" and t - h.alley_t < VISIT:
+				guest = h
+	if guest:
+		_trick(guest, v, "Uninvited")
+	emit({"t": "kill", "u": scorer, "v": v, "assists": helpers, "by": killer, "shutdown": v.streak >= 3, "guest": guest})
 	v.streak = 0
 
 func _monster_down(killer: Unit, v: Unit) -> void:

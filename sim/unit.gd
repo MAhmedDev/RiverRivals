@@ -165,6 +165,7 @@ var slip_until := -1.0        # Shapi: walks away from his likeness, and nobody 
 var astray := -1.0            # Shapi: until when his next hit is worth more
 var turned := -1.0            # sent the way they came from
 var dim_until := -1.0         # sees only a few steps
+var alley_t := -99.0          # when whoever works the alleys was last off the street
 var seen_off := 0             # a beaten animal in the air: bit for each side that sees it
 var lurk := 0                 # everybody: the hiding place they stand in,
 var lurk_from := 0.0          # since when,

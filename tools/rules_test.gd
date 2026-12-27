@@ -39,6 +39,7 @@ func _init() -> void:
 	_in_time()
 	_touches()
 	_promises()
+	_passives()
 	_registered()
 	_steps()
 	_taxi()
@@ -1033,6 +1034,28 @@ func _rain() -> void:
 	ok("a gust pushes away from her", foe.push.dot(foe.pos - me.pos) > 0.0 and was > 0.0, str(foe.push))
 	w.dispose()
 
+## Me and a friend against two, in the middle of a street, nobody else near, everybody at level 11.
+func _four(mine: String, theirs: String, id := "", on_foe := false) -> Dictionary:
+	var w := World.new(7)
+	var d := {"w": w, "me": w.add_hero(mine, 0), "pal": w.add_hero("gaetano", 0), "foe": w.add_hero(theirs, 1), "two": w.add_hero("gaetano", 1)}
+	w.next_wave = INF
+	w.t = 200.0
+	var spot := w.map.lane_point(1, 60.0)
+	for k: String in ["me", "pal", "foe", "two"]:
+		var u: Unit = d[k]
+		u.pos = spot + {"me": Vector2.ZERO, "pal": Vector2(-2, 0), "foe": Vector2(2, 0), "two": Vector2(3, 1)}[k]
+		u.prev = u.pos
+		u.level = 11
+		u.ranks = [3, 3, 3, 2]
+		u.items = []
+		if id != "" and u == (d.foe if on_foe else d.me):
+			u.items.append(id)
+		w.recalc(u)
+		u.hp = u.max_hp
+		u.mana = u.max_mana
+		u.last_combat = -99.0
+	return d
+
 ## What the shop promises about an item, measured with it and without it. Each number stands in its description in data/items.gd.
 func _promises() -> void:
 	var seen := {}
@@ -1040,27 +1063,7 @@ func _promises() -> void:
 	var says := func(id: String, got: float, want: float) -> void:
 		seen[Items.DB[id].unique] = true
 		ok("%s does what it says" % Items.DB[id].name, near.call(got, want), "%.3f, should be %.3f" % [got, want])
-	# me and a friend against two, in the middle of a street, nobody else near
-	var scene := func(id: String, on_foe := false) -> Dictionary:
-		var w := World.new(7)
-		var d := {"w": w, "me": w.add_hero("carmela", 0), "pal": w.add_hero("gaetano", 0), "foe": w.add_hero("pasquale", 1), "two": w.add_hero("gaetano", 1)}
-		w.next_wave = INF
-		w.t = 200.0
-		var spot := w.map.lane_point(1, 60.0)
-		for k: String in ["me", "pal", "foe", "two"]:
-			var u: Unit = d[k]
-			u.pos = spot + {"me": Vector2.ZERO, "pal": Vector2(-2, 0), "foe": Vector2(2, 0), "two": Vector2(3, 1)}[k]
-			u.prev = u.pos
-			u.level = 11
-			u.ranks = [3, 3, 3, 2]
-			u.items = []
-			if id != "" and u == (d.foe if on_foe else d.me):
-				u.items.append(id)
-			w.recalc(u)
-			u.hp = u.max_hp
-			u.mana = u.max_mana
-			u.last_combat = -99.0
-		return d
+	var scene := func(id: String, on_foe := false) -> Dictionary: return _four("carmela", "pasquale", id, on_foe)
 	var step := func(d: Dictionary, secs: float) -> void:
 		for i in roundi(secs / World.DT):
 			d.w.step()
@@ -1136,6 +1139,62 @@ func _promises() -> void:
 	for id: String in Items.DB:
 		if Items.DB[id].has("unique") and not seen.has(Items.DB[id].unique): never.append(id)
 	ok("every promise in the shop is measured", never.is_empty(), str(never))
+
+## What the passives of the heroes from Naples promise, and Signal's: those of the others are measured where their hero is tested.
+func _passives() -> void:
+	var near := func(what: String, got: float, want: float) -> void: ok(what, absf(got - want) <= 0.02 * absf(want), "%.3f, should be %.3f" % [got, want])
+	var has := func(u: Unit, kind: int, amount: float) -> bool: return u.effects.any(func(e: Unit.Effect) -> bool: return e.kind == kind and absf(e.amount - amount) <= 0.02 * amount)
+	# what the n-th attack in a row takes off somebody with 2000 health and no armor, by a hero with 100 attack damage and no luck
+	var blows := func(key: String, n: int, dist := 2.0) -> Array:
+		var d := _four(key, "pasquale")
+		var out := []
+		d.foe.pos = d.me.pos + Vector2(dist, 0)
+		for i in n:
+			d.foe.armor = 0.0; d.foe.mr = 0.0; d.foe.hreg = 0.0; d.foe.max_hp = 2000.0; d.foe.hp = 2000.0; d.me.ad = 100.0; d.me.ap = 0.0; d.me.crit = 0.0
+			d.me.windup_target = d.foe
+			d.w._release_attack(d.me)
+			for k in 40:
+				if d.foe.hp < 2000.0: break
+				d.w.step()
+			out.append(2000.0 - d.foe.hp)
+		return out
+	var d := _four("carmela", "gennaro"); d.foe.hp = d.foe.max_hp * 0.36; d.w.damage(d.me, d.foe, d.foe.max_hp * 0.02, "true", {})
+	ok("Still Warm: a crust below 35%", has.call(d.foe, Unit.Fx.SHIELD, d.foe.max_hp * 0.22))
+	var row: Array = blows.call("concetta", 3); near.call("Have You Eaten?: every third attack 4% of the health on top", row[2] - row[1], 80.0)
+	d = _four("nunzia", "pasquale"); d.foe.hp = d.foe.max_hp * 0.44; var weak: float = d.w.damage(d.me, d.foe, 10.0, "true", {}); d.foe.hp = d.foe.max_hp; near.call("Last Slice: 14% more below 45%", weak / d.w.damage(d.me, d.foe, 10.0, "true", {}), 1.14)
+	var rest := func(key: String) -> float:
+		var one := _four(key, "pasquale")
+		one.foe.pos += Vector2(30, 0); one.two.pos += Vector2(30, 0); one.me.hreg = 0.0; one.me.hp = 500.0
+		for i in roundi(4.0 / World.DT): one.w.step()
+		return (one.me.hp - 500.0) / one.me.max_hp
+	near.call("Siesta: 2% a second out of combat", rest.call("ciuccio") / 4.0, 0.02)
+	d = _four("fiammetta", "pasquale"); d.foe.mr = 0.0; d.foe.hp = 9000.0; d.foe.max_hp = 9000.0
+	var took := []
+	for i in 2:
+		var b: float = d.foe.hp
+		d.w._ability_hit(d.me, 0, d.foe, 100.0); took.append(b - d.foe.hp)
+	near.call("Encore: the second ability 15% harder", took[1] / took[0], 1.15)
+	d = _four("pasquale", "carmela"); d.me.ap = 0.0; d.w.cast(d.me, 0, d.foe.pos, d.foe)
+	ok("As I Was Saying: an ability readies the weapon", d.me.spellblade and d.me.atk_ready <= d.w.t)
+	near.call("As I Was Saying: 25 and 5 for each level", Heroes.duly_noted(11, 0.0), 80.0); near.call("As I Was Saying: a quarter of the ability power", Heroes.duly_noted(11, 100.0) - Heroes.duly_noted(11, 0.0), 25.0)
+	near.call("From the Next Street: 15% more from far away", blows.call("carmela", 1, 6.0)[0] / 100.0, 1.15)
+	d = _four("gaetano", "pasquale"); d.me.ad = 100.0; d.foe.pos = d.me.pos + Vector2(1.2, 0); d.me.windup_target = d.foe; d.w._release_attack(d.me)
+	for i in 10: d.w.step()
+	ok("Loud Fuse: 22 and 18% over 3s", has.call(d.foe, Unit.Fx.DOT, 40.0 / 3.0))
+	d = _four("rosaria", "pasquale"); d.w._fire(d.me, 1, d.pal.pos, d.pal); ok("Caffeinated: who gets a coffee walks faster", has.call(d.pal, Unit.Fx.HASTE, 0.15))
+	d = _four("carmela", "pulcinella"); d.two.armor = 91.0; d.two.mr = 91.0
+	near.call("Good Company: 9 armor for friends", d.w.mitigation(null, d.two, "phys"), 0.5); near.call("Good Company: 9 magic resist", d.w.mitigation(null, d.two, "magic"), 0.5)
+	d = _four("carmela", "totonno"); d.w.add_effect(d.foe, Unit.Fx.STUN, 2.0, 1.0, d.me); near.call("Fourth Floor: a stun lasts 35% less", d.foe.stun_until - d.w.t, 1.3)
+	d = _four("munaciello", "pasquale"); d.foe.pos = d.me.pos + Vector2(1.2, 0); var purse: float = d.me.gold; d.me.windup_target = d.foe; d.w._release_attack(d.me); near.call("Loose Change: 6 gold from a pocket", d.me.gold - purse, 6.0)
+	d = _four("assunta", "pasquale"); var free: float = d.w.damage(d.foe, d.me, 10.0, "true", {}); d.w._ability_hit(d.me, 0, d.foe, 10.0); near.call("I See It Clearly: 12% less from whom she has jinxed", d.w.damage(d.foe, d.me, 10.0, "true", {}) / free, 0.88)
+	d = _four("mimi", "pasquale"); d.foe.hp = 9000.0; d.foe.max_hp = 9000.0; d.w.step(); var slow_: float = d.me.aspd_now
+	for i in 7:
+		d.foe.pos = d.me.pos + Vector2(1.2, 0); d.me.windup_target = d.foe; d.w._release_attack(d.me)
+		for k in 8: d.w.step()
+	near.call("And Again, Faster: 4%, five times", d.me.aspd_now / slow_, 1.20)
+	d = _four("signal", "pasquale"); d.w.sunset = 9999.0; near.call("Runs on Sunshine: twice by day", d.w.mana_back(d.me) / d.me.mreg, 2.0); d.w.sunset = 0.0; near.call("Runs on Sunshine: as usual by night", d.w.mana_back(d.me) / d.me.mreg, 1.0)
+	d.me.pos = d.w.cafes[0].pos; d.w.cafes[0].team = 0; near.call("Runs on Sunshine: three times beside a lit coffee bar", d.w.mana_back(d.me) / d.me.mreg, 3.0)
+	d = _four("sasa", "pasquale"); d.w.add_effect(d.pal, Unit.Fx.SLOW, 5.0, 0.4, d.foe); d.w._fire(d.me, 1, d.pal.pos, d.pal); ok("That Wakes You Up: no slow is left", not d.pal.effects.any(func(e: Unit.Effect) -> bool: return e.kind == Unit.Fx.SLOW and e.until > d.w.t))
 
 ## What only one hero's body does really happens: once an early way out in the rig left six of them without it, and no still picture showed it.
 func _touches() -> void:

@@ -950,6 +950,17 @@ func _status(u: Unit) -> void:
 
 ## The sun is down from here on (view/scenery.gd dims the light round the same time; on the last night of the year main.gd sets it to 0).
 var sunset := 700.0
+## Animals keep hours: those of the orange floor doze in the sun, those of the blue one sleep once it is down. Whoever finds one asleep has the first blow free.
+const NAPS := {"gatto": false, "gabbiano": true}      # true: at night
+const NAP_BLOW := 0.12             # of its health, on top of that blow
+const NAP_AFTER := 5.0             # seconds without harm until it lies down again
+
+func naps(key: String) -> bool:
+	return NAPS.has(key) and NAPS[key] == (t >= sunset)
+
+func asleep(m: Unit) -> bool:
+	return m.kind == Unit.Kind.MONSTER and m.alive and m.target == null and naps(m.key) and t - m.last_hurt > NAP_AFTER
+
 const LAMPLIGHT := 7.0             # how near a coffee bar has to be to charge somebody who runs on light
 
 const UNSEEN := 0.20              # how much faster a sloth is while nobody is looking
@@ -2283,6 +2294,9 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 			amount *= 0.92
 		if src.has_unique("breath"):
 			dst.breath_until = t + 3.0
+	if src != null and src.kind == Unit.Kind.HERO and dst.kind == Unit.Kind.MONSTER and not info.has("smite") and asleep(dst):      # the slipper stays exactly what the mark on the bar says
+		amount += dst.max_hp * NAP_BLOW
+		emit({"t": "woken", "u": src, "v": dst})
 	# Shields soak first
 	var left := amount
 	if dst.shield > 0.0:

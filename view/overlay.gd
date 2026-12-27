@@ -50,6 +50,10 @@ func _dens() -> void:
 			if d.times > 0:                            # how often it has been beaten: it comes back stronger
 				dot(p + Vector2(15, -13), 10.0, Dens.HUE[c.type].darkened(0.55))
 				txt(p + Vector2(15, -8), str(d.times + 1), 13, PAPER, 1)
+			if game.world.asleep(c.unit) if c.unit != null and game.shown(c.unit) else game.world.naps(c.type):
+				for i in 3:                             # z, z, Z: they rise and fade
+					var up := fposmod(game.world.t * 0.45 + d.i * 0.3 + i / 3.0, 1.0)
+					txt(p + Vector2(32 + 9.0 * sin(up * 5.0 + i) + up * 22.0, 10 - up * 58.0), "Z", int(17 + up * 17.0), Color(0.90, 0.95, 1.0, minf(1.0, sin(up * PI) * 1.6)), 1)
 			_food(p + Vector2(-46, 31), 12.0, World.FOOD[c.type])
 			slab(Rect2(p + Vector2(-33, 21), Vector2(66, 19)), Color(0.03, 0.06, 0.15, 0.88), Dens.HUE[c.type].darkened(0.2), 1.0, 9.0)
 			txt(p + Vector2(0, 35), "%d gold" % game.dens.worth(d), 13, Color(1.0, 0.88, 0.5), 1)

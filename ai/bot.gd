@@ -1302,6 +1302,8 @@ func pick_camp() -> int:
 			s -= 6.0
 		elif brain.threat(c.pos, 2.0) > 1.5:
 			s -= 8.0
+		if world.naps(c.type):          # asleep at this hour: the first blow is a present
+			s += 1.5
 		if job.get("camp", -1) == i:
 			s += 3.0
 		if s > bs:

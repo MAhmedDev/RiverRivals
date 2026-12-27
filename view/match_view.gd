@@ -995,6 +995,10 @@ func _consume_events() -> void:
 				if shown(e.v) and (me == null or e.u == me or e.v == me):
 					fx.ring(e.v.pos, 1.8, Color(1.0, 0.82, 0.35), 0.35)
 					hud.numbers.append({"pos": e.v.pos, "s": e.word, "c": Color(1.0, 0.86, 0.45), "t": -0.15, "z": 17, "dx": 0.0, "word": true})
+			"woken":
+				if shown(e.v) and (me == null or e.u == me):
+					fx.ring(e.v.pos, 2.2, Color(0.80, 0.90, 1.0), 0.35)
+					hud.numbers.append({"pos": e.v.pos, "s": "Good morning!", "c": Color(0.80, 0.90, 1.0), "t": -0.25, "z": 20, "dx": 0.0, "word": true})
 			"step":
 				if e.u == me:
 					fx.ring(e.u.pos, 0.9, Color(1.0, 0.85, 0.5), 0.25)

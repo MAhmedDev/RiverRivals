@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Animals keep hours**: the cat awake at night, the cat asleep by day, the gull asleep at night; below the tigrillo, the river wolf and the goat asleep
+
+![Asleep](asleep.jpg)
+
 **The canal of Naples**: before, after, and by night. The "before" row also has a fault of the test computer in it: at the highest quality it showed all water without depth.
 
 ![Canal](canal.jpg)

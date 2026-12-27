@@ -17,6 +17,7 @@ const TEXT := {
 	"food": ["Stolen goods", "The animals took food from the kitchens. It helps you while you carry it. Three pieces brought to your Great Oven (B takes you home) make a pizza that strengthens the whole team. If you fall, you drop them."],
 	"eel": ["The capitone got away", "A big eel was meant for the Christmas table and lives in the canal now. It harms nobody, but swims off in bursts, faster than you wade. Catch it at the end of its water, or drive it towards a friend. For a minute your side is slippery: water does not slow you, so come out of the canal behind somebody."],
 	"prints": ["Wet footprints", "Whoever comes out of the water leaves wet prints for a few seconds, you as well. They dry quickly: fresh ones mean somebody is very near. Look which way the toes point."],
+	"nap": ["Let it sleep, or not", "Animals keep hours. By day those on the orange floors doze in the sun, after sunset those on the blue ones sleep. The first blow against a sleeping one takes an extra eighth of its health: so begin with them."],
 	"eye": ["Have they seen you?", "Off the street an eye stands beside your bar. Open: a rival, a kitchen hand, an oven or a coffee bar in view can see you, and they have time to go home. Shut: none that you know of. Come round a corner and you are upon them before it opens."],
 	"lent": ["Something to take along", "An animal you beat lends you something for 45 seconds. From the orange floor: your next attack on a hero hits harder. Blue: you are quick until you hit one. Violet: your next attack holds them. So choose which comes last before you visit a street."],
 	"up": ["Rings round their feet", "Pale arcs are a shield: the shorter, the less is left of it. Orange thorns mean the next blow will be heavier. It pays to step back until they are gone."],
@@ -75,6 +76,7 @@ func tick(dt: float) -> void:
 		if s.alive and s.team != u.team and s.pos.distance_to(u.pos) < 12.0: tell("tower")
 	for d in game.dens.list:
 		if w.t > World.CAMP_FIRST and u.pos.distance_to(d.at) < 22.0: tell("dens")
+		if w.t > World.CAMP_FIRST + 20.0 and u.role == "alleys" and w.naps(w.camps[d.i].type) and u.pos.distance_to(d.at) < 14.0: tell("nap")
 	for c in w.cafes:
 		var d: float = u.pos.distance_to(c.pos)
 		if c.team != u.team and d < 9.0: tell("cafe")

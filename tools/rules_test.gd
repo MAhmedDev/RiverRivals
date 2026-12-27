@@ -46,6 +46,7 @@ func _init() -> void:
 	_moves()
 	_great_moves()
 	_great_team()
+	_naps()
 	_lent()
 	_capitone()
 	_wet_feet()
@@ -1419,6 +1420,24 @@ func _great_team() -> void:
 		w.step()
 	ok("one of four hit by the song: out of breath for half as long", m.great_hits == 1 and absf(m.dazed_until - w.t - Threat.DAZED * 0.75) < 0.1, "%d hit, %.2f s" % [m.great_hits, m.dazed_until - w.t])
 	w.dispose()
+
+## Animals asleep at their hour: the first blow costs them more, the second does not, and the others are awake.
+func _naps() -> void:
+	for late: bool in [false, true]:
+		for key: String in ["gatto", "gabbiano", "granchio"]:
+			var d := _four("nunzia", "pasquale")
+			var w: World = d.w
+			w.sunset = 0.0 if late else 700.0
+			var m := w._new_unit(Unit.Kind.MONSTER, 2, d.me.pos + Vector2(0, 4))
+			m.key = key; m.max_hp = 1000.0; m.hp = 1000.0; m.camp = 0
+			d.me.role = "carry"
+			w.damage(d.me, m, 10.0, "true", {})
+			var first := 1000.0 - m.hp
+			w.damage(d.me, m, 10.0, "true", {})
+			var more := first - (1000.0 - first - m.hp)
+			var want := 1000.0 * World.NAP_BLOW if key == ("gabbiano" if late else "gatto") else 0.0
+			ok("%s by %s: %s" % [key, "night" if late else "day", "asleep, the first blow counts" if want > 0.0 else "awake"], absf(more - want) < 0.5, "%.0f more" % more)
+			w.dispose()
 
 ## What the last animal lends whoever works the alleys, and only them.
 func _lent() -> void:

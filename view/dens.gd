@@ -38,7 +38,7 @@ func _ready() -> void:
 		m.set_instance_shader_parameter("pose", Vector4(0, 0, 1, i * 0.21))
 		add_child(m)
 		m.position = Vector3(at.x, 0, at.y)
-		list.append({"i": i, "floor": floor_, "beast": m, "at": at, "home": 0.0, "times": 0})
+		list.append({"i": i, "floor": floor_, "beast": m, "at": at, "home": 0.0, "times": 0, "nap": 0.0})
 
 ## When the player's side expects this animal: in the past if it should be there now.
 func due(i: int) -> float:
@@ -74,5 +74,7 @@ func _process(dt: float) -> void:
 		d.beast.visible = near and wait <= 0.0 and (c.unit == null or not game.shown(c.unit))
 		if near:
 			d.beast.position.y = game.scenery.foot_y(d.at)
+			d.nap = move_toward(d.nap, 1.0 if w.naps(c.type) else 0.0, dt * 0.7)
+			d.beast.set_instance_shader_parameter("nap", smoothstep(0.0, 1.0, d.nap))
 			d.floor.set_instance_shader_parameter("home", d.home)
 			d.floor.set_instance_shader_parameter("turn", clampf(1.0 - wait / World.CAMP_RESPAWN, 0.0, 1.0))

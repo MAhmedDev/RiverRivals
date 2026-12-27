@@ -24,6 +24,7 @@ var whirl := 0.0
 var hurt := 0.0
 var strike_time := 0.3
 var stun := false
+var nap := 0.0
 var leaps := -9.0            # when an animal in the air comes down
 var spot := Vector2.INF          # where the unit is drawn, on the ground
 var pace := Vector2.ZERO         # how fast it is drawn moving
@@ -466,3 +467,8 @@ func _sync_mob(alpha: float, dt: float) -> void:
 	swing = minf(1.0, swing + dt * (0.46 / strike_time if swing < 0.46 else 1.3))
 	mob.set_instance_shader_parameter("pose", Vector4(walk, stride, swing, fposmod(unit.id * 0.618, 1.0)))
 	mob.set_instance_shader_parameter("state", Vector4(hurt, 0, 1, 1 if stun else 0))
+	if unit.kind == Unit.Kind.MONSTER and World.NAPS.has(unit.key):
+		var to := 1.0 if idle and world.asleep(unit) else 0.0
+		if nap != to:
+			nap = move_toward(nap, to, dt * (0.7 if to > 0.0 else 7.0))      # lies down slowly, is up at once
+			mob.set_instance_shader_parameter("nap", smoothstep(0.0, 1.0, nap))

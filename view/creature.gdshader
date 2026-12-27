@@ -21,6 +21,7 @@ uniform vec3 fires[6];            // x and z of the foot, height
 uniform float grain = 1.0;        // texture size on the creature
 instance uniform vec4 pose = vec4(0.0, 0.0, 1.0, 0.0);      // walk phase, stride 0-1, strike 0-1 (1 = resting), seed
 instance uniform vec4 state = vec4(0.0, 0.0, 1.0, 0.0);     // hurt flash, death 0-1, flame strength, stun
+instance uniform float nap = 0.0;                             // 0 awake, 1 lies there asleep
 instance uniform vec4 flame_tint : source_color = vec4(1.0);
 varying vec3 rest; varying vec4 surf; varying float flame; varying vec2 fire;          // height in the flame 0-1, and how tall it is
 varying vec3 base; varying float up_n;
@@ -61,6 +62,11 @@ void vertex() {
 	if (ch > 0.5 && ch != 4.0 && ch != 5.0 && ch != 10.0) {        // the body leans into walking and striking, breathes and sways
 		mat3 b = rz(-0.10 * st + raise * 0.10 - hit * 0.22 * (1.0 - beast * 0.5) - state.w * 0.12 * sin(t * 3.0)); vec3 c = vec3(0.0, hip, 0.0);
 		v = c + b * (v - c); n = b * n; v.y += (abs(sin(ph)) * bob * st) + sin(t * 1.9) * 0.006 * v.y; v.z += sin(ph) * bob * 0.5 * st * (v.y - hip); v.x += hit * bob * 1.2;
+	}
+	if (nap > 0.0) {          // the legs fold away under it, the head sinks, the back rises and falls slowly
+		if (ch == 6.0) { mat3 h = rz(-0.30 * nap * w); v = piv + h * (v - piv); n = h * n; }
+		if (ch == 8.0) { mat3 h = rz(1.35 * nap * w * smoothstep(-0.06, 0.02, rest.y - piv.y)); v = piv + h * (v - piv); n = h * n; }      // a raised tail comes down behind it
+		float low = min(v.y, hip) * mix(1.0, 0.30, nap) + max(v.y - hip, 0.0); v.y = low * (1.0 + nap * 0.035 * sin(t * 1.5) * smoothstep(0.0, hip, v.y)); v.xz *= 1.0 + 0.05 * nap;
 	}
 	float dead = state.y;
 	if (dead > 0.0) {

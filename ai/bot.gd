@@ -45,6 +45,7 @@ var move_at := -9.0
 var rng := RandomNumberGenerator.new()
 var strafe := 1.0
 var tech := 0.0
+var patience := -99.0        # until when Kapi waits at a corner
 var shoot_at := 0.0            # when the next attack will really be pressed; nobody is exactly on time
 var dash_seen := -1.0          # the dash for which the follow-up has already been decided
 var why := ""                  # reason for the latest attack order, for the farming report
@@ -363,6 +364,8 @@ func _fight() -> void:
 		_do_job()
 		return
 	var d := target.pos.distance_to(me.pos)
+	if _lies_in_wait(target.pos, target):
+		return
 	if _use_abilities(target, d):
 		return
 	if role != "alleys" and me.hp_frac() < 0.35 and me.ready(5, world.t) and d < 9.0:
@@ -497,6 +500,10 @@ func _use_abilities(target: Unit, d: float) -> bool:
 					world.cast(me, slot, me.pos)
 			"dash":
 				if squishy():
+					if me.passive() == "outfit" and sharp and not me.worn.is_empty() and d < world.attack_reach(me, target) + 1.0 and margin > -0.1:
+						var near := me.pos + (target.pos - me.pos).normalized() * minf(a.range, d - 4.2)      # close enough to show the lining
+						var show := d > 4.8 and margin > 0.0 and me.ready(2, t) and not me.worn.has(2) and _enemy_tower_at(near) == null and world.map.walkable(near)
+						return world.cast(me, slot, near if show else _hop_spot(target, a.range))
 					if a.has("reset") and sharp and _just_swung() and d < world.attack_reach(me, target) + 1.0 and (margin > 0.0 or kill > 0.5):
 						return world.cast(me, slot, _hop_spot(target, a.range))
 					if kill > 0.75 and margin > 0.25 and d > world.attack_reach(me, target) and _enemy_tower_at(target.pos) == null:
@@ -535,6 +542,8 @@ func _worth_now(slot: int, a: Dictionary, target: Unit, d: float) -> bool:
 		return false                                      # bind first, then thunder
 	if _off_beat():
 		return false
+	if me.passive() == "outfit" and me.worn.has(slot) and margin > -0.1 and me.ready(1, t) and not me.worn.has(1):
+		return false                                      # three different ones: the turn on the heel comes first
 	if a.has("over") and target.kind == Unit.Kind.HERO:        # whoever she throws lands behind her: that had better be our side
 		var home: Vector2 = world.map.fountain[me.team]
 		if me.pos.distance_to(home) > target.pos.distance_to(home) + 0.3 and target.hp_frac() > 0.3:
@@ -1413,7 +1422,30 @@ func _do_gank() -> void:
 	var cut := p + (home - p).normalized() * 4.0
 	if _enemy_tower_at(cut, 0.5) or me.pos.distance_to(p) < 9.0:
 		cut = p
+	if _lies_in_wait(p, f):
+		return
 	_go(cut)
+
+## Kapi stops at the last corner until nobody believes in him any more. Then the tongue, or he comes out: the first blow counts for more.
+func _lies_in_wait(p: Vector2, f: Unit) -> bool:
+	var t := world.t
+	if me.passive() != "rumour" or tech < 0.3 or not world._off_the_street(me.pos) or t - me.last_combat < 1.0:
+		return false
+	var d := me.pos.distance_to(p)
+	if d > 11.0 or d < 2.5 or friends.any(func(h: Unit) -> bool: return h != me and t - h.last_combat < 1.0):
+		return false
+	if me.unseen:
+		if d < 6.0 and world.sees(me.team, f) and me.ready(1, t) and _try_skillshot(1, f, 0.2):
+			return true
+		if d < 6.5:
+			return false                   # out he comes
+	if patience < t - 8.0:
+		patience = t + 4.5               # so long he waits, and not again soon
+	if t > patience:
+		return false
+	if not me.path.is_empty():
+		world.cmd_stop(me)
+	return true
 
 ## One of our bars with a cup ready, when we could use it and the way there is quiet.
 func _coffee_near() -> int:

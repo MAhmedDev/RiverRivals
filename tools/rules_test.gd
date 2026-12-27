@@ -41,6 +41,7 @@ func _init() -> void:
 	_promises()
 	_passives()
 	_cards()
+	_tricks()
 	_registered()
 	_steps()
 	_taxi()
@@ -1231,6 +1232,40 @@ func _cards() -> void:
 	ok("Truffle: more ground too", wide.radius > 2.0 and wide.width > 1.0)
 	var never := Toppings.DB.keys().filter(func(id: String) -> bool: return not seen.has(id))
 	ok("every topping is measured", never.is_empty(), str(never))
+
+## Computer players know two tricks: Kapi waits at a corner until nobody sees him, Dieudonné does not use one ability twice while his heel is ready.
+func _tricks() -> void:
+	var w := World.new(5)
+	w.next_wave = INF
+	for team in 2: w.brains.append(TeamBrain.new(w, team, {}))
+	var kapi := w.add_hero("kapi", 0)
+	var foe := w.add_hero("carmela", 1)
+	w.brains[0].add_bot(kapi, "master")
+	var bot: Bot = w.brains[0].bots[0]
+	var from := w.map.lane_point(1, 60.0)
+	var hide := Vector2.INF
+	for i in 400:                       # the nearest place off the street to stand at
+		var p := from + Vector2.from_angle(i * 0.7) * (6.0 + i * 0.01)
+		if w.map.walkable(p) and w._off_the_street(p):
+			hide = p
+			break
+	kapi.pos = hide; kapi.level = 11; kapi.ranks = [3, 3, 3, 2]; kapi.last_combat = -99.0; w.recalc(kapi); kapi.hp = kapi.max_hp; kapi.mana = 0.0
+	foe.pos = from
+	bot.next_think = INF
+	bot._perceive()
+	var waits := bot._lies_in_wait(foe.pos + (foe.pos - hide).normalized() * 2.0, foe)
+	for i in roundi(2.5 / World.DT): w._rumour(kapi); w.t += World.DT
+	ok("a computer Kapi waits at the corner until nobody sees him", hide != Vector2.INF and waits and kapi.unseen)
+	foe.pos = hide + (from - hide).normalized() * 5.0
+	ok("and comes out once somebody is close", not bot._lies_in_wait(foe.pos, foe), "%.1f m" % hide.distance_to(foe.pos))
+	var die := w.add_hero("dieudonne", 0)
+	w.brains[0].add_bot(die, "master")
+	var two: Bot = w.brains[0].bots.back()
+	die.ranks = [3, 3, 3, 2]; die.mana = 500.0; two.margin = 0.2; die.worn.assign([0])
+	ok("a computer Dieudonné turns on his heel before the second glove", not two._worth_now(0, die.ability(0), foe, 5.0))
+	die.cd[1] = w.t + 9.0
+	ok("but does not wait for it", two._worth_now(0, die.ability(0), foe, 5.0))
+	w.dispose()
 
 ## What only one hero's body does really happens: once an early way out in the rig left six of them without it, and no still picture showed it.
 func _touches() -> void:

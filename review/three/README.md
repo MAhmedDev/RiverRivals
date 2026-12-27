@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Rosaria**: from the match camera before and after, from another side, from the front
+
+![Rosaria](rosaria.jpg)
+
 **The quay of the canal**: top row before and after, below at the Mountain's island and by night
 
 ![Quay](quay.jpg)

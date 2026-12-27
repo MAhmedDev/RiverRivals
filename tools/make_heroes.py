@@ -263,7 +263,7 @@ def rosaria():
     s = Sculpt(height=1.78, shoulder=.180, hip=.100, arm=.92, leg=.94, spread=42, head=1.05); J = s.joints; H = J["hips"]; n = J["neck"]
     m = basics(s, (.70, .47, .35), (.95, .92, .86), (.16, .12, .12), (.20, .10, .07), lips=(.64, .22, .22), iris=(.32, .19, .08), brows=(.12, .06, .045), lash=True, arch=.9, nose=.95, jaw=.96, eye=1.14, smile=1.5, kind="button", wide=1.05, long=.94, chin=.88, cheek=1.25, gap=1.04, lid=(1.02, 3, 0), skew=.35, mouth=1.42, left="easy", hand=dict(slim=.90))
     s.ball(s.touch(m["skin"], s.fc + V(.16, -.047, .044) * s.fk, (-1, 0, 0)), .0036 * s.fk, s.mat((.16, .07, .05), SKIN, rough=.6), "head", .001)      # a beauty mark, or coffee
-    br, ap, hr, gd, st, em, wd, blk, coffee, cup, red = s.mat((.36, .17, .09), CLOTH), s.mat((.55, .30, .15), CLOTH), s.mat((.12, .055, .035), HAIR), s.mat(BRASS, METAL), s.mat((.78, .78, .80), METAL, rough=.20), s.mat((1.0, .52, .14), GLOW, glow=4.5), s.mat((.42, .26, .14), WOOD), s.mat(INK, LEATHER, rough=.3), s.mat((.20, .09, .04), LEATHER, rough=.15), s.mat((.96, .95, .92), LEATHER, rough=.18), s.mat(TOMATO, CLOTH)
+    br, ap, hr, gd, st, em, wd, blk, coffee, cup, red = s.mat((.060, .265, .320), CLOTH), s.mat((.55, .30, .15), CLOTH), s.mat((.165, .070, .040), HAIR), s.mat(BRASS, METAL), s.mat((.95, .95, .96), METAL, rough=.42), s.mat((1.0, .52, .14), GLOW, glow=4.5), s.mat((.42, .26, .14), WOOD), s.mat(INK, LEATHER, rough=.3), s.mat((.20, .09, .04), LEATHER, rough=.15), s.mat((.96, .95, .92), LEATHER, rough=.18), s.mat(TOMATO, CLOTH)
     s.torso(m["top"], chest=(.115, .158, .160), waist=(.096, .116, .122), hips=(.112, .10, .140)); s.arms(m["top"], r=(.074, .062, .058, .046)); c = J["head"] + V(.012, .112, 0) * 1.03
     s.ball(J["spine"] + V(.002, .04, 0), V(.110, .150, .134), br, "spine", .04); s.ball(J["chest"] + V(.004, -.04, 0), V(.122, .120, .160), br, "chest", .04); s.sheet(J["chest"] * V(0, 1, 0), [(-.10, .010), (.02, .030), (.075, .050)], m["top"], "chest", br, off=.006); [s.ball(J["spine"] + V(.112 - .003 * i, .19 - i * .058, 0), .010, gd, "spine", .002) for i in range(3)]
     s.lathe(H + V(0, -.40, 0), [(0, .215), (.20, .188), (.40, .150), (.47, .138)], m["pants"], "hips", thick=.012, folds=8, amp=.012, open_front=.0, bone2=["skirt_f"]); apron(s, H + V(0, -.50, 0), [(0, .285), (.25, .248), (.50, .180), (.56, .156)], ap, wide=1.30, folds=6, amp=.018, squash=(.93, 1.0)); belt(s, ap, None, y=.06, r=.156, sq=(.93, 1.0)); s.slab(H + V(.215, -.16, .02), V(.010, .050, .075), br, "skirt_f", R=rot(Z, 9), bevel=.008); [s.limb(H + V(.225, -.13, .02 + z), H + V(.222, -.06, .02 + z * 1.3), .009, .013, st, "skirt_f") for z in (-.03, .02)]
@@ -271,7 +271,7 @@ def rosaria():
     for q, z in SIDES: e, w = J["fore_" + q], J["hand_" + q]; s.ring(e + (w - e) * .30, .062, .018, m["top"], "fore_" + q, .015, R=rot(X, -42 * z)); s.limb(e + (w - e) * .40, w, .042, .034, m["skin"], "fore_" + q, .02); s.ring(J["arm_" + q] + (e - J["arm_" + q]) * .50, .070, .009, br, "arm_" + q, R=rot(X, -42 * z))
     s.ball(n + V(.080, -.030, 0), V(.022, .020, .020), red, "chest", .005); [s.ball(n + V(.080, -.030, .044 * z), V(.018, .030, .036), red, "chest", .008, rot(X, 12 * z)) for z in (1, -1)]
     # satin edges on the waistcoat, the bar towel over one shoulder, a cup sewn on the apron
-    dk, tw = s.mat((.17, .07, .04), CLOTH, rough=.35), s.mat((.97, .95, .90), CLOTH); C = J["chest"]
+    dk, tw = s.mat((.018, .085, .110), CLOTH, rough=.35), s.mat((.97, .95, .90), CLOTH); C = J["chest"]
     [s.sheet(C * V(0, 1, 0) + V(0, 0, .098 * z), [(-.10, .070), (.03, .052), (.10, .036), (.165, .030)], br, "chest", m["top"], off=.012, back=bk) for z in (1, -1) for bk in (False, True)]          # the waistcoat goes up over the shoulders
     def front(y, z):                                    # whichever is on top there, waistcoat or blouse
         P = []
@@ -294,6 +294,10 @@ def rosaria():
     # hair up, held by a coffee spoon
     s.ball(c + V(-.034, .042, 0), V(.118, .112, .106), hr, "head", .03); s.limb(c + V(.075, .092, .045), c + V(-.02, .125, -.05), .036, .040, hr, "head", .03); s.ball(c + V(-.110, .150, 0), V(.082, .076, .082), hr, "hair", .016); [s.ball(c + V(-.110 + .055 * np.cos(a), .150 + .055 * np.sin(a), .045 * np.cos(2 * a)), V(.040, .040, .040), hr, "hair", .012) for a in np.linspace(0, 6.28, 7)[:-1]]; s.limb(c + V(-.20, .23, .09), c + V(-.02, .08, -.09), .0075, .0075, gd, "hair"); s.ball(c + V(-.215, .243, .100), V(.026, .032, .018), gd, "hair")
     s.lock([c + V(.090, .086, .020), c + V(.112, .060, .054), c + V(.088, .020, .092), c + V(.066, -.022, .108), c + V(.078, -.046, .112)], .017, hr, "head", turns=1.6)          # the one curl that never stays up
+    # the paper cap of the bar, folded lengthwise, a band in the colour of the apron: from above it is the first thing one sees of her
+    pap, tilt = s.mat((.97, .95, .90), CLOTH, rough=.8), rot(Z, 9) @ rot(X, 6); K = c + V(.016, .124, 0)
+    s.lathe(K, [(0, .108), (.030, .114), (.082, .110)], pap, "head", .004, R=tilt, squash=(1.06, .80)); s.lathe(K, [(.004, .112), (.027, .117)], ap, "head", .002, R=tilt, squash=(1.06, .80))
+    for z in (1, -1): s.limb(K + tilt @ V(.098, .082, .012 * z), K + tilt @ V(-.098, .082, .012 * z), .030, .030, pap, "head", .010, flat=(1, .9, .8)); s.limb(K + tilt @ V(.085, .074, .056 * z), K + tilt @ V(-.085, .074, .056 * z), .024, .024, pap, "head", .010)
     for z in (1, -1): s.ring(c + V(-.004, -.062, .100 * z), .015, .0042, gd, "head", R=rot(X, 90))
     # cups on the hip, tray under them
     for i in range(3): p = H + V(.02, -.10 + i * .052, -.200); s.lathe(p, [(-.026, .028), (.026, .046)], cup, "hips"); s.lathe(p, [(.018, .036), (.0275, .038)], coffee, "hips")

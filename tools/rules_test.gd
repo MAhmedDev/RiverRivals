@@ -55,6 +55,7 @@ func _init() -> void:
 	_taxi()
 	_wells()
 	_flocks()
+	_arrival()
 	_watch()
 	_wade()
 	_hunt()
@@ -360,6 +361,58 @@ func _wells() -> void:
 	for i in 90: w.step()
 	ok("and then the pair rests", not h.below and w.wells[0].ready > w.t)
 	w.dispose()
+
+## Whoever comes out of the alleys strikes when they are there, and those who hold the street notice: a computer player who comes, and a person too.
+func _arrival() -> void:
+	var struck := 0
+	var said := ""
+	for key: String in ["gennaro", "ciuccio", "nunzia", "carmela"]:
+		var w := World.new(5, GameMap.new("naples"))
+		w.brains.append(TeamBrain.new(w, 0))
+		w.brains.append(TeamBrain.new(w, 1))
+		var pro := w.add_hero(key, 0)
+		var foe := w.add_hero("totonno", 1)
+		pro.role = "alleys"
+		var bot: Bot = w.brains[0].add_bot(pro, "master")
+		for h in [pro, foe]:
+			h.level = 6
+			w.recalc(h)
+			h.hp = h.max_hp
+		foe.pos = w.map.lane_point(1, w.map.lane_len[1] * 0.5)
+		foe.prev = foe.pos
+		pro.pos = w.map.settle(foe.pos + Vector2(0, 3.0))
+		pro.prev = pro.pos
+		bot.gank = {"target": foe, "score": 0.68, "until": w.t + 20.0}
+		var from := w.t
+		while w.t < from + 2.0 and foe.hp >= foe.max_hp: w.step()
+		struck += int(foe.hp < foe.max_hp)
+		said += "%s %.1f s  " % [key, w.t - from]
+	ok("whoever has arrived strikes instead of walking along", struck == 4, said)
+	var w := World.new(5, GameMap.new("naples"))
+	w.brains.append(TeamBrain.new(w, 0))
+	w.brains.append(TeamBrain.new(w, 1))
+	var me := w.add_hero("ciuccio", 0)
+	var friend := w.add_hero("pasquale", 0)
+	var foe := w.add_hero("totonno", 1)
+	me.role = "alleys"
+	me.is_player = true
+	var bot: Bot = w.brains[0].add_bot(friend, "master")
+	for h in w.heroes:
+		h.level = 6
+		w.recalc(h)
+		h.hp = h.max_hp
+	foe.pos = w.map.lane_point(1, w.map.lane_len[1] * 0.5)
+	friend.pos = foe.pos + Vector2(-8, 0)
+	me.pos = w.map.settle(foe.pos + Vector2(-2, 12))
+	for h in w.heroes: h.prev = h.pos
+	w.cmd_move(me, foe.pos)
+	for i in 24: w.step()
+	var brain: TeamBrain = w.brains[0]
+	ok("a person who comes out of the alleys is noticed", brain.visits.has(foe) and brain.visits[foe].u == me, str(brain.visits.size()))
+	ok("and the one in the street knows whom to go for", bot._help_for(foe).get("on") == foe)
+	w.cmd_move(me, w.map.settle(foe.pos + Vector2(-2, 18)))
+	for i in 60: w.step()
+	ok("a person who turns round is no longer expected", not brain.visits.has(foe) or brain.visits[foe].u != me)
 
 ## Birds in the alleys: whoever walks through them is given away, not who it is, and one can go round.
 func _flocks() -> void:

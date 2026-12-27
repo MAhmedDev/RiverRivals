@@ -40,7 +40,8 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 	var by_hero := {}
 	var log_at := 60.0
 	var casts := 0
-	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0, "called_out": 0, "went_round": 0, "flock": 0, "flock_told": 0, "flock_gank": 0, "gank_walks": 0}
+	var open := []             # visits out of the alleys that have arrived: {b, f, t, two}
+	var stat := {"siren": [0, 0], "mountain": [0, 0], "cafe": [0, 0], "tower_deaths": 0, "recalls": 0, "coffee": 0, "bonk": 0, "lotto": [0, 0], "numbers": {}, "lotto_gone": 0, "order": [0, 0], "order_box": 0, "order_lost": 0, "order_gone": 0, "food": {}, "food_lost": 0, "pizza": [0, 0], "coat": [0, 0], "coat_n": 0, "coat_brick": 0, "brick": 0, "coat_role": {}, "well": {}, "well_kill": 0, "well_death": 0, "called_out": 0, "went_round": 0, "flock": 0, "flock_told": 0, "flock_gank": 0, "visit": [0, 0], "visit_kill": [0, 0], "visit_loss": [0, 0], "visit_two": [0, 0]}
 	var up := {}                       # who came out of a well, and when
 	while world.winner < 0 and world.t < max_t:
 		world.step()
@@ -87,6 +88,11 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 				"well_out": up[e.u] = world.t
 				"bonk": stat.bonk += 1 if e.u.kind == Unit.Kind.HERO else 0
 				"kill":
+					for v: Dictionary in open:
+						if v.f == e.v and not v.has("done"):
+							stat.visit_kill[v.b.me.team] += 1
+							v.done = true
+						stat.visit_loss[v.b.me.team] += int(v.b.me == e.v)
 					if e.v.kind == Unit.Kind.HERO:      # within 15 seconds of coming up
 						stat.well_kill += int(e.by != null and world.t - up.get(e.by, -99.0) < 15.0 or e.assists.any(func(h: Unit) -> bool: return world.t - up.get(h, -99.0) < 15.0))
 						stat.well_death += int(world.t - up.get(e.v, -99.0) < 15.0)
@@ -101,6 +107,17 @@ static func play(map: GameMap, seed_value: int, levels: Array, max_t: float, ver
 					if verbose > 1:
 						print("%5.1fm  [%s] %s: %s" % [world.t / 60.0, Game.TEAM[e.team], e.u.name if e.u else "", e.text])
 		world.events.clear()
+		if world.tick % 3 == 0:
+			open = open.filter(func(v: Dictionary) -> bool: return world.t - v.t < 10.0)
+			for b in world.brains:
+				for bot: Bot in b.bots:
+					if bot.going != null and world.t - bot.going_at < 0.3 and bot.going.alive and bot.me.pos.distance_to(bot.going.pos) < 8.0 and not open.any(func(v: Dictionary) -> bool: return v.b == bot):
+						open.append({"b": bot, "f": bot.going, "t": world.t, "two": false})
+						stat.visit[b.team] += 1
+			for v: Dictionary in open:                 # does somebody else of theirs go for the same rival within three seconds?
+				if not v.two and world.t - v.t < 3.0 and world.brains[v.b.me.team].bots.any(func(o: Bot) -> bool: return o != v.b and o.me.alive and o.mode == "fight" and o.me.pos.distance_to(v.f.pos) < 11.0):
+					v.two = true
+					stat.visit_two[v.b.me.team] += 1
 		if world.tick % 30 == 0:
 			for b in world.brains:
 				for bot: Bot in b.bots:

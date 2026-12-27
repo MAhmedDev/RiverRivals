@@ -13,6 +13,7 @@ const DEFAULTS := {
 	"recall_gold": 1150.0,  # gold in pocket that makes a trip home worthwhile
 	"threat_care": 0.55,    # how much unseen enemies limit forward positioning
 	"dive_care": 0.55,      # reluctance to fight under enemy towers
+	"together": 1.0,        # whoever holds a street goes in with the one who comes out of the alleys; 0 as if they had not noticed
 	"group_time": 780.0,    # when laning gives way to grouping
 }
 
@@ -134,6 +135,34 @@ func _birds() -> void:
 		if who:
 			seen[who.id] = {"pos": f.pos, "t": f.up, "hp": last_hp(who)}
 
+## Who of us is on the way to which rival, and how long until they are upon them: rival -> {u, eta, t}. A person is not asked, one looks where they walk.
+var visits := {}
+func _visits() -> void:
+	if w.together <= 0.0:
+		return
+	var t := world.t
+	for f: Unit in visits.keys():
+		if t - visits[f].t > 1.2 or not visits[f].u.alive or not f.alive:
+			visits.erase(f)
+	for b in bots:
+		if b.me.alive and b.going != null and t - b.going_at < 0.8:
+			_visit(b.me, b.going)
+	for u in world.heroes:
+		if u.team != team or not u.is_player or not u.alive or u.hp_frac() < 0.4 or u.vel.length() < 1.0 or not (world._off_the_street(u.pos) or u.role == "alleys"):
+			continue
+		var to: Unit = null
+		for f in world.heroes:
+			if f.team != team and f.alive and world.sees(team, f) and f.pos.distance_to(u.pos) < 22.0 and u.vel.normalized().dot((f.pos - u.pos).normalized()) > 0.7:
+				if to == null or f.pos.distance_to(u.pos) < to.pos.distance_to(u.pos):
+					to = f
+		if to != null:
+			_visit(u, to)
+
+func _visit(u: Unit, f: Unit) -> void:
+	var eta := maxf(0.0, world.trip(u, last_pos(f)) - maxf(5.0, u.atk_range) / maxf(1.0, u.ms_now))
+	if not visits.has(f) or visits[f].u == u or visits[f].eta > eta:
+		visits[f] = {"u": u, "eta": eta, "t": world.t}
+
 func _observe() -> void:
 	var t := world.t
 	for h in world.heroes:
@@ -154,6 +183,7 @@ func _observe() -> void:
 				seen[who.id] = {"pos": p.pos, "t": p.born, "hp": seen[who.id].hp if seen.has(who.id) else who.max_hp}
 				break
 	_birds()
+	_visits()
 	for i in world.camps.size():
 		var c := world.camps[i]
 		for h in world.heroes:

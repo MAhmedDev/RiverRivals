@@ -39,6 +39,8 @@ var larder := Vector2.ZERO    # under which balcony something is waiting for us
 var cup := -1                  # the bar we are off to for a coffee
 var gank: Dictionary = {}
 var next_gank_check := 0.0
+var going: Unit = null                  # to whom we are on the way out of the alleys, and when that was last true
+var going_at := -9.0
 var went_round := 0                    # visits by another way because of a grandmother
 var corners := PackedVector2Array()    # that way, as far as it still lies ahead
 var corners_for: Unit = null
@@ -205,6 +207,9 @@ func _decide() -> void:
 	var near := INF
 	for f in foes:
 		near = minf(near, f.pos.distance_to(me.pos))
+	var help := _help_for(target)
+	if not help.is_empty():
+		target = help.on
 	# --- fight
 	if target:
 		var d := target.pos.distance_to(me.pos)
@@ -221,6 +226,8 @@ func _decide() -> void:
 			s -= w.dive_care * (1.0 - clampf((shots - 2.0) / 5.0, 0.0, 0.8)) * (1.0 - kill * 0.7)
 		if job.type == "boss" or job.get("group", false):
 			s += 0.10
+		if not help.is_empty() and help.eta <= TOGETHER:      # now, both at once. (To hold back until then was tried: fewer visits ended well)
+			s += 0.25
 		scores["fight"] = s
 	# --- retreat
 	var risk: float = brain.threat(me.pos, 2.5)
@@ -322,6 +329,23 @@ func _forwardness() -> float:
 	var x := me.pos.x if me.team == 0 else GameMap.W - me.pos.x
 	return clampf((x - 40.0) / 50.0, 0.0, 1.0)
 
+const TOGETHER := 1.3              # seconds before a friend steps out of the alley that we go in
+
+## Somebody of ours is on the way to a rival near us: {on, eta}. Beginners do not look.
+func _help_for(target: Unit) -> Dictionary:
+	if tech < 0.3 or me.hp_frac() < 0.35 or going != null and world.t - going_at < 0.8:
+		return {}
+	var on: Unit = null
+	for f: Unit in brain.visits:
+		var v: Dictionary = brain.visits[f]
+		if v.u == me or not f.alive or not world.sees(me.team, f) or f.pos.distance_to(me.pos) > 12.0 or v.u.pos.distance_to(f.pos) > 30.0:
+			continue
+		if on == null or f == target or v.eta < brain.visits[on].eta and on != target:
+			on = f
+	if on == null:
+		return {}
+	return {"on": on, "eta": brain.visits[on].eta}
+
 func _pick_target() -> Unit:
 	var best: Unit = null
 	var bs := -INF
@@ -339,6 +363,10 @@ func _pick_target() -> Unit:
 			s -= 0.35
 		if f.stunned(world.t) or f.rooted(world.t):
 			s += 0.4
+		if f == going and world.t - going_at < 3.0:       # the one we came for
+			s += 0.35
+		elif brain.visits.has(f) and tech >= 0.3:
+			s += 0.35
 		if d <= world.attack_reach(me, f):
 			s += 0.45
 		if _enemy_tower_at(f.pos):
@@ -1495,6 +1523,8 @@ func _do_gank() -> void:
 		_do_job()
 		return
 	var f: Unit = gank.target
+	going = f
+	going_at = world.t
 	var p := brain.last_pos(f)
 	# Approach from behind them so the way home is cut off.
 	var home: Vector2 = world.map.fountain[f.team]
@@ -1502,6 +1532,10 @@ func _do_gank() -> void:
 	if _enemy_tower_at(cut, 0.5) or me.pos.distance_to(p) < 9.0:
 		cut = p
 	if _lies_in_wait(p, f):
+		return
+	if world.sees(me.team, f) and me.pos.distance_to(f.pos) < maxf(6.5, me.atk_range + 2.0):
+		mode = "fight"                                # we are there. To walk along beside them is not a visit
+		_fight()
 		return
 	if world.t >= look_at or corners_for != f:         # they walk on, and baskets are taken: look again
 		look_at = world.t + 1.5

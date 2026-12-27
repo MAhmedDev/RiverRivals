@@ -241,6 +241,8 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The alleys have an edge** (`alley_edges.jpg`): slabs of lava stone along the houses, left before, right after.
+
 **Hats pushed back** (`hats_back.jpg`): Gennaro and Gaetano from above, top before, bottom after.
 
 **Off they go** (`off_they_go.jpg`): how the cat, the gull, the crab, Parthenope and the Mountain leave when they are beaten.

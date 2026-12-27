@@ -300,6 +300,23 @@ void fragment() {
 #else
 	// Naples: blocks of lava stone, all of one width whichever way the wall runs, worn round and pale along the outer edge
 	vec3 rim = vec3(0.262, 0.236, 0.196) * (0.75 + 0.5 * mid.r); vec2 kpx = fwidth(p); kerb_ = 0.0;
+	if (land > -1.7 && land < 0.45 && wp.y > -0.03) {
+		// Along the houses: a course of long slabs of lava stone, then a row of small ones, and only then the fans
+		vec2 u_ = (p + margin) / area; vec2 du = vec2(0.5, 0.0) / area.x; vec2 dv = vec2(0.0, 0.5) / area.y;
+		vec2 gr_ = vec2(textureLod(plan, u_ + du, 0.0).b - textureLod(plan, u_ - du, 0.0).b, textureLod(plan, u_ + dv, 0.0).b - textureLod(plan, u_ - dv, 0.0).b);
+		float out_ = 0.36 - land; float px = kpx.x + kpx.y; float aa = px * 0.6 + 0.004; float along = abs(gr_.x) > abs(gr_.y) ? p.y : p.x + 40.0;
+		float bl = along / 1.72; float id = floor(bl); float two = step(0.52, out_); bl += two * 0.5; id = floor(bl);
+		float cut = max(smoothstep(0.020 + px, 0.008, 0.86 - abs(fract(bl) - 0.5) * 1.72), smoothstep(0.018 + aa, 0.006, abs(out_ - 0.52)));
+		float one = hash(vec2(id, 11.0 + two)); float skin = dot(IN(texture(slab_a, p / 3.4).rgb), vec3(0.3, 0.55, 0.15));
+		vec3 slab_ = vec3(0.168, 0.164, 0.166) * (0.66 + 0.56 * one) * (0.62 + 3.2 * skin) * (0.82 + 0.36 * mid.r); slab_ = mix(slab_, slab_ * vec3(1.18, 1.0, 0.82), step(0.72, one));
+		float sb = along / 0.27; float sone = hash(vec2(floor(sb), 3.0)); float soft = smoothstep(0.75, 0.25, px / 0.27); float sj = smoothstep(0.38, 0.48, abs(fract(sb) - 0.5)) * soft;
+		vec3 small_ = vec3(0.262, 0.230, 0.180) * (0.74 + 0.46 * mix(0.5, sone, soft)) * (0.80 + 0.4 * mid.g);
+		float row_ = smoothstep(1.02 - aa, 1.02 + aa, out_); vec3 course = mix(slab_, small_, row_);
+		course = mix(course, vec3(0.056, 0.049, 0.041), max(mix(cut, sj, row_), smoothstep(0.030 + aa, 0.010, min(abs(out_ - 1.02), abs(out_ - 1.27)))) * 0.75);
+		float gone = smoothstep(0.665, 0.675, big.b * 0.45 + mid.b * 0.55);      // here and there it was dug up for a pipe, and the fans laid across
+		float lies = smoothstep(1.28 + aa, 1.28 - aa, out_) * (1.0 - gone) * smoothstep(-0.03, 0.02, wp.y) * inside;
+		ca = mix(ca, course, lies);
+	}
 	if (land > -0.2 && land < 1.6) {
 		vec2 u_ = (p + margin) / area; vec2 du = vec2(0.5, 0.0) / area.x; vec2 dv = vec2(0.0, 0.5) / area.y;
 		vec2 gr_ = vec2(textureLod(plan, u_ + du, 0.0).b - textureLod(plan, u_ - du, 0.0).b, textureLod(plan, u_ + dv, 0.0).b - textureLod(plan, u_ - dv, 0.0).b);

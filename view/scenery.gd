@@ -303,11 +303,55 @@ func _round(dist: PackedFloat32Array, gw: int, gh: int) -> void:
 	for i in gw * gh:
 		dist[i] = maxf(dist[i], 0.26) if shut[i] > 0.0 else minf(dist[i], 0.48)
 
+## The distance to the houses flattens out half a metre into the street. The slabs along them need it further: up to 2.6 m, there and back once over the city.
+func _out_into_the_street(px: PackedFloat32Array) -> void:
+	var a := 1.0 / RES
+	var x0 := int(MARGIN * RES)
+	var x1 := int((MARGIN + GameMap.W) * RES)
+	var y0 := int(MARGIN * RES)
+	var y1 := int((MARGIN + GameMap.H) * RES)
+	var far := PackedFloat32Array()
+	far.resize(hw * hh)
+	far.fill(-2.6)
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			var v := wall_dist[y * hw + x]
+			if v > -0.22:
+				far[y * hw + x] = v
+	var before: Array = [[-1, a], [-hw, a], [-hw - 1, a * 1.414], [-hw + 1, a * 1.414], [-hw - 2, a * 2.236], [-hw + 2, a * 2.236], [-hw * 2 - 1, a * 2.236], [-hw * 2 + 1, a * 2.236]]
+	for way: int in [1, -1]:
+		var steps := PackedInt32Array()
+		var costs := PackedFloat32Array()
+		for b: Array in before:
+			steps.append(b[0] * way)
+			costs.append(b[1])
+		for yy in y1 - y0:
+			var y := y0 + yy if way == 1 else y1 - 1 - yy
+			for xx in x1 - x0:
+				var i := y * hw + (x0 + xx if way == 1 else x1 - 1 - xx)
+				var v := far[i]
+				if v > -0.22: continue
+				for k in 8:
+					v = maxf(v, far[i + steps[k]] - costs[k])
+				far[i] = v
+	for pass_ in 3:            # the house line wobbles a little, a row of stones laid by hand does not
+		var was := far.duplicate()
+		for y in range(y0 + 1, y1 - 1):
+			for x in range(x0 + 1, x1 - 1):
+				var i := y * hw + x
+				if was[i] < -0.35 and was[i] > -2.5:
+					far[i] = (was[i] * 2.0 + was[i - 1] + was[i + 1] + was[i - hw] + was[i + hw] + (was[i - hw - 1] + was[i - hw + 1] + was[i + hw - 1] + was[i + hw + 1]) * 0.7) / 8.8
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			px[(y * hw + x) * 4 + 2] = far[y * hw + x]
+
 func _plan() -> ImageTexture:
 	var px := PackedFloat32Array()
 	px.resize(hw * hh * 4)
 	for i in hw * hh:
 		px[i * 4 + 2] = wall_dist[i]
+	if map.town == "naples":
+		_out_into_the_street(px)
 	var near := PackedFloat32Array()
 	near.resize(hw * hh)
 	near.fill(5.2)

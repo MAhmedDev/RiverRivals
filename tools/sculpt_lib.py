@@ -54,8 +54,9 @@ class Sculpt:
         def fn(p):
             q = (p - c) @ M; l = np.hypot(q[:, 0] / squash[0], q[:, 2] / squash[1]) - R1; return np.hypot(l * min(squash), q[:, 1]) - r
         s.add(fn, c - e, c + e, m, bone, k, cut)
-    def lathe(s, base, prof, m, bone, k=.01, R=None, thick=None, folds=0, amp=0.0, squash=(1, 1), open_front=0.0, bone2=None, seed=0.0):
-        """Spin a profile [(height, radius), ...] around an axis. thick makes it a hollow shell; folds adds pleats that deepen toward the hem."""
+    def lathe(s, base, prof, m, bone, k=.01, R=None, thick=None, folds=0, amp=0.0, squash=(1, 1), open_front=0.0, bone2=None, seed=0.0, close=0.0):
+        """Spin a profile [(height, radius), ...] around an axis. thick makes it a hollow shell; folds adds pleats that deepen toward the hem.
+        open_front leaves a gap that wide (radians to each side); close ends the cloth that far round, so that only its front edges are left."""
         base = np.array(base, float); M = np.eye(3) if R is None else R; y = np.array([q[0] for q in prof], float); r = np.array([q[1] for q in prof], float)
         mr = r.max() + amp + .03; c = base + M @ V(0, (y.min() + y.max()) / 2, 0); e = np.abs(M) @ V(mr * squash[0], (y.max() - y.min()) / 2 + .03, mr * squash[1])
         yo = np.argsort(y); ys, rs = y[yo], r[yo]; span = max(1e-6, ys[-1] - ys[0]); slope = np.gradient(rs, ys) if len(ys) > 1 else np.zeros(1); cosn = 1 / np.sqrt(1 + np.median(np.abs(slope)) ** 2)
@@ -65,6 +66,7 @@ class Sculpt:
             d = (l - rr) * cosn * min(squash)
             if thick: d = np.abs(d) - thick
             d = np.maximum(d, np.maximum(ys[0] - h, h - ys[-1]))
+            if close: d = np.maximum(d, (np.abs(t) - close) * np.maximum(l, .05))
             return np.maximum(d, (open_front - np.abs(t)) * np.maximum(l, .05)) if open_front else d
         s.add(fn, c - e, c + e, m, bone, k, False, bone2, (base + M @ V(0, y.max(), 0), base + M @ V(0, y.min(), 0)))
     def sheet(s, base, prof, m, bone, over, off=.014, thick=.010, k=.008, back=False):

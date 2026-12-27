@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Pasquale**: before (left) and after (right), by day, by night and near
+
+![Pasquale](pasquale.jpg)
+
 **The gull and the crab of the alleys**: before and after from the match camera, near, and at night (the gull asleep)
 
 ![Gull and crab](gull_crab.jpg)

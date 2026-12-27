@@ -148,7 +148,10 @@ void fragment() {
 #ifdef TOWN_IQUITOS
 	OUT_BOTH(mix(vec3(1.55, 1.20, 0.92), vec3(0.45, 0.50, 0.75), dusk))      // the low sun is warm, the moon is not
 #elif defined(TOWN_KINSHASA)
-	OUT_BOTH(mix(vec3(1.25, 0.78, 0.50), vec3(0.36, 0.34, 0.42), dusk))
+	OUT_BOTH(mix(vec3(1.10, 0.52, 0.22), vec3(0.36, 0.34, 0.42), dusk))
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	EMISSION += vec3(0.020, 0.036, 0.046) * (1.0 - dusk) * lit;      // measured: by day it came out a little browner here than on a computer
+#endif
 #else
 	OUT_ALBEDO OUT_EMISSION
 #endif

@@ -47,7 +47,7 @@ vec3 drift(vec3 home, vec4 data) {
 #endif
 		for (int i = 0; i < 3; i++) { float y = spans[i]; show *= smoothstep(6.4, 8.2, abs(p.y - y)); }      // not under the bridges, on their steps or where the taxis lie
 #endif
-		show *= smoothstep(0.0, 1.5, clock - data.x);
+		if (data.x > 0.0) show *= smoothstep(0.0, 1.5, clock - data.x);      // the ones set down at 0:00 have always been there
 	} else { p += vec2(sin(sway * 0.7), cos(sway * 0.5)) * 0.5; }
 	for (int i = 0; i < 10; i++) { vec2 d = p - walkers[i].xy; float l = length(d); p += d / max(l, 0.05) * smoothstep(1.5, 0.2, l) * 0.9 * walkers[i].z; }      // people wading through push them aside
 #if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)

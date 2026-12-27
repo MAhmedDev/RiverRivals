@@ -241,6 +241,8 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Candles round the Mountain's island** (`isle_candles.jpg`): top left before; then after, by night, closer, and at dusk.
+
 **The middle bridge** (`lemon_bridge.jpg`): top left before; then after, by day, with ten heroes on it, and by night.
 
 **The seafront** (`seafront_tiles.jpg`): top left before; the others after, by day and by night.

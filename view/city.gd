@@ -148,6 +148,7 @@ func _lay(s: Scenery) -> void:
 	_street()
 	if town == "naples":
 		_lairs()
+		_lumini()
 	_festoons()
 	small = false
 	_washing_lines()
@@ -1291,6 +1292,23 @@ func _festoons() -> void:
 				overhead = false
 				lamps.append([p, 5.0, 0.55])
 				festoons.append(p)
+
+## Candles in jars on the lava columns round the Mountain's island: the neighbours put them there, so that nobody treads on him in the dark.
+func _lumini() -> void:
+	var wax := Color(0.93, 0.88, 0.76)
+	var glass := [Color(0.98, 0.66, 0.26), Color(0.95, 0.80, 0.50), Color(0.62, 0.78, 0.52)]
+	var n := 0
+	for turn: float in [0.35, 1.25, 2.35, 3.30, 4.15, 5.35]:
+		var way := Vector2.from_angle(turn)
+		for j: Vector3 in [Vector3(5.32, 0.0, 1.0), Vector3(5.50, 0.36, 0.8), Vector3(5.12, -0.34, 0.7)]:      # how far out, how far along, how big
+			n += 1
+			if n % 5 == 0: continue
+			var p: Vector2 = scn.map.mountain_pit + way * j.x + way.orthogonal() * j.y
+			var y := Basalt.slope(j.x) + 0.13
+			_turned(p, y - 0.12, [[0.0, 0.11 * j.z], [0.16 * j.z + 0.12, 0.125 * j.z]], 8, wax)
+			_turned(p, y + 0.16 * j.z, [[0.0, 0.125 * j.z], [0.16 * j.z, 0.13 * j.z], [0.22 * j.z, 0.10 * j.z], [0.22 * j.z, 0.0]], 8, glass[n % 3], GLOW)
+			halos.append([Vector3(p.x, y + 0.36 * j.z, p.y), Color(1.0, 0.52, 0.18), 0.62 * j.z, 0.7])
+		lamps.append([scn.map.mountain_pit + way * 4.75, 2.9, 0.55])
 
 ## The star of Bethlehem in light bulbs, on the pole at the far side of the street, leaning back to be seen from above.
 func _comet(top: Vector3, way: float) -> void:

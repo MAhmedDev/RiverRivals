@@ -13,7 +13,7 @@ var hw := 0
 var hh := 0
 var height := PackedFloat32Array()
 var wall_dist := PackedFloat32Array()
-var deep := PackedFloat32Array()         # the same by whole cells, in Naples only: the houses stand by it
+var deep := PackedFloat32Array()         # the same by whole cells: the houses stand by it
 var shore := PackedFloat32Array()      # how much of what is around is water: 0.47 is the edge of a quay
 var plant_mats: Array[ShaderMaterial] = []
 var leaves: GeometryInstance3D        # GPUParticles3D, and in a browser Drift
@@ -190,12 +190,10 @@ func _sculpt() -> void:
 			dist[y * gw + x] = Vector2(x - MARGIN - n % GameMap.W, y - MARGIN - n / GameMap.W).length()
 			if x - MARGIN == cx and y - MARGIN == cy:
 				wet[y * gw + x] = map.water[i]
-	var cells := dist
-	if naples:
-		cells = dist.duplicate()
-		_round(dist, gw, gh)
-		deep.resize(hw * hh)
-	for pass_ in (6 if naples else 2):          # a quay runs smoothly, a riverbank does not
+	var cells := dist.duplicate()
+	_round(dist, gw, gh)
+	deep.resize(hw * hh)
+	for pass_ in (6 if naples else 4):          # a quay runs smoothly, a riverbank does not
 		var soft := wet.duplicate()
 		for y in range(1, gh - 1):
 			for x in range(1, gw - 1):
@@ -239,8 +237,7 @@ func _sculpt() -> void:
 			h -= smoothstep(0.47, 0.53 if naples else 0.60, w) * (0.62 + 0.25 * fine.get_noise_2d(wx * 0.7, wy * 0.7))
 			height[y * hw + x] = h
 			wall_dist[y * hw + x] = d
-			if naples:
-				deep[y * hw + x] = _lerp2(cells, gw, gh, fx, fy)
+			deep[y * hw + x] = _lerp2(cells, gw, gh, fx, fy)
 	if naples: _shape(Rect2(70, 0, 20, 10), func(p: Vector2, h: float) -> float:      # the channel below the aqueduct, and the hill behind it
 		var off := absf(p.x - 80.0)
 		if p.y > 6.0:
@@ -376,7 +373,7 @@ func dist_at(p: Vector2) -> float:
 
 ## How far into the block, for whoever builds there.
 func deep_at(p: Vector2) -> float:
-	return _lerp2(wall_dist if deep.is_empty() else deep, hw, hh, (p.x + MARGIN) * RES - 0.5, (p.y + MARGIN) * RES - 0.5)
+	return _lerp2(deep, hw, hh, (p.x + MARGIN) * RES - 0.5, (p.y + MARGIN) * RES - 0.5)
 
 ## Where a unit's feet go: on the ground, over the hump of a bridge and its side walls, or wading knee-deep through the channel.
 func foot_y(p: Vector2) -> float:

@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Clean banks**: Iquitos twice, Kinshasa, before on the left, after on the right
+
+![Banks](banks.jpg)
+
 **Tiled roofs with an age**: before on the left, after on the right
 
 ![Old roofs](old_roofs.jpg)

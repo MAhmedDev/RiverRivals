@@ -18,7 +18,7 @@ func _init() -> void:
 func _house(r: Rect2, low: float) -> void:
 	var c := r.get_center()
 	var least := minf(r.size.x, r.size.y)
-	var deep := scn.dist_at(c)
+	var deep := scn.deep_at(c)
 	if c.y < -9.0 or c.x < -9.0 or c.x > GameMap.W + 9.0 or least < 3.0 and rng.randf() < 0.45 or deep > 6.0 and rng.randf() < 0.5 or rng.randf() < 0.14:
 		_thicket(r, low)
 		return

@@ -258,7 +258,7 @@ void fragment() {
 #ifdef TOWN_IQUITOS
 	brick = mix(vec3(0.062, 0.098, 0.026), vec3(0.110, 0.140, 0.040), fine.g) * (0.55 + 0.85 * grit.g) ; brick = mix(brick, vec3(0.165, 0.098, 0.056), smoothstep(0.56, 0.68, mid.r * 0.6 + fine.b * 0.4) * 0.7);
 #endif
-	ca = mix(ca, brick, yard); cn = mix(cn, vec3(0.5, 0.5, 1.0), yard * 0.7);
+	vec3 bare_ = ca; ca = mix(ca, brick, yard); cn = mix(cn, vec3(0.5, 0.5, 1.0), yard * 0.7);
 	float kerb_ = smoothstep(0.30, 0.36, land) * (1.0 - yard) * inside; 
 #ifdef TOWN_KINSHASA
 	vec3 rim = vec3(0.255, 0.225, 0.185) * (0.66 + 0.5 * mid.r) * (0.85 + 0.3 * grit.g);      // the edge of a concrete drain
@@ -280,7 +280,13 @@ void fragment() {
 	}
 #endif
 #if defined(TOWN_KINSHASA) || defined(TOWN_IQUITOS)
-	ca = mix(ca, rim, kerb_ * 0.85); ca *= 1.0 - 0.35 * smoothstep(0.32, 0.20, land) * smoothstep(0.02, 0.20, land);
+	if (land > -0.4 && land < 1.8) {      // of one width whichever way the bank runs, its edges worn and uneven
+		vec2 u_ = (p + margin) / area; vec2 du = vec2(0.5, 0.0) / area.x; vec2 dv = vec2(0.0, 0.5) / area.y;
+		float len = max(length(vec2(textureLod(plan, u_ + du, 0.0).b - textureLod(plan, u_ - du, 0.0).b, textureLod(plan, u_ + dv, 0.0).b - textureLod(plan, u_ - dv, 0.0).b)), 0.35);
+		float off_ = (land - 0.34) / len + (fine.g - 0.5) * 0.16; float in_ = smoothstep(0.36, 0.48, off_) * inside;
+		ca = mix(bare_, brick, in_); kerb_ = smoothstep(-0.05, 0.05, off_) * (1.0 - in_) * inside;
+		ca = mix(ca, rim, kerb_ * 0.85); ca *= 1.0 - 0.38 * smoothstep(-0.34, -0.03, off_) * smoothstep(0.05, -0.05, off_);
+	}
 #else
 	ca = mix(ca, rim, kerb_ * 0.96); cn = mix(cn, vec3(0.5, 0.5, 1.0), kerb_ * 0.85);
 #endif

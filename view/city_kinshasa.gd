@@ -17,7 +17,7 @@ func _init() -> void:
 func _house(r: Rect2, low: float) -> void:
 	var c := r.get_center()
 	var least := minf(r.size.x, r.size.y)
-	var deep := scn.dist_at(c)
+	var deep := scn.deep_at(c)
 	var far := c.y < -9.0 or c.x < -9.0 or c.x > GameMap.W + 9.0 or c.y > GameMap.H + 9.0
 	if least < 2.6 and rng.randf() < 0.45 or rng.randf() < (0.30 if far or deep > 7.0 else 0.13):
 		_garden(r, low)

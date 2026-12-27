@@ -651,8 +651,7 @@ func _street() -> void:
 			var kept := free[i] == 1
 			if not kept and (d < 0.62 or d > 1.5 or not _allowed(p)):
 				continue
-			if town == "naples":
-				p = _behind_kerb(p)
+			p = _behind_kerb(p)
 			var g: float = ground.call(p)
 			if g < 0.02 or g > 0.7 and p.y > 0.0:
 				continue

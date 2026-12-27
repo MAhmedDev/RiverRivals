@@ -57,6 +57,7 @@ func build(map_: GameMap, quality_: int, mask: Texture2D) -> void:
 	Sculpts.cast_shades()
 	_air()
 	_hour(0.0)
+	if map.town == "naples": Basalt.ring(self, map.mountain_pit)
 
 # ---------------------------------------------------------------- light and sky
 
@@ -264,8 +265,8 @@ func _sculpt() -> void:
 	if naples: _shape(Rect2(70, 20, 20, 20), func(p: Vector2, h: float) -> float:      # the volcano: a round island of black rock, with the channel running past it on both sides
 		var a := (p - map.mountain_pit).angle()
 		var far := p.distance_to(map.mountain_pit)
-		h = lerpf(h, minf(h, -0.58), smoothstep(8.1, 7.5, far + 0.18 * sin(a * 7.0)))
-		return lerpf(h, 0.14, smoothstep(5.5, 5.0, far + 0.14 * sin(a * 5.0) + 0.10 * sin(a * 11.0 + 1.0))))
+		h = lerpf(h, minf(h, -0.70), smoothstep(8.1, 7.5, far + 0.18 * sin(a * 7.0)))
+		return maxf(minf(h, 0.14), Basalt.ground(far)) if far < 6.9 else h)
 	for c: Array in places.clearings:
 		if c[2] < 0.0:
 			continue
@@ -378,6 +379,9 @@ func deep_at(p: Vector2) -> float:
 ## Where a unit's feet go: on the ground, over the hump of a bridge and its side walls, or wading knee-deep through the channel.
 func foot_y(p: Vector2) -> float:
 	var y := clampf(height_at(p), -0.42, 0.32)
+	if map.town == "naples":
+		var far := p.distance_to(map.mountain_pit)
+		if far > Basalt.FROM and far < Basalt.TO: y = clampf(Basalt.slope(far) + 0.06, -0.42, 0.22)      # on the columns
 	for b: Array in map.bridges:
 		var q: Vector2 = p - b[0]
 		var off := absf(q.cross(b[1]))
@@ -407,7 +411,15 @@ func _ground(mask: Texture2D) -> void:
 	sm.set_shader_parameter("well_at", map.fountain[0])
 	var ht := ImageTexture.create_from_image(img)
 	sm.set_shader_parameter("height_tex", ht)
-	RenderingServer.global_shader_parameter_set("ground_tex", ht)
+	if map.town == "naples":        # warnings, rings and rain lie on top of the columns round the Mountain's island, not under them
+		var at := map.mountain_pit
+		for y in range(int((at.y - 7.0 + MARGIN) * RES), int((at.y + 7.0 + MARGIN) * RES) + 1):
+			for x in range(int((at.x - 7.0 + MARGIN) * RES), int((at.x + 7.0 + MARGIN) * RES) + 1):
+				var far := at.distance_to(Vector2((x + 0.5) / RES - MARGIN, (y + 0.5) / RES - MARGIN))
+				if far > 4.0 and far < 6.9: both[(y * hw + x) * 2] = maxf(both[(y * hw + x) * 2], Basalt.over(far))
+		RenderingServer.global_shader_parameter_set("ground_tex", ImageTexture.create_from_image(Image.create_from_data(hw, hh, false, Image.FORMAT_RGF, both.to_byte_array())))
+	else:
+		RenderingServer.global_shader_parameter_set("ground_tex", ht)
 	sm.set_shader_parameter("mask", mask)
 	sm.set_shader_parameter("noise_tex", tex("noise"))
 	sm.set_shader_parameter("plan", _plan())

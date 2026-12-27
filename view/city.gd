@@ -670,6 +670,8 @@ func _street() -> void:
 			var room := 0.0                       # how much of the pavement it takes
 			if town != "naples":
 				room = _furnish(p, g, kept, tall, t, d)
+			elif t < 0.205 and _stands(p, 0.3 if t < 0.045 or kept and t < 0.40 else 0.9 if t < 0.075 else 0.7 if t < 0.11 else 1.1 if t < 0.13 else 0.3) or kept and t < 0.40 and _stands(p, 0.3):
+				pass                              # taken: two stalls used to stand inside one another
 			elif kept and tall and t < 0.30:
 				trees.append([p, "orange" if rng.randf() < 0.75 else "cypress"])
 				room = 0.3
@@ -704,6 +706,10 @@ func _street() -> void:
 				bare.append(p)
 			if room > 0.0:
 				busy.append(Vector3(p.x, p.y, room))
+
+## Is there something else where this wants to stand?
+func _stands(p: Vector2, room: float) -> bool:
+	return busy.any(func(b: Vector3) -> bool: return p.distance_to(Vector2(b.x, b.y)) < (b.z + room) * 0.85)
 
 ## Back onto the pavement, where the kerb runs further in than the cells of the map.
 func _behind_kerb(p: Vector2) -> Vector2:

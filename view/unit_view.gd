@@ -269,6 +269,8 @@ func sync(alpha: float, dt: float, shown: bool) -> void:
 		else:
 			mob.set_instance_shader_parameter("state", Vector4(0, clampf(dying / 1.5, 0.001, 1.0), maxf(0.0, 1.0 - dying * 2.5), 0))
 			visible = visible and dying < 1.5
+			if mob.has_node("Fires"):
+				Creatures.burn(mob.get_node("Fires"), maxf(0.0, 1.0 - dying * 2.5))
 		return
 	if shown and not visible:
 		spot = Vector2.INF
@@ -509,6 +511,8 @@ func _sync_mob(alpha: float, dt: float) -> void:
 			leaps = -9.0
 	swing = minf(1.0, swing + dt * (0.46 / strike_time if swing < 0.46 else 1.3))
 	mob.set_instance_shader_parameter("pose", Vector4(walk, stride, swing, fposmod(unit.id * 0.618, 1.0)))
+	if unit.key == "mountain" and mob.has_node("Fires"):
+		Creatures.lean(mob.get_node("Fires"), Vector4(walk, stride, swing, 0.0), stun)
 	mob.set_instance_shader_parameter("state", Vector4(hurt, 0, 1, 1 if stun else 0))
 	if unit.kind == Unit.Kind.MONSTER and World.NAPS.has(unit.key):
 		var to := 1.0 if idle and world.asleep(unit) else 0.0

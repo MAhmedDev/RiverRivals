@@ -152,7 +152,23 @@ void fragment() {
 			// Joints packed with earth instead of black gaps; some stretches have sunk almost out of sight; two wheel ruts run through it
 			vec3 fill = vec3(0.135, 0.112, 0.086) * (0.75 + 0.5 * mid.g); float rut = exp(-pow((abs(t) - 1.05) * 3.2, 2.0)) * smoothstep(0.35, 0.6, big.g);
 			float sunk = smoothstep(0.50, 0.74, big.b * 0.55 + mid.b * 0.45 + rut * 0.22); float joint = smoothstep(0.52 + sunk * 0.22, 0.20 + sunk * 0.22, ro.b);
-			ra = mix(ra, vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.05, 0.97, 0.88), 0.35); ra = mix(ra, fill, joint * 0.45) * 0.95; { float w = s / 1.35; float k = fract(w); float px = fwidth(w); float far_ = smoothstep(0.6, 0.15, px); ra *= mix(1.0, 0.80 + 0.36 * k, far_); ra *= 1.0 - 0.62 * smoothstep(0.10 + px, 0.0, k) * far_; ra = mix(ra, vec3(0.30, 0.275, 0.235) * (0.75 + 0.5 * mid.g), smoothstep(0.90 - px, 0.90, k) * 0.85 * far_); } ro.r = mix(ro.r, 1.0, joint * 0.55); rn = mix(rn, vec3(0.5, 0.5, 1.0), 0.12 + 0.35 * sunk);
+			ra = mix(ra, vec3(dot(ra, vec3(0.3, 0.55, 0.15))) * vec3(1.05, 0.97, 0.88), 0.35); ra = mix(ra, fill, joint * 0.45) * 0.95; 
+			{	// A stairway: broad low steps, after every six a landing of brick with a band of painted tiles, stone along both sides
+				float w = s / 1.35; float k = fract(w); float px = fwidth(w); float far_ = smoothstep(0.6, 0.15, px); float at = abs(t); float aa = fwidth(t); float id = floor(w); float nth = mod(id, 8.0); float landing = step(2.5, nth) * step(nth, 4.5); float first = landing * step(nth, 3.5); float second = landing - first;
+				vec2 b_ = vec2(t / 0.34, k * 1.35 / 0.17); float bp = max(aa / 0.34, px * 1.35 / 0.17); b_.x += 0.5 * mod(floor(b_.y), 2.0); float soft = smoothstep(0.9, 0.3, bp); vec2 bq = abs(fract(b_) - 0.5); float bj = smoothstep(0.40 - bp * 0.5, 0.49, max(bq.x, bq.y)) * soft;
+				vec3 brick = mix(vec3(0.215, 0.118, 0.078), vec3(0.262, 0.172, 0.112), mix(0.5, hash(floor(b_) + id), soft)) * (0.72 + 0.5 * mid.g); brick = mix(brick, vec3(0.085, 0.070, 0.054), bj * 0.7); ra = mix(ra, brick, landing * 0.90 * step(at, 2.72)); rn = mix(rn, vec3(0.5, 0.5, 1.0), landing * 0.7);
+				// trodden hollow and pale in the middle, where everybody walks
+				float trod = exp(-pow(at * 0.72, 2.0)) * smoothstep(0.25, 0.60, mid.g * 0.6 + big.b * 0.4); ra *= mix(1.0, (0.74 + 0.44 * mix(k, 0.5 * (k + second), landing)) * (0.90 + 0.42 * trod), far_);
+				float side = smoothstep(2.72 - aa, 2.72 + aa, at); vec3 block = vec3(0.330, 0.298, 0.245) * (0.66 + 0.50 * mix(0.5, hash(vec2(id, sign(t))), far_)) * (0.80 + 0.4 * mid.g); ra = mix(ra, block, side * 0.90); ra *= 1.0 - 0.45 * smoothstep(0.35, 0.0, abs(at - 2.60)) * (1.0 - side); ra = mix(ra, vec3(0.055, 0.047, 0.036), smoothstep(0.05, 0.02, abs(at - 2.72)) * 0.7);
+				// the band of tiles: blue on cream, a yellow heart
+				vec2 q = vec2(t / 0.27, (k - 0.66) * 1.35 / 0.27); vec2 qc = abs(fract(q) - 0.5); float qp = aa / 0.27; float band = second * smoothstep(0.66 - px, 0.66 + px, k) * (1.0 - side); float ring = abs(qc.x + qc.y - 0.36); float tone = smoothstep(0.9, 0.35, qp);
+				vec3 tile = mix(vec3(0.400, 0.385, 0.330), vec3(0.036, 0.090, 0.225), mix(0.42, max(smoothstep(0.10 + qp, 0.10 - qp, ring), smoothstep(0.60 - qp, 0.60 + qp, qc.x + qc.y)), tone)); tile = mix(tile, vec3(0.480, 0.310, 0.050), smoothstep(0.16 + qp, 0.16 - qp, qc.x + qc.y) * tone); tile = mix(tile, vec3(0.150, 0.120, 0.090), smoothstep(0.60, 0.72, mid.b * 0.6 + big.g * 0.4) * 0.8);
+				ra = mix(ra, tile * (0.8 + 0.3 * mid.g), band * 0.95 * far_); ro.g = mix(ro.g, 0.42, band * 0.7);
+				// the edge of the step in blocks of pale stone, and its shadow on the one below
+				float nose = smoothstep(0.86 - px, 0.86 + px, k) * (1.0 - side) * (1.0 - first); float cut = smoothstep(0.045, 0.015, abs(fract(t / 0.92 + 0.37 * id) - 0.5) * 0.92); vec3 stone_ = vec3(0.385, 0.348, 0.285) * (0.66 + 0.46 * mix(0.5, hash(vec2(floor(t / 0.92 + 0.37 * id + 0.5), id)), far_)) * (0.72 + 0.46 * mid.g) * (1.0 + 0.22 * trod); stone_ = mix(stone_, vec3(0.075, 0.062, 0.048), cut * 0.75);
+				ra = mix(ra, stone_, nose * 0.92 * far_); rn = mix(rn, vec3(0.5, 0.5, 1.0), nose * 0.8); ra *= 1.0 - 0.74 * smoothstep(0.17 + px, 0.0, k) * far_ * mix(1.0, 0.55, side) * (1.0 - second);
+			}
+			ro.r = mix(ro.r, 1.0, joint * 0.55); rn = mix(rn, vec3(0.5, 0.5, 1.0), 0.12 + 0.35 * sunk);
 			road = edge;
 		} else if (zone < 63.0) {
 			r = vec2(t, s) / 6.4; rx = dFdx(r); ry = dFdy(r); ra = IN(textureGrad(slab_a, r, rx, ry).rgb); rn = textureGrad(slab_n, r, rx, ry).rgb; ro = SLAB_O(r, rx, ry);

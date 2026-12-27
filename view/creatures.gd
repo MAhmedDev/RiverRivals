@@ -8,7 +8,7 @@ static var _mat: Dictionary = {}
 
 const LOOK := {
 	"melee": {"bob": 0.055, "leg_swing": 0.85, "grain": 1.6}, "ranged": {"bob": 0.045, "leg_swing": 0.7, "grain": 1.6}, "siege": {"bob": 0.02, "grain": 1.4},
-	"gatto": {"curl": 2.6, "chin": 0.62, "lids": Vector4(0.792, 1.115, 0.126, 0.082), "lid": Vector3(0.3, 0.07, 0.008), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"lids": Vector4(0.42, 1.27, 0.108, 0.046), "lid": Vector3(0.55, 0.55, 0.53), "beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
+	"gatto": {"curl": 2.6, "chin": 0.62, "lids": Vector4(0.792, 1.115, 0.126, 0.082), "lid": Vector3(0.3, 0.07, 0.008), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"lids": Vector4(0.455, 1.342, 0.103, 0.050), "lid": Vector3(0.55, 0.55, 0.53), "beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
 	"capitone": {"beast": 1.0, "bob": 0.06, "leg_swing": 0.0, "grain": 0.5},
 	"siren": {"bob": 0.05, "leg_swing": 0.0, "grain": 0.6}, "mountain": {"bob": 0.10, "leg_swing": 0.45, "grain": 0.55},
 	"tigrillo": {"curl": 2.6, "chin": 0.26, "lids": Vector4(0.765, 1.07, 0.1, 0.072), "lid": Vector3(0.55, 0.22, 0.03), "beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "lobo": {"lids": Vector4(0.62, 0.925, 0.101, 0.056), "lid": Vector3(0.12, 0.038, 0.008), "beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "motelo": {"beast": 1.0, "bob": 0.02, "leg_swing": 0.30},
@@ -21,7 +21,7 @@ const LOOK := {
 
 ## Which way an animal stands while nobody bothers it: towards whoever is watching, but the long ones a good way round, or a body hides
 ## behind its own head and a tail behind the body. East and west turn opposite ways, like everything on the map.
-const TURNED := {"gatto": 0.85, "tigrillo": 0.85, "goat": 0.70, "lobo": 0.85, "pangolin": 0.90, "motelo": 0.45, "gabbiano": 0.40, "shoebill": 0.35, "granchio": 0.15}
+const TURNED := {"gatto": 0.85, "tigrillo": 0.85, "goat": 0.70, "lobo": 0.85, "pangolin": 0.90, "motelo": 0.45, "gabbiano": 0.95, "shoebill": 0.35, "granchio": 0.30}
 static func rests(key: String, at: Vector2, nap := 0.0) -> float:
 	var side := 1.0 if (at.x < 80.0) == (at.y < 50.0) else -1.0
 	if float(LOOK[key].get("curl", 0.0)) > 0.0:      # rolled up, its face has gone round with the rest of it

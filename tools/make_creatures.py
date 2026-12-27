@@ -194,40 +194,60 @@ def gatto():
     C, _, _ = s.curve([V(-.56, .82, 0), V(-.78, .87, .06), V(-.92, 1.02, .24), V(-.90, 1.24, .42), V(-.72, 1.44, .50)], 13); w = lambda i: .076 + .032 * np.sin(np.pi * min(i / 12, 1)) ; [s.limb(C[i], C[i + 1], w(i), w(i + 1), stripe if i % 3 == 2 else fur, "skirt_b", .012) for i in range(11)]; s.limb(C[11], C[12], .092, .036, pale, "skirt_b", .02)
     return s, dict(voxel=.0105, faces=10500)
 def gabbiano():
-    """A gull with someone else's lunch."""
+    """A gull with someone else's lunch. From above a gull is a white head, a grey back and black tips that cross over the tail."""
     s = Creature(dict(hips=(0, .4, 0), head=(.22, .90, 0), arm_r=(9, 0, 0), arm_l=(9, 0, 0), leg_r=(-.02, .40, .14), leg_l=(-.02, .40, -.14), skirt_b=(-.40, .72, 0), hair=(0, 9, 0)), BEAST)
-    wh, gr, bk, bl, red, eye, leg, dough, sauce, chz = s.mat((.95, .95, .93), HAIR), s.mat((.50, .55, .62), HAIR), s.mat((.06, .06, .08), HAIR), s.mat((1.0, .66, .08), LEATHER, rough=.35), s.mat((.85, .12, .06), LEATHER), s.mat((.98, .86, .30), GLASS, glow=.5), s.mat((.98, .56, .34), LEATHER), s.mat((.88, .62, .32), CLOTH), s.mat(TOMATO, LEATHER, rough=.35, glow=.3), s.mat((.99, .95, .82), LEATHER, rough=.4)
-    gr2, gr3 = s.mat((.42, .47, .55), HAIR), s.mat((.60, .65, .71), HAIR)
-    s.ball(V(-.04, .68, 0), V(.44, .31, .30), wh, "chest", .08, rot(Z, 14)); s.ball(V(.16, .74, 0), V(.25, .28, .26), wh, "chest", .08); s.limb(V(.18, .84, 0), V(.30, 1.16, 0), .165, .125, wh, "head", .07); H = V(.33, 1.23, 0); s.ball(H, V(.170, .150, .145), wh, "head", .05)
-    s.limb(H + V(.12, -.005, 0), H + V(.33, -.010, 0), .058, .046, bl, "head", .01); s.limb(H + V(.33, -.010, 0), H + V(.375, -.085, 0), .044, .012, bl, "head", .01); s.limb(H + V(.11, -.075, 0), H + V(.30, -.105, 0), .040, .022, bl, "head", .01); s.ball(H + V(.300, -.108, 0), V(.030, .022, .026), red, "head")
+    wh, gr, bk, bl, red, eye, leg, dough, sauce, chz = s.mat((.95, .95, .93), HAIR), s.mat((.34, .39, .47), HAIR), s.mat((.045, .045, .06), HAIR), s.mat((1.0, .60, .05), LEATHER, rough=.35), s.mat((.85, .10, .05), LEATHER), s.mat((.98, .86, .30), GLASS, glow=.5), s.mat((.98, .48, .22), LEATHER), s.mat((.88, .62, .32), CLOTH), s.mat(TOMATO, LEATHER, rough=.35, glow=.3), s.mat((.99, .95, .82), LEATHER, rough=.4)
+    gr2, gr3 = s.mat((.28, .33, .41), HAIR), s.mat((.43, .48, .55), HAIR)
+    s.ball(V(-.06, .66, 0), V(.44, .27, .27), wh, "chest", .08, rot(Z, 12)); s.ball(V(.17, .74, 0), V(.21, .25, .225), wh, "chest", .08); s.limb(V(.20, .84, 0), V(.33, 1.20, 0), .142, .098, wh, "head", .06); H = V(.37, 1.30, 0); s.ball(H, V(.176, .140, .138), wh, "head", .03)
+    s.limb(H + V(.12, -.005, 0), H + V(.36, -.010, 0), .062, .052, bl, "head", .01); s.limb(H + V(.36, -.010, 0), H + V(.415, -.105, 0), .050, .012, bl, "head", .01); s.limb(H + V(.11, -.080, 0), H + V(.33, -.115, 0), .042, .024, bl, "head", .01); s.ball(H + V(.325, -.120, 0), V(.036, .026, .032), red, "head")
     for z in (1, -1):
-        s.ball(H + V(.085, .040, .105 * z), .034, eye, "head", .002); s.ball(H + V(.103, .040, .126 * z), .015, bk, "head", .001); s.limb(H + V(.135, .085, .070 * z), H + V(.045, .070, .135 * z), .022, .016, gr, "head", .01)
-        s.ball(V(-.04, .81, .232 * z), V(.33, .15, .082), gr, "chest", .03, rot(Z, 16) @ rot(X, 14 * z)); [s.limb(V(-.24 - i * .05, .66 - i * .035, (.262 - .012 * i) * z), V(-.66 - i * .015, .50 + .030 * i, (.13 - .01 * i) * z), .050, .018, bk if i > 1 else gr, "chest", .01, flat=(1, 1, 1.4)) for i in range(5)]; [s.ball(V(-.60 - i * .015, .515 + .030 * i, .150 * z), V(.022, .014, .014), wh, "chest", .002) for i in (2, 3, 4)]
-        W = rot(Z, 16) @ rot(X, 14 * z)                                                                          # rows of feathers, each lying over the next
-        for y, x0, n, long, w in ((-.060, .20, 7, .270, .050), (.030, .24, 6, .210, .052)):                       # long ones below, shorter ones over them
-            for i in range(n):
-                a, b = V(x0 - i * .068, y, 0), V(x0 - i * .068 - long * .92, y - long * .30 + .012 * i, 0)
-                for e in (a, b): e[2] = .095 * max(.02, 1 - (e[0] / .47) ** 2 - (e[1] / .26) ** 2) ** .5 + (.010 if y < -.05 else .020) - .0022 * i
-                s.limb(V(-.08, .76, .235 * z) + W @ (a * V(1, 1, z)), V(-.08, .76, .235 * z) + W @ (b * V(1, 1, z)), w * .9, w * .62, (gr2 if i % 2 else gr3) if y < -.05 else (gr if i % 2 else gr3), "chest", .002, flat=(1, 1, 2.6))
-        q = "r" if z > 0 else "l"; s.limb(V(-.02, .50, .14 * z), V(-.01, .34, .145 * z), .085, .040, wh, "leg_" + q, .03); s.limb(V(-.01, .36, .145 * z), V(0, .05, .150 * z), .026, .024, leg, "leg_" + q, .01); [s.limb(V(0, .035, .150 * z), V(.21 - .03 * abs(i), .022, (.150 + .085 * i) * z), .026, .018, leg, "leg_" + q, .01) for i in (-1, 0, 1)]; s.slab(V(.09, .020, .150 * z), V(.075, .008, .055), leg, "leg_" + q, .02)
-    s.limb(V(-.34, .68, 0), V(-.72, .58, 0), .13, .06, wh, "skirt_b", .04, flat=(1, 1.8, 1))
-    c = H + V(.40, -.10, 0); R = rot(Y, 12) @ rot(X, 22) @ rot(Z, -20)
+        s.ball(H + V(.080, .038, .096 * z), .040, red, "head", .002); s.ball(H + V(.088, .043, .104 * z), .037, eye, "head", .001); s.ball(H + V(.108, .048, .126 * z), .017, bk, "head", .001); s.limb(H + V(.145, .088, .055 * z), H + V(.035, .078, .132 * z), .024, .016, gr2, "head", .01)
+        # the wing: held a little away from the body, elbows out, as they do over food. Coverts in two rows, then the long quills
+        s.ball(V(.00, .83, .205 * z), V(.31, .125, .100), gr, "chest", .03, rot(Z, 10) @ rot(Y, 7 * z) @ rot(X, 26 * z)); s.limb(V(.20, .86, .16 * z), V(.22, .74, .30 * z), .085, .070, gr, "chest", .04)
+        for row, (n, x0, y0, z0, long, w, ms) in enumerate(((6, .12, .78, .315, .30, .058, (gr2, gr3)), (5, .16, .87, .255, .25, .056, (gr, gr3)))):
+            for i in range(n): a = V(x0 - i * .085, y0 - i * .010, (z0 - .016 * i) * z); s.limb(a, a + V(-long, -.055 + .012 * i, (-.035 - .010 * i) * z), w, w * .62, ms[i % 2], "chest", .002, flat=(1, 1, 2.2) if row == 0 else (1, 1.9, 1))
+        for i in range(4):                                                                                       # the quills lie on each other like a fan that is nearly shut, each with a white end
+            a, b = V(-.26 - .02 * i, .79 - .020 * i, (.225 - .012 * i) * z), V(-.70 - .090 * i, .735 + .012 * i + (.034 if z > 0 else 0), (.150 - .068 * i) * z); m = a + (b - a) * (.46 - .05 * i); e = a + (b - a) * 1.10; s.limb(a, m, .062, .062, gr2, "chest", .01, flat=(1, 2.4, 1)); s.limb(m, b, .058, .040, bk, "chest", .002, flat=(1, 2.6, 1)); s.limb(b, e, .040, .012, wh, "chest", .002, flat=(1, 2.6, 1))
+        s.limb(V(-.30, .84, .19 * z), V(-.47, .80, .10 * z), .036, .030, wh, "chest", .01, flat=(1, 1.6, 1))          # the white crescent where the back ends
+        q = "r" if z > 0 else "l"; s.limb(V(-.02, .50, .14 * z), V(-.01, .34, .145 * z), .085, .040, wh, "leg_" + q, .03); s.limb(V(-.01, .36, .145 * z), V(0, .05, .150 * z), .028, .026, leg, "leg_" + q, .01); [s.limb(V(0, .035, .150 * z), V(.23 - .03 * abs(i), .022, (.150 + .085 * i) * z), .028, .020, leg, "leg_" + q, .01) for i in (-1, 0, 1)]; s.slab(V(.10, .020, .150 * z), V(.080, .008, .055), leg, "leg_" + q, .02)
+    s.ball(V(-.10, .84, 0), V(.34, .135, .20), gr, "chest", .03, rot(Z, 8))                                              # the mantle, from wing to wing
+    s.limb(V(-.34, .68, 0), V(-.74, .60, 0), .13, .07, wh, "skirt_b", .04, flat=(1, 2.0, 1))
+    c = H + V(.44, -.115, 0); R = rot(Y, 12) @ rot(X, 22) @ rot(Z, -20)
     for i in range(5): w = .165 - i * .034; s.slab(c + R @ V(.05 + i * .062, 0, 0), V(.036, .014, w), sauce if i else dough, "head", .02, R=R, bevel=.010)
-    s.limb(c + R @ V(.0, .012, -.17), c + R @ V(.0, .012, .17), .038, .038, dough, "head", .01); [s.ball(c + R @ V(x, .018, z), V(.034, .012, .030), chz, "head", .004, R=R) for x, z in ((.09, .07), (.13, -.05), (.21, .02))]; s.limb(c + R @ V(.12, -.01, .08), c + R @ V(.12, 0, .08) + V(0, -.16, 0), .012, .016, chz, "head", .01); return s, dict(voxel=.0105, faces=8500)
+    s.limb(c + R @ V(.0, .012, -.17), c + R @ V(.0, .012, .17), .038, .038, dough, "head", .01); [s.ball(c + R @ V(x, .018, z), V(.034, .012, .030), chz, "head", .004, R=R) for x, z in ((.09, .07), (.13, -.05), (.21, .02))]; s.limb(c + R @ V(.12, -.01, .08), c + R @ V(.12, 0, .08) + V(0, -.16, 0), .012, .016, chz, "head", .01); return s, dict(voxel=.0105, faces=9500)
 def granchio():
-    """A harbour crab the size of a table, wearing the net that failed to hold it."""
+    """A harbour crab the size of a table, wearing the net that failed to hold it. Its pincers open sideways: whoever looks from above sees them gape."""
     s = Creature(dict(hips=(0, .4, 0), head=(.28, .48, 0), arm_r=(.12, .40, .42), arm_l=(.12, .40, -.42), leg_r=(-.20, .40, .42), leg_l=(-.20, .40, -.42), hair=(0, 9, 0)), BEAST)
-    sh, un, spot, tip, eye, pup, rope, cork = s.mat((.82, .24, .09), LEATHER, rough=.38), s.mat((.95, .72, .46), LEATHER, rough=.45), s.mat((.98, .48, .18), LEATHER, rough=.4), s.mat((.20, .07, .06), LEATHER, rough=.3), s.mat((.95, .94, .88), LEATHER, rough=.15), s.mat((.02, .02, .02), LEATHER, rough=.1), s.mat((.55, .45, .30), CLOTH), s.mat((.24, .46, .66), LEATHER, rough=.3)
-    s.ball(V(-.06, .50, 0), V(.46, .25, .62), sh, "chest", .08); s.ball(V(-.04, .40, 0), V(.44, .18, .56), un, "chest", .04); [s.limb(V(.34 - .30 * abs(z) ** 2, .53, z * .60), V(.41 - .30 * abs(z) ** 2, .57, z * .66), .050, .010, sh, "chest", .02) for z in np.linspace(-1, 1, 9)]
-    g = np.random.default_rng(5); [s.ball(V(x, .50 + .245 * np.sqrt(max(0, 1 - ((x + .06) / .46) ** 2 - (z / .62) ** 2)), z), V(q * 1.2, q * .6, q * 1.2), spot, "chest", .012) for x, z, q in zip(g.uniform(-.38, .2, 16), g.uniform(-.44, .44, 16), g.uniform(.025, .060, 16))]
+    sh, un, dark, tip, eye, pup, rope, cork, lime, pale = s.mat((.80, .20, .07), LEATHER, rough=.50), s.mat((.95, .72, .46), LEATHER, rough=.45), s.mat((.40, .075, .055), LEATHER, rough=.55), s.mat((.10, .045, .05), LEATHER, rough=.3), s.mat((.97, .95, .88), LEATHER, rough=.15), s.mat((.02, .02, .02), LEATHER, rough=.1), s.mat((.80, .70, .46), CLOTH), s.mat((.16, .42, .70), LEATHER, rough=.3), s.mat((.86, .82, .72), STONE, rough=.8), s.mat((.97, .56, .24), LEATHER, rough=.45)
+    top = lambda x, z: .50 + .262 * np.sqrt(max(0, 1 - ((x + .06) / .46) ** 2 - (z / .64) ** 2))
+    s.ball(V(-.06, .50, 0), V(.46, .25, .64), sh, "chest", .08); s.ball(V(-.04, .40, 0), V(.44, .18, .57), un, "chest", .04)
+    for a in np.radians([-112, -92, -72, -52, -33, -15, 15, 33, 52, 72, 92, 112]): d = V(np.cos(a), 0, np.sin(a)); q = V(-.06, .515, 0) + d * V(.43, 0, .60); s.limb(q, q + d * V(.105, 0, .115) + V(0, .022, 0), .062, .008, sh, "chest", .02, flat=(1, .7, 1))      # teeth all along the front edge
+    def old(p):                                         # the back of an old crab: dark in the middle, with a ragged edge that keeps to the hollows
+        r = np.hypot((p[:, 0] + .10) / .33, p[:, 2] / .47); return np.maximum((r - 1 + .13 * np.sin(p[:, 0] * 31 + 1.1 + 2 * np.sin(p[:, 2] * 13)) + .11 * np.sin(p[:, 2] * 27 + p[:, 0] * 9)) * .30, .56 - p[:, 1])
+    s.paint(dark, sh, old, "chest", .010)
+    g = np.random.default_rng(5); dots = [(x, z, q) for x, z, q in zip(g.uniform(-.40, .28, 46), g.uniform(-.50, .50, 46), g.uniform(.012, .030, 46)) if ((x + .06) / .46) ** 2 + (z / .64) ** 2 < .80]
+    s.paint(pale, dark, lambda p: np.min([np.hypot(p[:, 0] - x, p[:, 2] - z) - q for x, z, q in dots] + [np.full(len(p), 9.)], axis=0) + np.where(p[:, 1] < .54, 9., 0), "chest", .004)
+    for x, z, r in ((.16, -.34, .052), (.09, -.42, .038), (.20, -.25, .034), (-.02, .47, .044)): y = top(x, z); s.limb(V(x, y - .02, z), V(x * 1.03, y + r * .75, z * 1.03), r, r * .55, lime, "chest", .006); s.ball(V(x * 1.03, y + r * .78, z * 1.03), r * .34, pup, "chest", .001)      # barnacles
     for z in (1, -1):
-        s.limb(V(.32, .58, .13 * z), V(.42, .80, .15 * z), .034, .030, sh, "head", .02); s.ball(V(.43, .83, .15 * z), .070, eye, "head", .004); s.ball(V(.487, .835, .158 * z), V(.026, .038, .032), pup, "head", .002); s.ball(V(.42, .875, .15 * z), V(.076, .035, .076), sh, "head", .01, rot(X, 18 * z) @ rot(Z, -14)); s.limb(V(.38, .42, .05 * z), V(.44, .36, .08 * z), .030, .018, un, "head", .01)
-        big = 1.25 if z > 0 else .92; e = V(.48, .46, .74 * z); w = V(.78, .56, .46 * z); s.limb(V(.18, .46, .46 * z), e, .085, .080, sh, "head", .03); s.limb(e, w, .078, .095 * big, sh, "head", .03); s.ball(w + V(.10, .02, -.02 * z), V(.185, .145, .110) * big, sh, "head", .04)
-        for up, L in ((1, .30), (-1, .26)): a = w + V(.22, .065 * up, -.03 * z) * big; b = a + V(L * .55, .060 * up, -.03 * z) * big; s.limb(a, b, .066 * big, .046 * big, sh, "head", .02); s.limb(b, b + V(L * .50, -.075 * up, -.02 * z) * big, .044 * big, .008, tip, "head", .01); [s.ball(a + (b - a) * f + V(.02, -.050 * up * big, 0), .015, un, "head", .004) for f in (.3, .7, 1.1)]
-        for i, x in enumerate((.10, -.10, -.30)): q = ("arm_" if i % 2 else "leg_") + ("r" if z > 0 else "l"); k = V(x * 1.35, .56, .88 * z); f = V(x * 1.75, .02, 1.06 * z); s.limb(V(x, .44, .50 * z), k, .064, .050, sh, q, .03); s.limb(k, (k + f) / 2 + V(0, .04, .06 * z), .048, .036, sh, q, .02); s.limb((k + f) / 2 + V(0, .04, .06 * z), f, .036, .007, tip, q, .01)
-    for i in range(5): P = [V(-.50 + .10 * j, .50 + .262 * np.sqrt(max(0, 1 - ((-.44 + .10 * j) / .46) ** 2 - ((-.36 + i * .18 + .03 * j) / .62) ** 2)), -.36 + i * .18 + .03 * j) for j in range(5)]; [s.limb(P[j], P[j + 1], .012, .012, rope, "chest", .003) for j in range(4)]
-    for j in range(4): P = [V(-.46 + .10 * j, .50 + .262 * np.sqrt(max(0, 1 - ((-.40 + .10 * j) / .46) ** 2 - (z / .62) ** 2)), z) for z in np.linspace(-.44, .44, 8)]; [s.limb(P[i], P[i + 1], .012, .012, rope, "chest", .003) for i in range(7)]
-    s.ball(V(-.36, .72, .26), .070, cork, "chest"); s.ring(V(-.36, .72, .26), .070, .010, rope, "chest"); return s, dict(voxel=.0112, faces=9500)
+        E = V(.45, .93, .170 * z); s.limb(V(.30, .60, .13 * z), E, .044, .036, sh, "head", .02); s.ball(E, .092, eye, "head", .004); s.ball(E + V(.060, .046, .004 * z), V(.040, .044, .042), pup, "head", .002); s.ball(E + V(.078, .066, .016 * z), .013, eye, "head", .001); s.ball(E + V(-.024, .034, .012 * z), V(.092, .074, .098), sh, "head", .01, rot(Z, 16) @ rot(X, 16 * z)); [s.limb(V(.40, .43, (.03 + .05 * i) * z), V(.46, .35 + .01 * i, (.05 + .06 * i) * z), .034, .018, un, "head", .01) for i in (0, 1)]; s.limb(V(.40, .56, .06 * z), V(.60, .72, .10 * z), .014, .005, pale, "head", .004)
+        big = 1.50 if z > 0 else 1.02; e = V(.36, .50, .84 * z); w = V(.60, .72, .68 * z); s.limb(V(.14, .47, .48 * z), e, .085, .082, sh, "head", .03); s.limb(e, w, .080, .078 * big, sh, "head", .03)
+        A = rot(Y, 24 * z) @ rot(Z, -20); C = w + A @ V(.15, 0, 0) * big; s.ball(C, V(.180, .098, .138) * big, sh, "head", .03, A); at = lambda x, y, q: C + A @ (V(x, y, q * z) * big)
+        for q, L, r in ((1, 1.0, .066), (-1, .90, .054)):                                            # the thick finger stays, the thin one moves
+            a, b, c, d = at(.10, 0, .062 * q), at(.10 + .13 * L, .006, .160 * q), at(.10 + .27 * L, .004, .150 * q), at(.10 + .385 * L, -.006, .060 * q); s.limb(a, b, r * 1.1 * big, r * big, sh, "head", .02); s.limb(b, c, r * big, r * .74 * big, dark, "head", .012); s.limb(c, d, r * .74 * big, .010, tip, "head", .010)
+            [s.limb(at(x, .004, y * q), at(x + .012, .010, (y - .046) * q), .024 * big, .008, lime, "head", .004) for x, y in ((.215, .110), (.285, .112), (.350, .090))]
+        for i, x in enumerate((.10, -.10, -.30)): q = ("arm_" if i % 2 else "leg_") + ("r" if z > 0 else "l"); k = V(x * 1.35, .62, .90 * z); f = V(x * 1.9, .02, 1.14 * z); m = (k + f) / 2 + V(0, .05, .07 * z); s.limb(V(x, .44, .50 * z), k, .070, .056, sh, q, .03, flat=(1.3, 1, 1)); s.limb(k, m, .052, .040, sh, q, .02); s.limb(m, f, .040, .007, dark, q, .01); s.ball(k, V(.062, .058, .058), pale, q, .012)
+    # the net: over the back half, and a corner of it trails behind on the left
+    def lay(x, z): r = ((x + .06) / .46) ** 2 + (z / .64) ** 2; return V(x, top(x, z) + .012 if r < .93 else .50 - .55 * (np.sqrt(r) - .964) - .02 * np.sin(z * 9), z)
+    U = np.linspace(-.76, .02, 7); W_ = np.linspace(-.56, .50, 9)
+    for i, u in enumerate(U):
+        for k, z in enumerate(W_):
+            a = lay(u + .035 * (k % 2), z)
+            if a[1] < .06: continue
+            for di, dk in ((1, 0), (0, 1)):
+                if i + di < len(U) and k + dk < len(W_): b = lay(U[i + di] + .035 * ((k + dk) % 2), W_[k + dk]); s.limb(a, b, .0135, .0135, rope, "chest", .003)
+            s.ball(a, .021, rope, "chest", .003)
+    for x, z, r in ((-.30, .34, .088), (-.62, -.42, .066)): c = lay(x, z) + V(0, r * .8, 0); s.ball(c, r, cork, "chest"); s.ring(c, r, .013, rope, "chest")
+    return s, dict(voxel=.0112, faces=11500)
 
 # ---------------------------------------------------------------- the two bosses
 def valve(s, c, R, r, mats, bone, ribs=11, bowl=.20, th=.020):

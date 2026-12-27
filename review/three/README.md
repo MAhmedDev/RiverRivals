@@ -241,6 +241,8 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Off they go** (`off_they_go.jpg`): how the cat, the gull, the crab, Parthenope and the Mountain leave when they are beaten.
+
 **Landmarks from above** (`funicular_lava.jpg`, `vine_oil.jpg`): before left, after right.
 
 **Fire** (`oven_fire.jpg`): an oven's fire before (left) and after (right), from the match camera, enlarged.

@@ -158,8 +158,14 @@ func _fallen(u: Unit) -> void:
 	blows.erase(u.id)
 	if not _seen(u.pos):
 		return
-	if u.kind == Unit.Kind.MONSTER:
-		spray(CLOD, u.pos, 0.4, 14, 2.6, 0.24, Color(0.24, 0.20, 0.15))
+	if u.kind == Unit.Kind.MONSTER and Creatures.GOES.get(TownWords.model(game.world.map.town, u.key), "") == "dives":
+		for i in 3:
+			game.get_tree().create_timer(0.35 + i * 0.28).timeout.connect(func() -> void:
+				if is_instance_valid(game) and game.fx != null:
+					game.fx.ring(u.pos, 2.2 + i * 0.9, Color(0.85, 0.96, 1.0, 0.40), 0.8)
+					game.fx.sparks(u.pos, Color(0.8, 0.94, 1.0), 16, 5.0, 0.4))
+	elif u.kind == Unit.Kind.MONSTER:
+		spray(CLOD, u.pos, 0.4, 30 if Creatures.GOES.get(TownWords.model(game.world.map.town, u.key), "") == "digs" else 14, 2.6, 0.24, Color(0.24, 0.20, 0.15))
 	elif u.key == "siege":
 		spray(WOOD, u.pos, 0.7, 11, 3.4, 0.5, Color(0.42, 0.29, 0.18), blow * 0.5, 4.0)
 		spray(STONE, u.pos, 0.6, 4, 2.6, 0.18, Color(0.33, 0.32, 0.34), blow * 0.4, 4.0)

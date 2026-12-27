@@ -38,6 +38,9 @@ var limb := Vector3.ZERO     # minions and monsters: leg length, how far legs sw
 
 static var _limbs: Dictionary = {}
 
+var model := ""                      # which animal plays this one in this city
+var flight := Vector2.ZERO           # which way a beaten animal runs
+var fled := 0.0                      # and how far it has got
 var sheet: MeshInstance3D            # the washing over their head
 var sheet_in := 0.0
 var sheet_off := 0.0
@@ -91,6 +94,8 @@ func setup(u: Unit, my_team: int, town := "naples") -> void:
 		Unit.Kind.CORE: mob = Creatures.spawn("core%d" % u.team)
 	if mob:
 		body = mob
+		if u.kind == Unit.Kind.MONSTER:
+			model = TownWords.model(town, u.key)
 		limb = limbs(u.key if u.kind != Unit.Kind.MINION else Creatures.hand(u.key, u.team, u.id), mob) if u.kind in [Unit.Kind.MINION, Unit.Kind.MONSTER] else Vector3.ZERO
 	add_child(body)
 	if u.kind == Unit.Kind.TOWER or u.kind == Unit.Kind.CORE:
@@ -257,6 +262,9 @@ func sync(alpha: float, dt: float, shown: bool) -> void:
 			rig.place(spot if spot != Vector2.INF else unit.pos, yaw, Vector2.ZERO, body.scale.x)
 			rig.animate(dt)
 			rig.mat.set_shader_parameter("dissolve", clampf((dying - 1.1) / 1.1, 0.0, 1.0))
+			return
+		if unit.kind == Unit.Kind.MONSTER and Creatures.GOES.has(model):
+			_flee(dt)
 			return
 		if unit.kind == Unit.Kind.TOWER or unit.kind == Unit.Kind.CORE:
 			body.rotation.z = minf(0.30, dying * dying * 0.22)
@@ -479,6 +487,75 @@ func _fly(dt: float) -> void:
 		body.position.y = 0.0
 		body.scale = Vector3.ONE * size_
 		body.rotation.z = 0.0
+
+## Nobody here dies of a pizza peel. A beaten animal has had enough: a start, a turn, and it is off, over the roofs, into the sky or into the ground.
+func _flee(dt: float) -> void:
+	var how: String = Creatures.GOES[model]
+	if flight == Vector2.ZERO:
+		var from := -unit.facing
+		if unit.target != null:
+			from = (unit.pos - unit.target.pos).normalized()
+		flight = from
+		for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:       # where there is room for a run-up
+			var way := from.rotated(turn)
+			if world == null or world.map.clear_line(unit.pos, unit.pos + way * 3.4):
+				flight = way
+				break
+	var t := dying
+	var start := smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.10, 0.26, t))          # up with all fours in the air
+	if t > 0.10 and how != "dives" and how != "sleeps":
+		yaw = lerp_angle(yaw, -flight.angle(), 1.0 - exp(-dt * (16.0 if how != "rolls" else 5.0)))
+	body.rotation.y = yaw
+	hurt = maxf(0.0, hurt - dt * 6.0)
+	var run := maxf(0.0, t - 0.24)
+	var gone := 0.0
+	var up := start * 0.45
+	var speed := 0.0
+	match how:
+		"leaps":
+			speed = 8.5
+			up += 5.2 * sin(PI * 0.5 * clampf((run - 0.30) / 0.75, 0.0, 1.0)) + absf(sin(run * 17.0)) * 0.16 * (1.0 - smoothstep(0.2, 0.4, run))
+			gone = smoothstep(0.80, 1.10, run)
+			body.rotation.z = 0.55 * smoothstep(0.26, 0.40, run) * (1.0 - smoothstep(0.55, 1.0, run))
+		"flies":
+			speed = 4.5
+			up += 9.0 * run * run * 0.55 + run * 2.0
+			gone = smoothstep(1.00, 1.25, run)
+			body.rotation.z = 0.35 * smoothstep(0.0, 0.3, run)
+			body.rotation.x = sin(run * 26.0) * 0.22
+		"digs":
+			body.rotation.y = yaw + sin(run * 30.0) * 0.30 * smoothstep(0.0, 0.1, run)
+			body.rotation.z = -0.30 * smoothstep(0.0, 0.5, run)
+			up -= 2.1 * smoothstep(0.10, 0.85, run)
+			gone = smoothstep(0.85, 0.95, run)
+		"dives":                             # one last look round, and down she goes
+			start = 0.0
+			body.rotation.y = yaw + 1.3 * smoothstep(0.1, 1.3, run)
+			up = 0.35 * sin(PI * clampf(t / 0.6, 0.0, 1.0)) - 6.5 * run * run / 1.7
+			gone = 1.0 if run > 1.65 else 0.0
+		"sleeps":                            # back into its bed, grumbling, and the fire goes down
+			start = 0.0
+			body.rotation.y = yaw
+			up = -7.0 * smoothstep(0.15, 1.75, t)
+			gone = 1.0 if t > 1.8 else 0.0
+			fled = sin(t * 46.0) * 0.05
+			if mob.has_node("Fires"):
+				Creatures.burn(mob.get_node("Fires"), clampf(1.3 - t, 0.0, 1.0))
+		"rolls":                             # off to the shed under its own steam
+			start = 0.0
+			speed = 9.0 * smoothstep(0.0, 1.0, run)
+			up = absf(sin(run * 24.0)) * 0.05
+			gone = smoothstep(1.35, 1.65, run)
+	fled += speed * dt * smoothstep(0.0, 0.12, run)
+	walk = fposmod(walk + speed * dt * _gait(), TAU * 100.0)
+	body.position = Vector3(flight.x * fled, up, flight.y * fled)
+	var size_: float = body.get_meta("size", body.scale.x)
+	body.set_meta("size", size_)
+	body.scale = Vector3.ONE * size_ * maxf(0.001, 1.0 - gone) * Vector3(1.0 - start * 0.10, 1.0 + start * 0.22, 1.0 - start * 0.10)
+	mob.set_instance_shader_parameter("pose", Vector4(walk if how != "flies" else run * 26.0, minf(1.0, run * 8.0), 1.0, fposmod(unit.id * 0.618, 1.0)))
+	mob.set_instance_shader_parameter("state", Vector4(hurt, 0, 1, 0))
+	mob.set_instance_shader_parameter("nap", 0.0)
+	visible = visible and gone < 1.0
 
 func _rests() -> float:
 	return Creatures.rests(TownWords.model(world.map.town, unit.key), unit.home, smoothstep(0.0, 1.0, nap))

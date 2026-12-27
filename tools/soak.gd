@@ -168,7 +168,7 @@ func _shown(o: Dictionary) -> void:
 	await process_frame
 	await process_frame
 	for i in int(o.rounds):
-		main.opts = {"seed": str(int(o.seed) + i), "auto": "1"}
+		main.opts = {"seed": str(int(o.seed) + i), "auto": "1", "town": o.town}
 		if main.menu == null and main.match_view == null:
 			await process_frame
 		main.start(i == 1)
@@ -179,7 +179,7 @@ func _shown(o: Dictionary) -> void:
 		while Time.get_ticks_msec() < stop:
 			await process_frame
 			peak = maxi(peak, get_node_count())
-		print("MATCH shown, seed %d to %.1f min, at most %d nodes" % [int(o.seed) + i, main.match_view.world.t / 60.0, peak])
+		print("MATCH shown, %s, seed %d to %.1f min%s, at most %d nodes" % [main.match_view.world.map.town, int(o.seed) + i, main.match_view.world.t / 60.0, " and won" if main.match_view.world.winner >= 0 else "", peak])
 		var left: World = main.match_view.world
 		var tick := left.tick
 		main.leave()

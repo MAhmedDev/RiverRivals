@@ -2,7 +2,7 @@ class_name Bench extends CanvasLayer
 ## Measures the frame rate in a real match, in each graphics preset, and writes the result on the screen and in the console.
 ##   in a browser: http://localhost:8060/?bench=1        on the computer: ./play.sh -- bench=1
 ## Afterwards the camera flies once across the city, in High, and every hitch is counted: a standing camera never shows those. &town=kinshasa for another city.
-## Time in which the tab was not to be seen does not count: a browser stops the game then. In a browser &short=1 measures without part 4 of
+## Time in which the tab was not to be seen does not count: a browser stops the game then. In a browser &oldlist=1 measures without part 4 of
 ## tools/web_head.js (cold ovens), &stencil=1 without part 1b.
 ## bench=8 measures 8 seconds in each preset (12 if not given). Screens usually stop at 60 a second, so 60 means "at least 60".
 const NAMES := ["Low", "High", "Ultra"]

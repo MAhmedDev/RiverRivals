@@ -14,6 +14,7 @@ tools/screen.sh timeout 200 $G --path . --resolution 1600x900 --audio-driver Dum
 for s in 1 5 9 13; do timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=$s quick=$((s == 13)) > "$out/match_$s.log" 2>&1 & done
 timeout 200 $G --headless --path . -s tools/soak.gd -- n=1 seed=${WILD:-1} quick=1 wild=1 > "$out/wild.log" 2>&1 &
 timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=2 speed=8 secs=20 > "$out/view.log" 2>&1 &
+for t in iquitos kinshasa; do timeout 200 $G --headless --path . -s tools/soak.gd -- view=1 seed=4 speed=16 secs=40 rounds=1 town=$t > "$out/view_$t.log" 2>&1 & done
 for p in 0 1; do timeout 200 $G --headless --path . --audio-driver Dummy --fixed-fps 30 -s tools/moves_test.gd -- part=$p > "$out/moves_$p.log" 2>&1 & done
 timeout 200 $G --headless --path . -s tools/look_text.gd > "$out/text.log" 2>&1 &
 for shape in 2100x900 1600x1200; do timeout 200 $G --headless --path . -s tools/look_text.gd -- shape=$shape > "$out/text_$shape.log" 2>&1 & done          # ultrawide and 4:3
@@ -33,8 +34,8 @@ heavy=$(grep -L "^compress/mode=1" art/loading/*.import art/loading/big/*.import
 grep -hE '^FAIL' "$out/controls.log" && bad=1
 echo "controls: $(grep -c '^PASS' "$out/controls.log") pass, $(grep -c '^FAIL' "$out/controls.log") fail"
 [ "$(grep -c '^PASS' "$out/controls.log")" -ge "${CONTROLS:-21}" ] || { bad=1; echo "some control checks did not run"; }
-grep -hE '^(MATCH|PROBLEM)' "$out"/match_*.log "$out/wild.log" "$out/view.log"
-grep -hP '^PROBLEM (?!none)' "$out"/match_*.log "$out/wild.log" "$out/view.log" > /dev/null && bad=1
+grep -hE '^(MATCH|PROBLEM)' "$out"/match_*.log "$out/wild.log" "$out"/view*.log
+grep -hP '^PROBLEM (?!none)' "$out"/match_*.log "$out/wild.log" "$out"/view*.log > /dev/null && bad=1
 [ "$(cat "$out"/match_*.log | grep -c '^MATCH')" = 6 ] || { bad=1; echo "a match did not finish"; }
 grep -q '^MATCH' "$out/wild.log" || { bad=1; echo "the match with random players did not finish"; }
 grep -hE 'SAME|DIFF' "$out/same.log" | tail -1; grep -q 'SAME' "$out/same.log" || bad=1

@@ -890,8 +890,33 @@ def p_coat(_=0):
     for z in (1, -1): s.limb(V(0, .34, .20 * z), V(.03, .24, .52 * z), .12, .115, c, "root", .05); s.limb(V(.03, .24, .52 * z), V(.12, .02, .74 * z), .115, .12, c, "root", .04); s.limb(V(.115, .03, .735 * z), V(.135, -.03, .755 * z), .135, .135, l, "root", .01); s.limb(V(.07, .56, .17 * z), V(.13, .22, .03 * z), .07, .05, l, "root", .02, flat=(.5, 1, 1.4)); [s.ball(V(.135, y, .09 * z), V(.018, .028, .028), b, "root", 0) for y in (.08, -.28)]
     s.ring(V(0, -.09, 0), .30, .040, b, "root", squash=(.44, 1.0)); s.slab(V(.15, -.09, 0), V(.02, .055, .06), g, "root", bevel=.01); return s, dict(voxel=.017, faces=3000)
 
+def capitone():
+    """The Christmas eel that got away from the kitchen table, ribbon, price and all. Humps out of the water, as the match camera sees it."""
+    s = Creature(dict(hips=(0, .25, 0), chest=(0, .3, 0), head=(.62, .34, 0), skirt_b=(-.62, .25, 0), hair=(0, 9, 0)), BEAST)
+    bk, sd, bel, fin, eye, pup, red, card, ink = (s.mat((.235, .235, .095), LEATHER, rough=.34), s.mat((.66, .50, .16), LEATHER, rough=.36), s.mat((.94, .86, .62), LEATHER, rough=.4), s.mat((.130, .150, .075), LEATHER, rough=.4),
+        s.mat((1.0, .78, .16), GLASS, rough=.1), s.mat((.02, .02, .02), GLASS, rough=.1), s.mat((.86, .07, .06), CLOTH), s.mat((.97, .93, .80), CLOTH), s.mat((.08, .07, .10), CLOTH))
+    P = [V(-1.42, .30, .22), V(-1.20, .30, .12), V(-.98, .00, -.06), V(-.70, .34, -.24), V(-.46, .38, -.20), V(-.18, -.06, .04), V(.10, .28, .22), V(.32, .26, .16), V(.52, .26, .02), V(.74, .46, 0), V(.92, .58, 0)]
+    C, _, _ = s.curve(P, 46); w = np.interp(np.linspace(0, 1, 46), (0, .08, .30, .60, .88, 1), (.020, .070, .150, .175, .150, .135)); at = lambda i: "skirt_b" if i < 16 else "chest" if i < 34 else "head"
+    for i in range(45):
+        d = C[i + 1] - C[i]; d /= np.linalg.norm(d); sd_ = np.cross(d, V(0, 1, 0)); sd_ /= np.linalg.norm(sd_); u = np.cross(sd_, d)
+        s.limb(C[i], C[i + 1], w[i], w[i + 1], bk, at(i), .02); s.limb(C[i] - u * w[i] * .34, C[i + 1] - u * w[i + 1] * .34, w[i] * .90, w[i + 1] * .90, bel, at(i), .01)
+        for z in (1, -1): s.limb(C[i] + (sd_ * z * .80 + u * .06) * w[i], C[i + 1] + (sd_ * z * .80 + u * .06) * w[i + 1], w[i] * .26, w[i + 1] * .26, sd, at(i), .01)      # a band of gold along each side
+        if i < 33: s.limb(C[i] + u * (w[i] + .015), C[i + 1] + u * (w[i + 1] + .015), .034, .034, fin, at(i), .02)      # one long low fin from the neck to the tail
+        if i % 3 == 1: a_ = (i * 2.4) % 1.2 - .6; s.ball(C[i] + (u * np.cos(a_) + sd_ * np.sin(a_)) * w[i] * .93, V(.045, .030, .045) * (.7 + .5 * ((i * .618) % 1)), fin, at(i), .004)
+    s.limb(C[1], C[0] + V(-.16, .10, .02), .05, .012, fin, "skirt_b", .03, flat=(1, 1, .5))
+    H = V(1.02, .64, 0); s.ball(H, V(.215, .150, .165), bk, "head", .06); s.ball(H + V(.17, -.02, 0), V(.170, .085, .120), bk, "head", .06); s.limb(H + V(-.02, -.095, 0), H + V(.27, -.090, 0), .085, .055, bel, "head", .03)
+    s.limb(H + V(.315, -.055, 0), H + V(.20, -.050, .115), .012, .012, pup, "head", .004); s.limb(H + V(.20, -.050, .115), H + V(.06, .000, .165), .012, .006, pup, "head", .004); s.limb(H + V(.315, -.055, 0), H + V(.20, -.050, -.115), .012, .012, pup, "head", .004); s.limb(H + V(.20, -.050, -.115), H + V(.06, .000, -.165), .012, .006, pup, "head", .004)      # pleased with itself
+    for z in (1, -1):
+        s.ball(H + V(.085, .115, .095 * z), V(.070, .072, .062), eye, "head", .004); s.ball(H + V(.128, .145, .108 * z), V(.032, .040, .034), pup, "head", .002); s.limb(H + V(-.10, .02, .15 * z), H + V(-.30, .02, .30 * z), .060, .020, fin, "head", .02, flat=(1, 2.2, 1)); s.limb(H + V(.29, .02, .05 * z), H + V(.35, .055, .075 * z), .014, .009, bk, "head", .01)
+    # the fishmonger had already tied it up
+    n = V(.70, .50, 0); s.ring(n, .165, .034, red, "head", R=rot(Z, -58)); q = n + V(-.09, .17, 0)
+    for z in (1, -1): s.ball(q + V(-.02, .055, .105 * z), V(.060, .070, .105), red, "head", .015, rot(X, -28 * z)); s.limb(q, q + V(-.17, .01, .13 * z), .036, .030, red, "head", .01, flat=(1, 2.0, 1))
+    s.ball(q + V(0, .03, 0), .048, red, "head", .004); T = rot(Z, 28) @ rot(X, 58); c = n + V(-.05, .11, .165); s.limb(n + V(-.04, .14, .08), c, .009, .009, ink, "head"); s.slab(c + V(-.01, -.02, .09), V(.090, .012, .115), card, "head", .004, R=T, bevel=.008)
+    for k in (-.04, .01): s.limb(c + V(-.01, -.02, .09) + T @ V(k, .014, -.07), c + V(-.01, -.02, .09) + T @ V(k, .014, .07), .010, .010, ink, "head")
+    return s, dict(voxel=.0095, faces=9000)
+
 ALL = {f"{f.__name__}{t}": (f, t) for f in (melee, ranged, siege, tower, core, baker) for t in (0, 1)}
-ALL.update({f.__name__: (f, None) for f in (gatto, gabbiano, granchio, siren, mountain, post, lotto, sweeper, signora, panaro, player, musician, zampognaro, supporter, strillone, taxi, tourist, chandelier, drum, hoof, scooter, riders_couple, riders_boxes, riders_family, riders_nonna, p_cheese, p_ball, p_tomato, p_calzone, p_cutter, p_rocket, p_shard, p_writ, p_keys, p_card, p_note, p_lemon, p_mozzarella, p_anchovies, p_clams, coatman, brick, p_box, customer, piano, horn, haunt, pot)})
+ALL.update({f.__name__: (f, None) for f in (gatto, gabbiano, granchio, capitone, siren, mountain, post, lotto, sweeper, signora, panaro, player, musician, zampognaro, supporter, strillone, taxi, tourist, chandelier, drum, hoof, scooter, riders_couple, riders_boxes, riders_family, riders_nonna, p_cheese, p_ball, p_tomato, p_calzone, p_cutter, p_rocket, p_shard, p_writ, p_keys, p_card, p_note, p_lemon, p_mozzarella, p_anchovies, p_clams, coatman, brick, p_box, customer, piano, horn, haunt, pot)})
 ALL.update({f"{f.__name__}{t}{x}": (lambda t, f=f, who=who: f(t, who), t) for f, x, who in ((melee, "b", "zia"), (melee, "c", "nonno"), (ranged, "b", "ninnella"), (ranged, "c", "spilungone")) for t in (0, 1)})
 PAINTS = {"": (.05, .62, .58), "_r": (.80, .06, .05), "_y": (.97, .70, .16)}
 def parked(paint): s, o = scooter(paint=paint, lit=False); return s, dict(voxel=.0135, faces=1500)       # the same one, seen from further away and never close

@@ -18,7 +18,7 @@ const OF := {
 		"natale": "Buon Natale! The whole city has dressed up for it", "midnight": "Midnight! Auguri!",
 		"tagline": "Two pizzerias. One Naples. Put out their oven before they put out yours.",
 		"model": {}, "sign": [0, 1, 2],
-		"siren": "Parthenope", "mountain": "The Mountain",
+		"siren": "Parthenope", "mountain": "The Mountain", "capitone": "Capitone",
 		"siren_up": "Parthenope is singing in the harbour", "mountain_up": "The Mountain has woken up", "song": "Song", "lava": "Lava",
 		"hint_siren": ["Parthenope is singing", "She is in the harbour, south of the middle. Win her over with your team and your side stays stronger for the whole match."],
 		"hint_mountain": ["The Mountain is awake", "It stands north of the middle. Beat it as a team and your side hits harder for two and a half minutes."],

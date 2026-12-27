@@ -9,6 +9,7 @@ static var _mat: Dictionary = {}
 const LOOK := {
 	"melee": {"bob": 0.055, "leg_swing": 0.85, "grain": 1.6}, "ranged": {"bob": 0.045, "leg_swing": 0.7, "grain": 1.6}, "siege": {"bob": 0.02, "grain": 1.4},
 	"gatto": {"beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "gabbiano": {"beast": 1.0, "bob": 0.12, "leg_swing": 0.6}, "granchio": {"beast": 1.0, "bob": 0.03, "leg_swing": 0.35},
+	"capitone": {"beast": 1.0, "bob": 0.06, "leg_swing": 0.0, "grain": 0.5},
 	"siren": {"bob": 0.05, "leg_swing": 0.0, "grain": 0.6}, "mountain": {"bob": 0.10, "leg_swing": 0.45, "grain": 0.55},
 	"tigrillo": {"beast": 1.0, "bob": 0.07, "leg_swing": 0.55}, "lobo": {"beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "motelo": {"beast": 1.0, "bob": 0.02, "leg_swing": 0.30},
 	"yacumama": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.0, "grain": 0.6}, "isla": {"beast": 1.0, "bob": 0.04, "leg_swing": 0.32, "grain": 0.6}, "goat": {"beast": 1.0, "bob": 0.08, "leg_swing": 0.60}, "shoebill": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45}, "pangolin": {"beast": 1.0, "bob": 0.05, "leg_swing": 0.45},

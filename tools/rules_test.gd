@@ -45,6 +45,7 @@ func _init() -> void:
 	_calls()
 	_moves()
 	_lent()
+	_capitone()
 	_registered()
 	_steps()
 	_taxi()
@@ -1300,6 +1301,43 @@ func _moves() -> void:
 				ok("%s: walking away is enough" % key, lost == 0.0, "%.0f" % lost)
 				ok("%s: %s" % [key, "never dazed" if boss else "a miss makes it easier to hurt"], (m.dazed_until > w.t) != boss and (easy > 129.0) != boss, "%.0f" % easy)
 			w.dispose()
+
+## The eel in the canal: flees along the boats' way, can be cornered, and makes the side that catches it quick in the water.
+func _capitone() -> void:
+	var w := World.new(3)
+	w.next_wave = INF
+	for c in w.camps: c.at = INF
+	var u := w.add_hero("pasquale", 0)
+	var foe := w.add_hero("carmela", 1)
+	for h: Unit in [u, foe]: w.recalc(h)
+	w.eel.at = 0.0
+	while w.eel.unit == null: w.step()
+	var m: Unit = w.eel.unit
+	var c := w.map.taxi_ways[w.eel.line]
+	var s := c.get_closest_offset(m.pos)
+	u.pos = w.map.settle(c.sample_baked(s - 2.0)); u.prev = u.pos
+	var far := 0.0
+	for i in int(World.EEL_BURST / World.DT):
+		w.step()
+		far = maxf(far, c.get_closest_offset(m.pos) - s)
+	ok("the eel flees from whoever comes near, faster than they wade", far > u.ms * GameMap.WADE * World.EEL_BURST, "%.1f m" % far)
+	var off := 0.0
+	for i in 60:
+		u.pos = w.map.settle(m.pos + Vector2(1.0, 0)) if i % 20 == 0 else u.pos
+		for k in 15: w.step()
+		off = maxf(off, c.get_closest_point(m.pos).distance_to(m.pos))
+	ok("the eel stays on the boats' way", off < 1.5, "%.1f m" % off)
+	w.damage(u, m, 9999.0, "true", {})
+	ok("the eel is caught and comes back later", not m.alive and w.eel.unit == null and w.eel.at > w.t + 60.0)
+	var wet := c.sample_baked(1.0)
+	for h: Unit in [u, foe]:
+		h.pos = wet
+		w._status(h)
+	ok("water does not slow the side that caught it, the other it does", w.map.wading(wet) and u.ms_now > u.ms * 1.05 and foe.ms_now < foe.ms * 0.8, "%.2f %.2f" % [u.ms_now, foe.ms_now])
+	w.dispose()
+	var other := World.new(3, GameMap.new("iquitos"))
+	ok("the eel lives in Naples only", other.eel.at == INF)
+	other.dispose()
 
 ## What the last animal lends whoever works the alleys, and only them.
 func _lent() -> void:

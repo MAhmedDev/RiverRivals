@@ -188,7 +188,7 @@ func visit_worth(u: Unit, f: Unit) -> float:
 		mine.append(u)
 	var theirs := world.enemies_of(u.team, f.pos, 12.0)
 	var odds: float = Fight.estimate(world, self, mine, theirs, f.pos).margin
-	return 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(Fight.control(self, u), 1.5) * 0.05 - travel * 0.016 + (0.06 if world.t + travel < u.lent_until else 0.0)
+	return 0.30 + odds * 0.28 + over * 0.22 + (1.0 - f.hp_frac()) * 0.25 + minf(Fight.control(self, u), 1.5) * 0.05 - travel * 0.016 + (0.06 if world.t + travel < u.lent_until else 0.0) + (0.08 if world.t + travel < world.slippery[u.team] and signf(u.pos.x - 80.0) != signf(f.pos.x - 80.0) else 0.0)
 
 ## "Come here!" Whoever works the alleys is asked first. {u, secs} when somebody comes, {u, why} when they cannot.
 func call_for(by: Unit) -> Dictionary:

@@ -93,6 +93,16 @@ const LENT_FOR := 45.0
 const LENT_BLOW := [30.0, 9.0]   # and for each level: on top of the next attack on a hero
 const LENT_PACE := 1.12          # until they hit a hero
 const LENT_HOLD := 0.7           # the next attack on a hero holds them so long
+## An eel in the canal that got away from the kitchen table. It hurts nobody and flees along the boats' way, in bursts, faster than anyone wades: somebody
+## has to stand where it is going. The side that catches it is as slippery as it was.
+const EEL_FIRST := 150.0
+const EEL_AGAIN := 160.0
+const EEL_PACE := 1.1
+const EEL_FLEES := 4.3
+const EEL_BURST := 1.5           # seconds it can keep that up
+const EEL_BREATH := 3.2          # and then needs to get its breath back; hurt, it tires sooner
+const SLIPPERY := 60.0
+const SLIPPERY_PACE := 1.08      # in the water, where others are slowed
 const BOUNTY := {"gatto": 92.0, "gabbiano": 80.0, "granchio": 86.0}
 ## Timing rules, the same for the player and the bots.
 const EARLY := 0.30            # a key pressed this much too early still counts
@@ -125,6 +135,8 @@ var lane_minions: Array = [[[], []], [[], []], [[], []]]   # [lane][team]
 var next_wave := FIRST_WAVE
 var wave_no := 0
 var camps: Array[Dictionary] = []
+var eel := {"unit": null, "at": INF, "line": 0, "way": 1.0, "burst": -1.0, "rest": -1.0, "caught": 0, "since": 0.0}
+var slippery: Array[float] = [-1.0, -1.0]      # until when, for each side
 var cafes: Array[Dictionary] = []
 var table: Unit                  # the lottery table while it is up, one of the bars below
 var bars: Array[Unit] = []       # the same as bodies: nobody owns, sees or hits them, people only walk round them
@@ -165,6 +177,8 @@ func _init(seed_value: int = 1, shared_map: GameMap = null) -> void:
 			camps.append({"pos": p if side == 0 else GameMap.mirror(p), "type": ["gatto", "gabbiano", "granchio"][i % 3], "at": CAMP_FIRST, "side": side, "unit": null, "idx": i, "beaten": 0})
 	camps.append({"pos": map.siren_pit, "type": "siren", "at": SIREN_FIRST, "side": 2, "unit": null, "idx": 6, "beaten": 0})
 	camps.append({"pos": map.mountain_pit, "type": "mountain", "at": MOUNTAIN_FIRST, "side": 2, "unit": null, "idx": 7, "beaten": 0})
+	if Towns.DB[map.town].get("eel", false):
+		eel.at = EEL_FIRST
 	for p: Vector2 in map.cafes:
 		cafes.append({"pos": p, "team": -1, "until": 0.0, "progress": 0.0, "by": -1, "cups": 0, "brewed": 0.0, "paid": -1})
 		bars.append(_body(p, CAFE_BODY))
@@ -186,6 +200,7 @@ func hurry() -> void:
 	for c in camps:
 		if c.type in ["siren", "mountain"]:
 			c.at *= 0.55
+	eel.at *= 0.6
 	lotto.at = 120.0
 	order.at = 172.0
 	baskets.at = 45.0
@@ -814,6 +829,7 @@ func step() -> void:
 		_update_lotto(DT * 3.0)
 		_update_order()
 		_update_baskets()
+		_update_eel()
 		_update_food()
 		_update_coat()
 	for team in 2:
@@ -910,7 +926,7 @@ func _status(u: Unit) -> void:
 		_rumour(u)
 	u.ms_now = u.ms * (1.0 + haste) * (1.0 - slow)
 	if u.kind == Unit.Kind.HERO and map.wading(u.pos) and (not calm or _ferried(u)):
-		u.ms_now *= 1.15 if _ferried(u) else GameMap.WADE
+		u.ms_now *= 1.15 if _ferried(u) else (SLIPPERY_PACE if t < slippery[u.team] else GameMap.WADE)
 	if t < u.lent_until and u.lent == "gabbiano":
 		u.ms_now *= LENT_PACE
 	if u.kind == Unit.Kind.HERO and not u.uniques.is_empty():
@@ -2606,6 +2622,9 @@ func _hero_down(killer: Unit, v: Unit) -> void:
 	v.streak = 0
 
 func _monster_down(killer: Unit, v: Unit) -> void:
+	if v == eel.unit:
+		_eel_caught(killer, v)
+		return
 	var c := camps[v.camp]
 	c.unit = null
 	c.beaten += 1
@@ -3086,6 +3105,9 @@ func _update_monster(m: Unit) -> void:
 		m.windup_target = null
 		m.busy_until = -1.0             # a stun ends its move as well
 		return
+	if m == eel.unit:
+		_swim(m)
+		return
 	if t < m.busy_until or t < m.dazed_until:
 		return
 	if m.windup_target != null:
@@ -3122,6 +3144,76 @@ func _update_monster(m: Unit) -> void:
 	elif not m.rooted(t):
 		m.pos = map.settle(m.pos + to / l * m.ms_now * DT)
 		m.facing = to / l
+
+func _update_eel() -> void:
+	if eel.unit != null or t < eel.at:
+		return
+	eel.line = rng.randi_range(0, map.taxi_ways.size() - 1)
+	var c := map.taxi_ways[eel.line]
+	var home := c.sample_baked(c.get_baked_length() * 0.5)
+	if heroes.any(func(h: Unit) -> bool: return h.alive and h.pos.distance_to(home) < 9.0):      # not between somebody's feet
+		eel.at = t + 2.0
+		return
+	var m := _new_unit(Unit.Kind.MONSTER, 2, home)
+	m.key = "capitone"
+	m.name = TownWords.say(map.town, "capitone")
+	m.home = m.pos
+	m.max_hp = 760.0 + 60.0 * t / 60.0             # more than one slipper
+	m.hp = m.max_hp
+	m.radius = 0.7
+	m.bounty = 60.0 + t / 60.0
+	m.xp_value = 130.0 + 6.0 * t / 60.0
+	m.ms = EEL_FLEES
+	m.vis_mask = 0
+	eel.since = t
+	eel.unit = m
+	eel.way = 1.0 if rng.randf() < 0.5 else -1.0
+	eel.burst = -1.0
+	eel.rest = -1.0
+	monsters.append(m)
+	emit({"t": "eel_up", "u": m})
+
+func _swim(m: Unit) -> void:
+	m.target = null              # it bites nobody back
+	if t - m.last_hurt > 9.0:
+		m.hp = minf(m.max_hp, m.hp + m.max_hp * 0.04 * DT)
+	if m.rooted(t):
+		return
+	var c := map.taxi_ways[eel.line]
+	var s := c.get_closest_offset(m.pos)
+	var near: Unit = null
+	for h in heroes:
+		if h.alive and h.inside == null and h.pos.distance_to(m.pos) < (near.pos.distance_to(m.pos) if near else 8.0):
+			near = h
+	if near and t >= eel.rest and (t - m.last_hurt < 2.0 or near.pos.distance_to(m.pos) < 3.2):
+		eel.burst = t + EEL_BURST * lerpf(0.4, 1.0, m.hp_frac())
+		eel.rest = eel.burst + EEL_BREATH
+		var off := s - c.get_closest_offset(near.pos)
+		eel.way = signf(off) if absf(off) > 0.1 else eel.way
+		emit({"t": "eel_flees", "u": m})
+	var fleeing: bool = t < eel.burst
+	var long := c.get_baked_length()
+	if not fleeing and (s > long - 1.0 and eel.way > 0.0 or s < 1.0 and eel.way < 0.0):
+		eel.way = -eel.way
+	var ahead := c.sample_baked(clampf(s + eel.way * 0.8, 0.0, long))
+	var to := ahead - m.pos
+	if to.length() < 0.05:
+		return                  # the end of its water: here it can be had
+	m.facing = to.normalized()
+	m.pos = map.settle(m.pos + m.facing * minf(to.length(), (EEL_FLEES if fleeing else EEL_PACE) * m.ms_now / m.ms * DT))
+
+func _eel_caught(killer: Unit, v: Unit) -> void:
+	eel.unit = null
+	eel.caught += 1
+	eel.at = t + EEL_AGAIN * (0.6 if quick else 1.0)
+	if killer == null or killer.team > 1:
+		return
+	slippery[killer.team] = t + SLIPPERY
+	if killer.kind == Unit.Kind.HERO:
+		_gain_gold(killer, v.bounty)
+		emit({"t": "gold", "u": killer, "amount": v.bounty * gain, "pos": v.pos})
+	_share_xp(killer.team, v.pos, v.xp_value)
+	emit({"t": "eel", "u": killer, "team": killer.team})
 
 ## An animal announces its own move.
 func _threaten(m: Unit, dir: Vector2) -> void:

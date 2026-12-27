@@ -224,6 +224,7 @@ func _make_portraits() -> void:
 		for k: String in Dens.KINDS:
 			if Creatures.exists(TownWords.model(t, k)):
 				beasts[TownWords.model(t, k)] = k
+	beasts["capitone"] = "capitone"
 	var all: Array = Heroes.DB.keys() + beasts.keys() + World.FOOD.values() + ["coatman"]
 	for key: String in all:
 		faces = float(portraits.size()) / all.size()
@@ -255,8 +256,8 @@ func _make_portraits() -> void:
 			var b := Creatures.spawn(key)
 			b.rotation_degrees.y = -62
 			vp.add_child(b)
-			at = {"gatto": Vector3(0.25, 1.05, 0.40), "gabbiano": Vector3(0.12, 1.0, 0.25), "granchio": Vector3(0.0, 0.50, 0.0), "tigrillo": Vector3(0.25, 1.0, 0.40), "lobo": Vector3(0.22, 0.78, 0.40), "motelo": Vector3(0.12, 0.62, 0.22)}.get(key, Vector3(0.25, 0.9, 0.4))
-			c.fov = {"gatto": 24.0, "gabbiano": 26.0, "granchio": 34.0, "motelo": 30.0}.get(key, 25.0)
+			at = {"gatto": Vector3(0.25, 1.05, 0.40), "gabbiano": Vector3(0.12, 1.0, 0.25), "granchio": Vector3(0.0, 0.50, 0.0), "tigrillo": Vector3(0.25, 1.0, 0.40), "lobo": Vector3(0.22, 0.78, 0.40), "motelo": Vector3(0.12, 0.62, 0.22), "capitone": Vector3(0.52, 0.66, 0.92)}.get(key, Vector3(0.25, 0.9, 0.4))
+			c.fov = {"gatto": 24.0, "gabbiano": 26.0, "granchio": 34.0, "motelo": 30.0, "capitone": 20.0}.get(key, 25.0)
 		else:
 			var m := Rig.make(key)
 			vp.add_child(m)

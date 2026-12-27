@@ -32,6 +32,10 @@ func _initialize() -> void:
 		var m: Unit = null
 		for x in w.monsters:
 			if x.key == key and m == null: m = x
+		if m == null and key == "capitone":
+			w.eel.at = 0.0
+			while w.eel.unit == null: await process_frame
+			m = w.eel.unit
 		u.max_hp = 9000.0
 		u.hp = 9000.0
 		u.pos = w.map.settle(m.home + Vector2(m.radius + (3.2 if key in ["gatto", "gabbiano"] else 1.2), 1.2))
@@ -41,10 +45,16 @@ func _initialize() -> void:
 			u.pos = w.map.settle(m.home + Vector2(-6.5, 1.5))          # near enough to see it, too far to be bitten
 			u.prev = u.pos
 			g.locked = false
+			if key == "capitone":
+				w.eel.rest = INF                                     # it swims past in peace
+				u.pos = w.map.settle(m.pos + Vector2(0.4, 3.4))
+				u.prev = u.pos
 			g.focus = m.home
 			g.zoom = float(o.rest)
 			var till := w.tick + 24                  # in steps of the match: frames may be far shorter
 			while w.tick < till: await process_frame
+			g.focus = m.pos
+			await process_frame
 			await _shot(g, "%s/rest_%s%s.png" % [o.out, key, o.get("dusk", "")])
 			continue
 		m.target = u

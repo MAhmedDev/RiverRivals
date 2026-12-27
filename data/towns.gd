@@ -14,7 +14,7 @@ class_name Towns
 const ORDER := ["naples", "iquitos", "kinshasa"]
 const DB := {
 	"naples": {
-		"name": "Naples", "lane_names": ["the Hundred Steps", "Spaccanapoli", "the Seafront"],
+		"name": "Naples", "lane_names": ["the Hundred Steps", "Spaccanapoli", "the Seafront"], "eel": true,
 		"core": Vector2(16, 50), "fountain": Vector2(6, 50), "base": [Vector2(14, 50), 17.0], "gates": [Vector2(21, 45), Vector2(21, 55)],
 		"siren_pit": Vector2(80, 70), "mountain_pit": Vector2(80, 30),
 		"lanes": [

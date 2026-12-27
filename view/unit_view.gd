@@ -77,6 +77,8 @@ func setup(u: Unit, my_team: int, town := "naples") -> void:
 			mob = Creatures.spawn(TownWords.model(town, u.key))
 			if u.key in Dens.KINDS:
 				mob.scale = Vector3.ONE * Dens.size_of(u.key, u.level - 1)
+			elif u.key == "capitone":
+				mob.scale = Vector3.ONE * 1.5
 		Unit.Kind.TOWER:
 			mob = Creatures.spawn("tower%d" % u.team)
 			mob.scale = Vector3.ONE * (0.94 + u.tier * 0.06)
@@ -448,7 +450,7 @@ func _sync_mob(alpha: float, dt: float) -> void:
 	# Animals with nobody to chase turn, in their own time, toward whoever is watching the match
 	var idle := unit.kind == Unit.Kind.MONSTER and unit.target == null and pace.length() < 0.2
 	yaw = lerp_angle(yaw, -PI * 0.5 + 0.55 * sin(unit.id * 2.4) if idle else -unit.facing.angle(), 1.0 - exp(-dt * (2.5 if idle else 12.0)))
-	body.rotation.y = yaw
+	body.rotation.y = yaw + (0.26 * sin(walk * 0.9) if unit.key == "capitone" else 0.0)      # an eel does not swim straight
 	var speed := pace.length() if was == Vector2.INF or dt <= 0.0 else was.distance_to(spot) / dt
 	gait = _gait()
 	walk = fposmod(walk + speed * dt * gait, TAU * 100.0)

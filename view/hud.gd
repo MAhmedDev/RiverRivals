@@ -398,6 +398,7 @@ func _top() -> void:
 		txt(Vector2(x, 28), s, 11, Color(0.75, 1.0, 0.86), 0 if team == 0 else 2)
 		var runs := []                                     # what runs out: small cards under the panel, from the middle outwards
 		if w.t < w.mountain_until[team]: runs.append([TownWords.say(game.world.map.town, "lava"), w.mountain_until[team] - w.t])
+		if w.t < w.slippery[team]: runs.append(["Slippery", w.slippery[team] - w.t])
 		if w.t < w.kitchens[team].until: runs.append(["Pizza", w.kitchens[team].until - w.t])
 		if w.t < w.mad_until[team]: runs.append(["Quick hands", w.mad_until[team] - w.t])
 		if w.t < w.fear_until[team]: runs.append(["Hands afraid", w.fear_until[team] - w.t])
@@ -759,6 +760,8 @@ func _minimap() -> void:
 		var p: Vector2 = map_rect.position + l.pos * k
 		dot(p, 3.6, Color(0, 0, 0, 0.7))
 		dot(p, 2.6, Game.TEAM_COLOR[l.team] if l.team >= 0 else Color(0.45, 0.45, 0.48))
+	if w.eel.unit != null:                  # everybody hears it splash
+		round_face(map_rect.position + w.eel.unit.pos * k, 7.5, portraits.get("capitone"), Color(0.10, 0.28, 0.32), Color(0.62, 0.92, 0.92), Color.WHITE, 0.16)
 	for i in w.camps.size():
 		var c: Dictionary = w.camps[i]
 		var p: Vector2 = map_rect.position + c.pos * k

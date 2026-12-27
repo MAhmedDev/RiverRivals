@@ -221,6 +221,7 @@ func _process(dt: float) -> void:
 	_sync_zones()
 	_sync_puddles()
 	_sync_threats()
+	_sync_eel(dt)
 	_sync_cafes(dt)
 	_arrive()
 	_answer()
@@ -646,6 +647,18 @@ func _sync_threats() -> void:
 			threat_views[id].queue_free()
 			threat_views.erase(id)
 
+## What the eel stirs up on its way.
+var eel_wake := 0.0
+func _sync_eel(dt: float) -> void:
+	var m: Unit = world.eel.unit
+	if m == null or not shown(m):
+		return
+	eel_wake += dt * (2.2 if world.t < world.eel.burst else 1.0)
+	if eel_wake > 0.30:
+		eel_wake = 0.0
+		var back := m.pos - m.facing * 1.6
+		fx.scraps(back, "sea", 4, 2.2, 0.2)
+
 var puddle_views: Dictionary = {}
 
 ## Where Señor Bufeo has been standing. It dries from the edge inwards.
@@ -1057,6 +1070,19 @@ func _consume_events() -> void:
 				hud.announce(TownWords.say(world.map.town, e.key + "_up"), Color(0.6, 1.0, 0.7) if e.key == "siren" else Color(0.6, 0.8, 1.0))
 			"objective":
 				hud.announce("%s won over %s" % [Game.TEAM[e.team], TownWords.say(world.map.town, e.key)], Game.TEAM_COLOR[e.team])
+			"eel_up":
+				hud.note("The capitone is splashing about in the canal", Color(0.72, 0.94, 0.94), 1.6)
+				hud.hints.tell("eel")
+			"eel_flees":
+				if shown(e.u):
+					fx.ring(e.u.pos, 1.8, Color(0.85, 0.96, 1.0), 0.5)
+					fx.sparks(e.u.pos, Color(0.8, 0.94, 1.0), 12, 4.0, 0.3)
+					sfx.at("splash_big", e.u.pos, 0.6)
+			"eel":
+				if e.team == my_team:
+					hud.announce("Slippery! The water does not slow you for a minute", Color(0.72, 0.94, 0.94), 2.4)
+				else:
+					hud.announce("%s caught the capitone: watch the water" % Game.TEAM[e.team], Game.TEAM_COLOR[e.team])
 			"cafe":
 				if e.team == my_team or _seen(world.cafes[e.i].pos):
 					fx.ring(world.cafes[e.i].pos, 4.0, Game.TEAM_COLOR[e.team], 0.8)

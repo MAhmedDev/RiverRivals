@@ -1006,8 +1006,12 @@ func _go(p: Vector2, avoid := true) -> void:
 
 func _do_job() -> void:
 	match job.type:
-		"lane": _lane(job.lane, job.get("push", false), job.get("group", false))
-		"alleys": _alleys()
+		"lane":
+			if job.get("group", false) or not _eel():
+				_lane(job.lane, job.get("push", false), job.get("group", false))
+		"alleys":
+			if not _eel():
+				_alleys()
 		"boss": _boss()
 		"rally":
 			if me.pos.distance_to(job.pos) > 4.0:
@@ -1343,6 +1347,40 @@ func _attack_camp(i: int) -> void:
 			if fits and world.cast(me, slot, m.pos):
 				return
 	world.cmd_attack(me, m)
+
+var eel_since := -1.0
+var eel_off := 0.0
+## The eel in the canal: everybody hears it splash. Whoever works the alleys goes for it from afar, their helpers when it passes.
+func _eel() -> bool:
+	var m: Unit = world.eel.unit
+	var t := world.t
+	if m == null or t < eel_off or role not in ["alleys", "support"]:
+		eel_since = -1.0
+		return false
+	var d := m.pos.distance_to(me.pos)
+	var long: float = t - world.eel.since              # the longer nobody goes, the further it is worth the walk
+	if d > (24.0 + minf(30.0, long * 0.4) if role == "alleys" else 11.0) or me.hp_frac() < 0.5 or brain.threat(m.pos, 2.0) > friends.size() + (1.3 if eel_since < 0.0 else 2.0):
+		eel_since = -1.0
+		return false
+	if eel_since < 0.0:
+		eel_since = t
+	elif t - eel_since > 24.0:          # it is laughing at us
+		eel_since = -1.0
+		eel_off = t + 40.0
+		return false
+	if not world.sees(me.team, m):
+		_go(m.pos)
+		return true
+	if role == "alleys":
+		_slipper(m)
+		if not m.alive:              # that was it
+			return true
+	if d < 6.0 and me.mana > me.max_mana * 0.4:
+		for slot: int in [0, 1, 2]:
+			if me.ready(slot, t) and me.ability(slot).kind in ["line", "blast"] and d < me.ability(slot).range and world.cast(me, slot, m.pos):
+				return true
+	world.cmd_attack(me, m)
+	return true
 
 ## The slipper: a boss is kept for the last blow, and anybody who works the alleys may try to steal it. An ordinary animal gets
 ## it when it is dear or hurts, but never when a boss is due and it would be missed.

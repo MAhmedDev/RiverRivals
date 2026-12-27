@@ -45,6 +45,10 @@ const BASKET_STAYS := 45.0
 const BASKET_R := 1.9
 const BASKET_GOLD := 30.0
 const WATCH_FOR := 90.0          # so long the grandmother keeps an eye on her corner for whoever took her basket
+const SHEET_WAIT := 0.6           # so long unseen behind the washing, then the first blow on a hero throws a sheet over them
+const SHEET_LEAD := 1.5           # it still counts so long after coming out
+const SHEET_FOR := 1.25           # under it they see a few steps and are slower
+const SHEET_BARE := 40.0          # and the line hangs empty so long and hides nobody
 const WATCH_SIGHT := 12.0
 const WATCH_OVER := 4.0          # from up there she looks over pavement, stalls and the corner of a house, but not over a whole block
 const WATCH_AGAIN := 10.0        # and calls the same one out again after so long out of her sight
@@ -155,6 +159,7 @@ var scooters: Array[Dictionary] = []      # {id, side, s: how far along, pos, di
 var traffic_at := TRAFFIC_FIRST
 var horned := false
 var lotto := {"at": LOTTO_FIRST, "lane": -1, "n": 0, "open": false, "by": -1, "progress": 0.0}   # lane and n are known once the crier calls
+var bare := {}                     # hiding place -> until when its line is empty
 var watch: Array = []             # one for each balcony, pair * 2 + side: {"pos", "team": -1 for nobody, "until", "told": {hero id: when last seen}}
 var baskets := {"at": BASKET_FIRST, "pair": -1, "left": [false, false], "until": 0.0}     # one on each half; left: still hanging there
 var coat := {"at": COAT_FIRST, "spot": -1, "east": false, "until": 0.0, "item": "", "trick": false, "met": false}      # spot: -1 while he is not there; trick is not known to anybody
@@ -959,6 +964,7 @@ func _status(u: Unit) -> void:
 		_rumour(u)
 	if u.kind == Unit.Kind.HERO and u.alive:
 		_leave_prints(u)
+		_lurk(u)
 	u.ms_now = u.ms * (1.0 + haste) * (1.0 - slow)
 	if u.kind == Unit.Kind.HERO and map.wading(u.pos) and (not calm or _ferried(u)):
 		u.ms_now *= 1.15 if _ferried(u) else (SLIPPERY_PACE if t < slippery[u.team] else GameMap.WADE)
@@ -1061,8 +1067,34 @@ func _rumour(u: Unit) -> void:
 	if u.unseen:
 		u.ambush = t + AMBUSH
 
+## The hiding place at p, 0 for none or while its line is empty.
+func hides(p: Vector2) -> int:
+	var patch := map.reed_at(p)
+	return 0 if patch != 0 and t < float(bare.get(patch, -1.0)) else patch
+
+func _lurk(u: Unit) -> void:
+	var patch := 0 if u.below or u.like != null else hides(u.pos)
+	if patch != u.lurk:
+		u.lurk = patch
+		u.lurk_from = t
+	if patch != 0 and t - u.lurk_from >= SHEET_WAIT and not sees(1 - u.team, u) and t - u.last_combat > 1.0:
+		u.sheet_until = t + SHEET_LEAD
+		u.sheet_from = patch
+
+## The first blow out of the washing takes a wet sheet along.
+func _sheet(u: Unit, v: Unit) -> void:
+	u.sheet_until = -1.0
+	if t < float(bare.get(u.sheet_from, -1.0)):
+		return
+	bare[u.sheet_from] = t + SHEET_BARE
+	v.sheeted = t + SHEET_FOR
+	v.dim_until = maxf(v.dim_until, t + SHEET_FOR)
+	add_effect(v, Unit.Fx.SLOW, SHEET_FOR, 0.30, u)
+	emit({"t": "sheet", "u": u, "v": v, "i": u.sheet_from, "pos": map.reed_spots[u.sheet_from - 1]})
+	_trick(u, v, "Washing day")
+
 func _off_the_street(p: Vector2) -> bool:
-	if map.reed_at(p) != 0:
+	if hides(p) != 0:
 		return true
 	return not map.wading(p) and map.lane_dist(0, p) > 6.0 and map.lane_dist(1, p) > 6.0 and map.lane_dist(2, p) > 6.0
 
@@ -2282,6 +2314,8 @@ func damage(src: Unit, dst: Unit, amount: float, type: String, info: Dictionary)
 				src.still_since = t
 				amount *= HEARSAY
 				_trick(src, dst, "Who was that?")
+			if dst.kind == Unit.Kind.HERO and dst.like == null and t < src.sheet_until and not info.has("dot"):
+				_sheet(src, dst)
 			if dst.kind == Unit.Kind.HERO and dst.like == null and t < src.astray:
 				src.astray = -1.0
 				amount *= 1.12
@@ -4022,7 +4056,7 @@ func _near_any(eyes: Array[Unit], p: Vector2, r: float) -> bool:
 	return false
 
 func point_visible(team: int, p: Vector2, eyes: Array[Unit]) -> bool:
-	var patch := map.reed_at(p)
+	var patch := hides(p)
 	for e in eyes:
 		var d := e.pos.distance_squared_to(p)
 		if d > e.sight * e.sight:

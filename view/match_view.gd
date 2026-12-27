@@ -1169,6 +1169,9 @@ func _consume_events() -> void:
 				coat_man.news(e)
 			"food", "food_lost", "food_in", "baking", "pizza", "pizza_gone":
 				larder.news(e)
+			"sheet":
+				fx.ring(e.v.pos, 1.2, Color(0.93, 0.93, 0.88), 0.35)
+				sfx.at("flutter", e.v.pos, 1.0, 0.7)
 			"flock":
 				pigeons.news(e)
 			"basket_down", "basket_taken", "called_out":

@@ -7,6 +7,7 @@ uniform sampler2D rock_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D slab_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform sampler2D fog_tex : filter_linear, repeat_disable;
 uniform vec4 walkers[10];
+uniform vec4 empty_lines[24];               // hiding places: where, and how much of the washing is off the line
 uniform sampler2D lamp_tex : filter_linear, repeat_disable, hint_default_black;
 uniform float dusk = 0.0;
 uniform bool use_fog = true;
@@ -21,7 +22,8 @@ void vertex() {
 		float gust = textureLod(noise_tex, wp.xz / 40.0 + vec2(TIME * 0.045, TIME * 0.018), 0.0).r;
 		VERTEX.z += (sin(TIME * 2.3 + f.y * 40.0 + wp.x * 2.0) * 0.07 + (gust - 0.42) * 0.55) * CUSTOM1.z; VERTEX.x += sin(TIME * 1.7 + f.y * 60.0) * 0.03 * CUSTOM1.z;
 	}
-	if (f.x == 9.0) { for (int i = 0; i < 10; i++) { near = max(near, smoothstep(3.2, 1.0, distance(wp.xz, walkers[i].xy)) * walkers[i].z); } }
+	if (f.x == 9.0) { for (int i = 0; i < 10; i++) { near = max(near, smoothstep(3.2, 1.0, distance(wp.xz, walkers[i].xy)) * walkers[i].z); }
+		for (int i = 0; i < 24; i++) { vec2 away = abs(wp.xz - empty_lines[i].xy); if (away.x < 3.2 && away.y < 2.0) { near = max(near, empty_lines[i].z * 1.5); } } }
 	if (f.x >= 100.0) {      // over the street: what is this high up covers whoever stands a little further back, since the camera looks down at a slant
 		f.x -= 100.0; vec2 over = wp.xz - vec2(0.0, max(0.0, wp.y - 0.9) * 0.69); for (int i = 0; i < 10; i++) { near = max(near, smoothstep(2.2, 1.1, distance(over, walkers[i].xy)) * walkers[i].z * 1.2); }
 	}

@@ -787,6 +787,23 @@ func _hour(d: float) -> void:
 		if m:
 			m.set_shader_parameter("dusk", d)
 
+var _bare := PackedVector4Array()
+
+## Whoever is hit out of the washing has it over their head: that line is empty until somebody hangs out the next lot.
+func _lines(w: World) -> void:
+	if w.bare.is_empty():
+		return
+	var now := PackedVector4Array()
+	now.resize(24)
+	for i in w.map.reed_spots.size():
+		var left := float(w.bare.get(i + 1, -1.0)) - w.t
+		var at := w.map.reed_spots[i]
+		now[i] = Vector4(at.x, at.y, clampf(left / 0.8, 0.0, 1.0), 0.0)
+	if now != _bare:
+		_bare = now
+		for m in plant_mats:
+			m.set_shader_parameter("empty_lines", now)
+
 var _clear := {}                 # hero -> [last place seen, how much makes way for them, 0 to 1]
 
 ## Cloth, leaves and lamps make way for heroes, and the water ripples round them, but only for those the player may see (`seen`):
@@ -808,6 +825,8 @@ func follow(focus: Vector2, heroes: Array[Unit], seen: Callable) -> void:
 		w.append(Vector4(-99, -99, 0, 0))
 	for m in plant_mats:
 		m.set_shader_parameter("walkers", w)
+	if world:
+		_lines(world)
 	if world:
 		var d := (late_at(world.t) if City.capodanno() else dusk_at(world.t)) if hour_override < 0.0 else hour_override
 		if absf(d - dusk) > 0.004 or absf(gloom - _gloom) > 0.01 or (gloom == 0.0 and _gloom > 0.0):

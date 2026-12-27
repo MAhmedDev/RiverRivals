@@ -38,6 +38,10 @@ var limb := Vector3.ZERO     # minions and monsters: leg length, how far legs sw
 
 static var _limbs: Dictionary = {}
 
+var sheet: MeshInstance3D            # the washing over their head
+var sheet_in := 0.0
+var sheet_off := 0.0
+
 ## Reads a creature's leg length, leg swing and wheel radius from its mesh, so that its steps cover the ground it really covers.
 static func limbs(key: String, m: MeshInstance3D) -> Vector3:
 	if not _limbs.has(key):
@@ -381,8 +385,37 @@ func _sync_hero(alpha: float, dt: float) -> void:
 		rig.interrupt()
 	rig.place(spot, yaw, v, body.scale.x)
 	rig.animate(dt)
+	_sheet(dt)
 
 ## Heroes watch what matters to them: whoever they are attacking, or the nearest enemy hero.
+## A wet sheet over their head: it drops on them, and slides off when it is over.
+func _sheet(dt: float) -> void:
+	var on := world != null and unit.alive and world.t < unit.sheeted
+	if on and sheet == null:
+		sheet = Creatures.spawn("p_sheet")
+		add_child(sheet)
+		sheet_in = 0.0
+	if sheet == null:
+		return
+	sheet_in += dt
+	var head := body.transform * rig.crown()
+	if on:
+		var drop := 1.0 - minf(1.0, sheet_in / 0.14)
+		var sway := sin(sheet_in * 11.0) * 0.16
+		sheet.position = head + Vector3(0.0, drop * 0.9, 0.0)
+		sheet.rotation = Vector3(sway * 0.7, yaw + sway, sway)
+		sheet.scale = Vector3(1.0 + drop * 0.5, 1.0 - drop * 0.35, 1.0 + drop * 0.5) * body.scale.x
+		sheet_off = 0.0
+		return
+	sheet_off += dt / 0.45                       # to the ground behind them, flat, and gone
+	var back := Vector3(-cos(yaw), 0.0, sin(yaw))
+	sheet.position += (back * 1.6 + Vector3.DOWN * 4.2 * sheet_off) * dt
+	sheet.position.y = maxf(sheet.position.y, body.position.y + 0.35)
+	sheet.scale = Vector3(1.0 + sheet_off * 0.35, maxf(0.12, 1.0 - sheet_off), 1.0 + sheet_off * 0.35) * body.scale.x
+	if sheet_off >= 1.0:
+		sheet.queue_free()
+		sheet = null
+
 func _gaze(aim: float, dt: float) -> float:
 	var ahead := wrapf(aim - yaw, -PI, PI)
 	gaze_at -= dt

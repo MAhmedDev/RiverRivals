@@ -56,6 +56,7 @@ func _init() -> void:
 	_wells()
 	_flocks()
 	_arrival()
+	_laundry()
 	_watch()
 	_wade()
 	_hunt()
@@ -413,6 +414,39 @@ func _arrival() -> void:
 	w.cmd_move(me, w.map.settle(foe.pos + Vector2(-2, 18)))
 	for i in 60: w.step()
 	ok("a person who turns round is no longer expected", not brain.visits.has(foe) or brain.visits[foe].u != me)
+
+## The first blow out of the washing throws a sheet over them, once, and then the line hangs empty and hides nobody.
+func _laundry() -> void:
+	for town: String in Towns.DB:
+		var w := World.new(5, GameMap.new(town))
+		var me := w.add_hero("carmela", 0)
+		var foe := w.add_hero("gennaro", 1)
+		var at: Vector2 = w.map.reed_spots[4]
+		var put := func(a: Vector2, b: Vector2) -> void:
+			me.pos = w.map.settle(a); me.prev = me.pos
+			foe.pos = w.map.settle(b); foe.prev = foe.pos
+		put.call(at, at + Vector2(6, 0))
+		w.step()
+		w.damage(me, foe, 10.0, "phys", {"attack": true})
+		ok(town + ": who only runs through the washing takes no sheet along", foe.sheeted < w.t and w.bare.is_empty())
+		me.last_combat = -9.0
+		foe.last_combat = -9.0
+		for i in 60:
+			put.call(at, at + Vector2(6, 0))
+			w.step()
+		var hidden := not w.sees(1, me)
+		w.events.clear()
+		w.damage(me, foe, 10.0, "phys", {"attack": true})
+		ok(town + ": who has waited there does", hidden and foe.sheeted > w.t + 1.0 and foe.dim_until > w.t + 1.0 and w.events.any(func(e: Dictionary) -> bool: return e.t == "sheet"), str(hidden))
+		foe.sheeted = -1.0
+		w.damage(me, foe, 10.0, "phys", {"attack": true})
+		ok(town + ": but only once", foe.sheeted < w.t)
+		for i in 30:
+			put.call(at, at + Vector2(6, 0))
+			w.step()
+		ok(town + ": the empty line hides nobody", w.hides(at) == 0 and w.sees(1, me))
+		w.t += World.SHEET_BARE
+		ok(town + ": and then there is washing again", w.hides(at) != 0)
 
 ## Birds in the alleys: whoever walks through them is given away, not who it is, and one can go round.
 func _flocks() -> void:

@@ -29,6 +29,7 @@ var order_spots: Array
 
 var walk := PackedByteArray()
 var reeds := PackedByteArray()
+var reed_spots: Array[Vector2] = []      # the middle of each hiding place; number 1 is the first
 var water := PackedByteArray()
 var road := PackedByteArray()
 var nearest := PackedInt32Array()
@@ -229,6 +230,7 @@ func _paint(d: Dictionary) -> void:
 	for r: Vector2 in reeds_west:
 		all_reeds.append(r)
 		all_reeds.append(mirror(r))
+	reed_spots.assign(all_reeds)
 	for r: Vector2 in all_reeds:
 		for y in range(int(r.y) - 3, int(r.y) + 4):
 			for x in range(int(r.x) - 4, int(r.x) + 5):

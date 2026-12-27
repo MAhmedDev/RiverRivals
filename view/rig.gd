@@ -408,6 +408,10 @@ func _put(b: String, at: Vector3) -> void:
 func _at(b: String) -> Vector3:
 	return sk.get_bone_global_pose(id[b]).origin
 
+## The top of the hat, in the body's own space: whatever is on the head goes along with it. What is carried higher still does not count.
+func crown() -> Vector3:
+	return sk.transform * (sk.get_bone_global_pose(id["head"]) * Vector3(0.02, minf(0.78, skins[0].mesh.get_aabb().end.y - rest["head"].y + 0.03), 0.0))
+
 static func _euler(x: float, y: float, z: float) -> Quaternion:
 	return Basis.from_euler(Vector3(x, y, z) * (PI / 180.0)).get_rotation_quaternion()
 

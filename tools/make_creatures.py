@@ -913,6 +913,15 @@ def p_coat(_=0):
     for z in (1, -1): s.limb(V(0, .34, .20 * z), V(.03, .24, .52 * z), .12, .115, c, "root", .05); s.limb(V(.03, .24, .52 * z), V(.12, .02, .74 * z), .115, .12, c, "root", .04); s.limb(V(.115, .03, .735 * z), V(.135, -.03, .755 * z), .135, .135, l, "root", .01); s.limb(V(.07, .56, .17 * z), V(.13, .22, .03 * z), .07, .05, l, "root", .02, flat=(.5, 1, 1.4)); [s.ball(V(.135, y, .09 * z), V(.018, .028, .028), b, "root", 0) for y in (.08, -.28)]
     s.ring(V(0, -.09, 0), .30, .040, b, "root", squash=(.44, 1.0)); s.slab(V(.15, -.09, 0), V(.02, .055, .06), g, "root", bevel=.01); return s, dict(voxel=.017, faces=3000)
 
+def p_sheet(_=0):
+    """A bed sheet somebody is under: the crown of the head at the origin, striped along the hem, two pegs still on it."""
+    s = Creature({}, floor=-9); w, b, p = s.mat((.76, .75, .71), CLOTH, rough=.9), s.mat((.22, .42, .64), CLOTH, rough=.9), s.mat((.74, .46, .20), WOOD); P = [(-1.14, .56), (-.86, .48), (-.56, .42), (-.36, .385), (-.20, .345), (-.08, .275), (.02, .15), (.05, .02)]
+    s.lathe(V(0, 0, 0), P, w, "root", folds=7, amp=.085, seed=.6, squash=(1.0, 1.06))
+    q = s.parts[-1]; f0, lo, hi = q["fn"], q["lo"], q["hi"]                       # the stripes follow the same folds
+    for y in (-1.04, -.88): s.add(lambda p, y=y: np.maximum(f0(p) - .010, np.abs(p[:, 1] - y) - .042), V(lo[0] - .02, y - .05, lo[2] - .02), V(hi[0] + .02, y + .05, hi[2] + .02), b, "root", .004)
+    for z in (-1, 1): s.slab(V(.02, .035, .17 * z), V(.018, .075, .020), p, "root", R=rot(X, 24 * z), bevel=.006)
+    return s, dict(voxel=.018, faces=3200)
+
 def capitone():
     """The Christmas eel that got away from the kitchen table, ribbon, price and all. Humps out of the water, as the match camera sees it."""
     s = Creature(dict(hips=(0, .25, 0), chest=(0, .3, 0), head=(.62, .34, 0), skirt_b=(-.62, .25, 0), hair=(0, 9, 0)), BEAST)
@@ -939,7 +948,7 @@ def capitone():
     return s, dict(voxel=.0095, faces=9000)
 
 ALL = {f"{f.__name__}{t}": (f, t) for f in (melee, ranged, siege, tower, core, baker) for t in (0, 1)}
-ALL.update({f.__name__: (f, None) for f in (gatto, gabbiano, granchio, capitone, siren, mountain, post, lotto, sweeper, signora, panaro, player, musician, zampognaro, supporter, strillone, taxi, tourist, chandelier, drum, hoof, scooter, riders_couple, riders_boxes, riders_family, riders_nonna, p_cheese, p_ball, p_tomato, p_calzone, p_cutter, p_rocket, p_shard, p_writ, p_keys, p_card, p_note, p_lemon, p_mozzarella, p_anchovies, p_clams, coatman, brick, p_box, customer, piano, horn, haunt, pot)})
+ALL.update({f.__name__: (f, None) for f in (gatto, gabbiano, granchio, capitone, p_sheet, siren, mountain, post, lotto, sweeper, signora, panaro, player, musician, zampognaro, supporter, strillone, taxi, tourist, chandelier, drum, hoof, scooter, riders_couple, riders_boxes, riders_family, riders_nonna, p_cheese, p_ball, p_tomato, p_calzone, p_cutter, p_rocket, p_shard, p_writ, p_keys, p_card, p_note, p_lemon, p_mozzarella, p_anchovies, p_clams, coatman, brick, p_box, customer, piano, horn, haunt, pot)})
 ALL.update({f"{f.__name__}{t}{x}": (lambda t, f=f, who=who: f(t, who), t) for f, x, who in ((melee, "b", "zia"), (melee, "c", "nonno"), (ranged, "b", "ninnella"), (ranged, "c", "spilungone")) for t in (0, 1)})
 PAINTS = {"": (.05, .62, .58), "_r": (.80, .06, .05), "_y": (.97, .70, .16)}
 def parked(paint): s, o = scooter(paint=paint, lit=False); return s, dict(voxel=.0135, faces=1500)       # the same one, seen from further away and never close

@@ -181,8 +181,10 @@ func _bars() -> void:
 			elif u.sharp > 0: note = "THREE COLOURS " + "I".repeat(u.sharp)
 			elif u.dared > hud.game.world.t: note = "CHALLENGED"
 			elif u.drenched > hud.game.world.t: note = "SOAKED"
+			elif u.sheeted > hud.game.world.t: note = "UNDER THE CLOTH"
 			elif u.dim_until > hud.game.world.t: note = "IN THE DARK"
 			elif u.unseen or u.slip_until > hud.game.world.t: note = "UNSEEN"
+			elif u.is_player and u.sheet_until > hud.game.world.t: note = "CLOTH READY"
 			elif u.like != null and u.team == hud.game.my_team: note = "NOT HIM"
 			elif u.parrot > hud.game.world.t: note = "GO ON, SAY IT"
 			if note != "":

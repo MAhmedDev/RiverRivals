@@ -143,7 +143,8 @@ var bare := false               # and without his coat
 var stripped := 0.0
 var from_above := false        # in a match: chins up, or caps, leaves and curls hide every face
 ## How far, in degrees. Only the fifteen from Iquitos and Kinshasa: the camera looks down at them more steeply than at a drawing.
-const CHIN := {"aurelia": 16.0, "tonton": 12.0, "bea": 16.0, "merveille": 16.0, "shapi": 16.0, "casimiro": 26.0, "dieudonne": 24.0, "signal": 14.0, "pelejo": 18.0, "bufeo": 20.0, "eusebio": 16.0, "zoraida": 10.0, "kapi": 6.0}
+const CHIN := {"aurelia": 16.0, "tonton": 12.0, "bea": 16.0, "merveille": 16.0, "shapi": 16.0, "casimiro": 26.0, "dieudonne": 24.0, "signal": 14.0, "pelejo": 18.0, "bufeo": 20.0, "eusebio": 16.0, "zoraida": 10.0, "kapi": 6.0,
+	"concetta": 30.0, "totonno": 24.0, "sasa": 22.0, "assunta": 20.0, "gaetano": 20.0, "gennaro": 16.0, "pulcinella": 16.0, "rosaria": 16.0, "pasquale": 14.0, "carmela": 12.0, "nunzia": 12.0, "fiammetta": 10.0, "mimi": 10.0}
 var raining := false           # Aurelia: the cloud is at work, not on its lead
 var cloud_w := 1.0
 var beckoning := false         # somebody like Shapi: waves people over

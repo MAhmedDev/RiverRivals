@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Faces from above**: Concetta, Totonno and Sasà before (top) and after (below), as the match camera sees them.
+
+![Faces](naples_faces.jpg)
+
 **Mimì**: before (left) and after (right), from the match camera and near; last the back.
 
 ![Mimì](mimi.jpg)

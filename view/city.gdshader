@@ -11,7 +11,9 @@ uniform sampler2D lamp_tex : filter_linear, repeat_disable, hint_default_black;
 uniform float dusk = 0.0;
 uniform bool use_fog = true;
 varying vec3 wp; varying flat vec4 f; varying flat vec2 base; varying float near;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// A die in whole numbers, on a grid of a thousandth. The usual one, fract(sin(x) * 43758), hangs on the last digit of x, and houses are numbered with fractions:
+// the same house had a green door in the browser and a shutter on the desktop.
+float hash(vec2 p) { uvec2 q = uvec2(ivec2(floor(p * 1024.0 + 0.5))); uint h = (q.x * 1597334677u) ^ (q.y * 3812015801u); h = (h ^ (h >> 15u)) * 2654435769u; h ^= h >> 13u; return float(h >> 8u) / 16777216.0; }
 global uniform float rained;          // rain on the roofs, 0 to 1
 void vertex() {
 	f = CUSTOM0; base = CUSTOM1.xy; wp = VERTEX; near = 0.0;

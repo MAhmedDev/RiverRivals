@@ -71,6 +71,19 @@ void fragment() {
 	vec2 gx = dFdx(g); vec2 gy = dFdy(g); vec3 ca = vec3(0.0); vec3 cn = vec3(0.0); vec3 co = vec3(0.0);
 	// Everywhere: dark volcanic paving, worn smooth, in slabs laid at a slant; warmer in the old town, cooler by the water
 	{ vec2 q = mat2(vec2(0.78, 0.62), vec2(-0.62, 0.78)) * p / 4.6; vec2 qx = dFdx(q); vec2 qy = dFdy(q); ca = IN(textureGrad(slab_a, q, qx, qy).rgb); cn = textureGrad(slab_n, q, qx, qy).rgb; co = SLAB_O(q, qx, qy); ca = vec3(dot(ca, vec3(0.3, 0.55, 0.15))) * mix(vec3(1.12, 0.98, 0.84), vec3(0.92, 0.96, 1.00), south) * (0.78 + 0.35 * mid.g); }
+#if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
+	{	// The alleys: small dark stones laid in fans, one bow beside the other, as far as the men who did it could reach from where they knelt
+		vec2 q = mat2(vec2(0.78, 0.62), vec2(-0.62, 0.78)) * p; const float W = 2.7; const float R = 1.95;
+		float col = floor(q.x / W); float x_ = q.x - (col + 0.5) * W; float v = q.y + R - sqrt(R * R - x_ * x_); float u = asin(x_ / R) * R;
+		float k_ = v / 0.33; float row = floor(k_); float l_ = u / 0.37 + 0.5 * mod(row, 2.0) + 0.3 * hash(vec2(row, col)); float px = max(fwidth(q.y) / 0.33, fwidth(q.x) / 0.37); float soft = smoothstep(0.75, 0.25, px);
+		vec2 id = vec2(floor(l_) + col * 19.0, row); float one = mix(0.5, hash(id), soft); vec2 f_ = abs(vec2(fract(l_), fract(k_)) - 0.5);
+		float side_ = max(f_.x, f_.y) * 0.72 + length(f_) * 0.34; float joint = smoothstep(0.41 - px * 0.5, 0.52, side_) * soft; float seam = smoothstep(0.10, 0.03, W * 0.5 - abs(x_)) * soft;
+		vec3 tone = mix(vec3(1.12, 0.98, 0.84), vec3(0.92, 0.96, 1.00), south); float base = dot(IN(textureLod(slab_a, vec2(0.5), 12.0).rgb), vec3(0.3, 0.55, 0.15));
+		vec3 stone = base * tone * (0.80 + 0.34 * one) * (0.80 + 0.35 * mid.g) * (1.0 + 0.10 * soft * (0.5 - side_)); stone = mix(stone, stone * vec3(1.16, 0.96, 0.80), step(0.86, one));
+		float wet = smoothstep(0.54, 0.70, mid.b); vec3 dirt = mix(vec3(0.052, 0.046, 0.038), vec3(0.050, 0.066, 0.026), wet);      // earth between them, and moss where it stays damp
+		ca = mix(stone, dirt, max(joint, seam * 0.6) * 0.72); cn = vec3(0.5, 0.5, 1.0); co = vec3(1.0 - 0.25 * joint, 0.70, 0.55);
+	}
+#endif
 #ifdef TOWN_IQUITOS
 	// Red clay, trodden hard, with the marks of the last rain; grass comes back wherever nobody walks
 	vec3 fine = texture(noise_tex, p / 3.1).rgb; vec3 grit = texture(noise_tex, p / 0.83).rgb;

@@ -214,3 +214,13 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 - Picking a new city for the first time in a browser: the loading screen may stand still for a few seconds.
 - A real press of Ctrl + W during a match in the browser was never tested, only imitated.
 - Flicker by night was measured at only three places in each new city and one in Naples, in small pictures: 0.16% and 0.24% of a picture (median), Naples 0.25%.
+
+## Naples, 27 December
+
+**The ground**: left before, right after. The canal, Parthenope's cove, the alleys
+
+![Naples](naples_ground.jpg)
+
+**The animals' own moves**: the cat jumps, the gull dives, the crab snaps, the mountain throws stones. Whoever leaves the chalk marks is not hurt
+
+![Animals](animal_moves.jpg)

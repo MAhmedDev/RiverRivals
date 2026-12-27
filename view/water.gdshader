@@ -61,7 +61,21 @@ void fragment() {
 #elif defined(TOWN_KINSHASA)
 	body = mix(vec3(0.150, 0.138, 0.090), vec3(0.054, 0.074, 0.070), smoothstep(0.2, 0.95, murk)); body = mix(body, vec3(0.120, 0.150, 0.130), wild * 0.55);
 #else
+	body = mix(body, vec3(0.012, 0.150, 0.200), 0.55);          // a harbour in the afternoon, not the open sea at night
 	body = mix(body, vec3(0.010, 0.230, 0.240), mire * 0.70);
+	{	// The floor of a villa that sank long ago: a shell in a ring of waves, laid in small stones. Where it lies, Parthenope comes up.
+		vec2 m = q - vec2(80.0, 70.0) + rip * 0.30; float d = length(m); vec2 k = vec2(m.x, 2.9 - m.y); float an = atan(k.x, k.y); float fan = length(k);
+		vec2 cell = abs(fract(m * 3.2) - 0.5); float grout = 0.78 + 0.22 * smoothstep(0.48, 0.38, max(cell.x, cell.y));
+		float worn = smoothstep(0.26, 0.46, textureLod(noise_tex, q / 9.0, 2.0).r + 0.10);
+		float ring = (smoothstep(0.16, 0.06, abs(d - 5.05)) + smoothstep(0.12, 0.04, abs(d - 4.0)) + smoothstep(0.13, 0.05, abs(d - 4.52 - 0.24 * sin(atan(m.y, m.x) * 22.0)))) * worn;
+		float leaf = an * 5.6; float open_ = smoothstep(0.86, 0.82, abs(an)); float rim = 5.35 + 0.34 * abs(cos(leaf * 1.5708 + 1.5708));      // nine ribs, each with a round end
+		float shell = smoothstep(rim, rim - 0.10, fan) * open_ * smoothstep(0.9, 1.0, fan) + smoothstep(0.62, 0.52, length((k - vec2(0.0, 0.55)) * vec2(0.62, 1.0)));
+		shell = min(shell, 1.0) * (0.55 + 0.45 * worn); float groove = smoothstep(0.02, 0.20, abs(fract(leaf * 0.5) - 0.5) * 2.0 * fan * 0.25);
+		float band = smoothstep(0.10, 0.02, abs(fan - 3.0)) + smoothstep(0.10, 0.02, abs(fan - 4.2)); vec3 stone = mix(vec3(0.34, 0.40, 0.30), vec3(0.42, 0.20, 0.13), step(0.5, fract(leaf * 0.25 + 0.25)) * 0.75 + band * 0.25);
+		body = mix(body, vec3(0.004, 0.095, 0.130), smoothstep(6.2, 5.2, d) * 0.60);
+		body = mix(body, vec3(0.30, 0.38, 0.30), min(ring, 1.0) * grout * 0.38);
+		body = mix(body, stone * mix(0.35, 1.0, groove), shell * grout * 0.55);
+	}
 #endif
 	 body = mix(body, vec3(0.050, 0.022, 0.016), court * 0.8); body *= mix(1.0, 0.45, dusk) * lit;
 	// The sky in the water
@@ -74,6 +88,17 @@ void fragment() {
 	// Smooth wavelets (the noise is read blurred: its finest detail looks like scratches) lie across the view, so the sky breaks into fine bars; where the water runs smooth they join up
 	float w1 = textureLod(noise_tex, vec2(q.x / 6.0 + rip.x * 0.16, q.y / 2.6 - TIME * 0.030), 4.0).g; float w2 = textureLod(noise_tex, vec2(q.x / 2.8 - rip.y * 0.12, q.y / 1.1 - TIME * 0.052), 4.0).g; float calm = texture(noise_tex, q / 23.0 + vec2(0.0, -TIME * 0.006)).b;
 	float glint = smoothstep(0.34, 0.86, w1 * 0.55 + w2 * 0.45 + (cloud - 0.5) * 0.16 + (calm - 0.5) * 0.34 + meet * 0.05); float mirror = (0.10 + 0.62 * glint) * mix(1.0, 1.2, dusk) * (1.0 - mire * 0.30) * mix(1.0, 0.40, court);
+#if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
+	mirror = mix(mirror, 0.10 + 0.16 * smoothstep(0.25, 0.95, glint), 0.80 * (1.0 - dusk * 0.6)) * (1.0 - mire * 0.55);      // the sky lies over it as a tone, not in torn pieces
+	// Little waves as one would draw them: short bows that swell and fade, each in its own time, drifting with the current
+	float bows = 0.0;
+	for (int i = 0; i < 2; i++) {
+		vec2 g = (q + rip * 0.25 + vec2(float(i) * 1.37, -TIME * (0.22 + 0.10 * float(i)))) / vec2(2.3, 1.15); vec2 id = floor(g); float h = fract(sin(dot(id + float(i) * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
+		vec2 c = fract(g) - vec2(0.32 + 0.36 * fract(h * 13.0), 0.35 + 0.30 * fract(h * 29.0)); float half_ = 0.16 + 0.12 * fract(h * 7.0); c.y += 0.55 * c.x * c.x / half_;
+		float swell = sin(TIME * (0.7 + 0.5 * h) + h * 40.0); bows = max(bows, smoothstep(0.075, 0.020, abs(c.y)) * smoothstep(half_, half_ * 0.45, abs(c.x)) * smoothstep(0.15, 0.85, swell) * step(0.35, h));
+	}
+	bows *= smoothstep(0.10, 0.45, gap) * step(q.y, 97.0);
+#endif
 #ifdef TOWN_IQUITOS
 	mirror *= mix(0.34, 0.60, mire); sheen = mix(sheen, vec3(dot(sheen, vec3(0.33))) * vec3(1.12, 1.0, 0.84), 0.55 * (1.0 - dusk));      // muddy water gives back little of the sky
 #endif
@@ -111,6 +136,9 @@ void fragment() {
 	ALBEDO = mix(mix(body * murk * (1.0 - dark * 0.30), vec3(0.050, 0.095, 0.026) * lit * mix(1.0, 0.5, dusk), scum), vec3(0.34, 0.37, 0.35) * lit * mix(1.0, 0.45, dusk), foam * 0.42);
 	float sk = mirror * smoothstep(0.0, 0.30, murk) * (1.0 - scum); ALBEDO *= 1.0 - sk;
 	EMISSION = (body * (0.32 + streak * 0.40) * murk * (1.0 - sk) + sheen * sk + mix(vec3(0.34, 0.36, 0.26), vec3(0.20, 0.22, 0.36), dusk) * net * 0.45) * lit + bed * (1.0 - murk) * (1.0 - foam * 0.6) * (1.0 - scum) * vec3(0.78, 0.94, 0.92);
+#if !defined(TOWN_IQUITOS) && !defined(TOWN_KINSHASA)
+	EMISSION += mix(vec3(0.30, 0.42, 0.42), vec3(0.20, 0.26, 0.42), dusk) * bows * 0.55 * lit;
+#endif
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(rip.x * 0.28, 1.0, -rip.y * 0.28)), 0.0)).xyz);
 	ROUGHNESS = mix(0.24, 0.7, max(foam, scum)); SPECULAR = 0.36; METALLIC = 0.0;
 #ifdef TOWN_IQUITOS

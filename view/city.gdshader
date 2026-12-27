@@ -76,7 +76,13 @@ void fragment() {
 		ao = 0.72 + 0.28 * smoothstep(0.0, 1.0, u.y); vec3 t = texture(rock_n, vec2(wp.x + wp.z, wp.y) / 3.0).xyz * 2.0 - 1.0; add = t * 0.10;
 	} else if (kind == 1) {   // pantiles: rounded rows running down the slope
 		float r = u.x / 0.17; float x = fract(r) * 2.0 - 1.0; float course = u.y / 0.24 + 0.08 * hash(vec2(floor(r), f.y)); float id = hash(vec2(floor(r), floor(course))); float round_ = sqrt(max(0.0, 1.0 - x * x)); float px = fwidth(r);
-		float soft = smoothstep(0.9, 0.35, px); c *= (0.72 + 0.50 * id * soft + 0.2 * (1.0 - soft)) * mix(0.80, 0.42 + 0.66 * round_, soft); c *= 1.0 - 0.35 * smoothstep(0.86, 1.0, fract(course)) * soft; c = mix(c, vec3(0.44, 0.42, 0.24) * 0.62, smoothstep(0.52, 0.64, textureLod(noise_tex, wp.xz / 9.0, 3.5).g + (id - 0.5) * 0.14 * soft) * 0.38); add = vec3(x * 0.55 * soft, 0.0, 0.0);
+		// every roof has its age, f.y: old ones browner, patched with whatever tiles were to be had, and with dark runs below the ridge where the rain goes
+		float age = hash(vec2(f.y, 5.0)); float col_ = floor(r); float row_ = floor(course); vec3 base_ = c * mix(vec3(0.88, 0.80, 0.76), vec3(0.60, 0.56, 0.56), age);
+		float fire_ = hash(vec2(col_ + 31.0, row_ + 7.0)); c = mix(base_, base_ * vec3(0.80, 0.72, 0.70), smoothstep(0.82, 0.86, fire_) * smoothstep(0.9, 0.35, fwidth(r))); c = mix(c, mix(base_, vec3(0.46, 0.33, 0.20), 0.28), smoothstep(0.16, 0.12, fire_) * smoothstep(0.9, 0.35, fwidth(r)));
+		vec2 at_ = vec2(0.2 + 0.6 * hash(vec2(f.y, 6.0)), 0.3 + 0.4 * hash(vec2(f.y, 7.0))) * f.zw; vec2 big_ = vec2(0.55 + 0.75 * hash(vec2(f.y, 8.0)), 0.35 + 0.40 * hash(vec2(f.y, 9.0)));
+		vec2 in_ = step(abs(vec2(col_ * 0.17, row_ * 0.24) - at_), big_); c = mix(c, base_ * mix(vec3(1.26, 1.14, 1.04), vec3(0.82, 0.76, 0.76), step(0.62, age)), in_.x * in_.y * 0.85 * step(1.6, f.z));
+		float run_ = texture(noise_tex, vec2(u.x / 2.3 + f.y * 9.0, u.y / 15.0 + f.y)).g; c *= 1.0 - (0.30 + 0.30 * age) * smoothstep(0.46, 0.68, run_); c *= 1.0 - 0.34 * smoothstep(0.50, 0.0, u.y + 0.2 * nz.r) - 0.22 * smoothstep(f.w - 0.30, f.w, u.y);
+		float soft = smoothstep(0.9, 0.35, px); c *= (0.82 + 0.28 * id * soft + 0.14 * (1.0 - soft)) * mix(0.80, 0.42 + 0.66 * round_, soft); c *= 1.0 - 0.35 * smoothstep(0.86, 1.0, fract(course)) * soft; c = mix(c, vec3(0.44, 0.42, 0.24) * 0.62, smoothstep(0.52, 0.64, textureLod(noise_tex, wp.xz / 9.0, 3.5).g + (id - 0.5) * 0.14 * soft) * 0.20); add = vec3(x * 0.55 * soft, 0.0, 0.0);
 	} else if (kind == 2) {   // roof terrace
 #if defined(TOWN_IQUITOS) || defined(TOWN_KINSHASA)
 		const float sort = 0.0;

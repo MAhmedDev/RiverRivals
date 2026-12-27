@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**Tiled roofs with an age**: before on the left, after on the right
+
+![Old roofs](old_roofs.jpg)
+
 **Asleep with their eyes shut**: cat, tigrillo, goat; gull, river wolf, shoebill
 
 ![Eyes shut](eyes_shut.jpg)

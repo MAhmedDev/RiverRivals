@@ -241,6 +241,10 @@ The river runs along the lanes. Bosses: Mokele, who stops the river, and Old Num
 
 ![Great moves](great_moves.jpg)
 
+**The Mountain's floor** before and after: only the warning is red now
+
+![Floor](mountain_floor.jpg)
+
 **Wet footprints** of somebody who has just come out of the canal, by day and by night
 
 ![Prints](wet_prints.jpg)

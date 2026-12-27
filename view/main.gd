@@ -471,6 +471,10 @@ func _test_run() -> void:
 		match_view.me.offered = Toppings.offers(match_view.me, w.luck)
 	if opts.has("pause"):
 		match_view.hud.escape.call_deferred()
+	if opts.has("still"):      # still=1: the match stands, without the menu over it, and so does the camera, wherever the mouse is
+		match_view.speed = 0.0
+		match_view.settings = match_view.settings.duplicate()
+		match_view.settings["edge_pan"] = false
 	if opts.has("shot"):
 		await get_tree().create_timer(float(opts.get("wait", "2"))).timeout
 		await _snap(opts.shot)
@@ -489,6 +493,26 @@ func _seek(w: World, what: String) -> Vector2:
 				h.pos = w.cores[1].pos + Vector2(-5.5, h.id % 5 * 2.0 - 4.0)
 		w.damage(w.heroes[0], w.cores[1], 99999.0, "true", {})
 		return w.cores[1].pos
+	if what in ["song", "cracks", "eel"]:       # until=song, until=cracks: we stand before a boss that begins its great move. until=eel: the eel is up, and we are there
+		for c: Dictionary in w.camps: c.at = INF if what == "eel" else 0.0
+		if what == "eel": w.eel.at = 0.0
+		match_view.hud.shop_open = false
+		for i in 40: w.step()
+		var key: String = {"song": "siren", "cracks": "mountain", "eel": "capitone"}[what]
+		for m in w.monsters:
+			if m.key == key and m.alive:
+				var u := match_view.me
+				u.max_hp = 9000.0
+				u.hp = 9000.0
+				u.pos = w.map.settle(m.pos + (Vector2(0.4, 3.4) if what == "eel" else Vector2(-6.0, 3.0)))
+				u.prev = u.pos
+				if what != "eel":
+					m.hp = m.max_hp * 0.6
+					m.target = u
+					m.atk_ready = 0.0
+				for i in 30:
+					w.step()
+				return m.pos
 	var stop := w.t + (900.0 if what != "win" else 3600.0)
 	while w.t < stop and w.winner < 0:
 		w.step()

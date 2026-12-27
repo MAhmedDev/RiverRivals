@@ -18,16 +18,22 @@ def funicular():
     def ramp(p): t = (p - base) @ S; return np.maximum(np.maximum(np.abs(p[:, 0]) - .36, np.abs(p[:, 2]) - 1.02), np.maximum(t[:, 1] + .03, -.12 - p[:, 1])) * .9
     s.add(ramp, V(-.4, -.12, -1.1), V(.4, 1.1, 1.1), tu, "root", .006); [s.limb(V(-.5, .10, z), V(.5, .10, z), r, r, tu, "root", .004, cut=True) for z, r in ((-.68, .24), (-.12, .17), (.34, .09))]
     [s.slab(q(x, .0, 0), V(.028, .030, 1.06), ir, "root", R=S, bevel=.006) for x in (-.22, .22)]; [s.slab(q(0, -.03, z), V(.33, .022, .035), wd, "root", R=S, bevel=.006) for z in np.linspace(-1.0, 1.0, 13)]; s.limb(q(0, .03, -1.05), q(0, .03, .2), .012, .012, ir, "root")
+    ro, ro2, cu = glaze(s, (.13, .40, .44)), glaze(s, (.09, .29, .33)), s.mat((.27, .44, .37), METAL, rough=.6, metal=0.0)
+    def roof(c):          # what a train is from above: tin sheets with ribs, a cream gutter, a skylight and a ventilator
+        s.slab(c, V(.30, .022, .222), cr, "root", .004, bevel=.012); s.slab(c + V(0, .028, 0), V(.272, .024, .196), ro, "root", .004, bevel=.018)
+        [s.limb(c + V(x, .050, -.17), c + V(x, .050, .17), .010, .010, ro2, "root", .003) for x in (-.235, -.16, .16, .235)]
+        s.slab(c + V(0, .062, .035), V(.105, .020, .105), cr, "root", .003, bevel=.008); s.slab(c + V(0, .082, .035), V(.082, .008, .082), win, "root", .002, bevel=.004); [s.slab(c + V(x, .090, .035), V(.007, .006, .085), cr, "root", .002, bevel=.002) for x in (-.03, .03)]
+        s.lathe(c + V(0, .045, -.13), [(0, .042), (.030, .042), (.034, .060), (.058, .020)], cu, "root")
     for i in range(3):      # three cabins, each a step above the last
-        z = .50 - .42 * i; f = q(0, 0, z)[1] + .12; c = V(0, f, z); s.slab(c + V(0, .02, 0), V(.27, .10, .205), ye, "root", .004, bevel=.03); s.slab(c + V(0, .26, 0), V(.265, .17, .20), ye, "root", .004, bevel=.03); s.slab(c + V(0, .455, 0), V(.29, .030, .215), cr, "root", .004, bevel=.02); s.slab(c + V(0, .115, 0), V(.280, .012, .207), cr, "root", .003, bevel=.004)
+        z = .50 - .42 * i; f = q(0, 0, z)[1] + .12; c = V(0, f, z); s.slab(c + V(0, .02, 0), V(.27, .10, .205), ye, "root", .004, bevel=.03); s.slab(c + V(0, .26, 0), V(.265, .17, .20), ye, "root", .004, bevel=.03); roof(c + V(0, .455, 0)); s.slab(c + V(0, .115, 0), V(.280, .012, .207), cr, "root", .003, bevel=.004)
         for sg in (1, -1): [s.slab(c + V(sg * .262, .285, dz), V(.010, .095, .070), win, "root", .002, bevel=.02) for dz in (-.092, .092)]; [s.slab(c + V(sg * .275, .285, dz), V(.007, .11, .012), cr, "root", .002, bevel=.004) for dz in (-.175, 0, .175)]
     f = q(0, 0, .50)[1] + .12; s.slab(V(0, f + .285, .705), V(.18, .095, .012), win, "root", .002, bevel=.02); [s.ball(V(x, f + .02, .715), V(.035, .035, .02), fl, "root") for x in (-.17, .17)]; [s.limb(q(x, .05, z), q(x * 1.18, .05, z), .055, .055, ir, "root") for x in (-.22, .22) for z in (.62, .30, -.10, -.42)]
     for sg in (1, -1): s.slab(V(.52 * sg, .02, .86), V(.12, .14, .16), tr, "root", bevel=.02)
-    s.limb(V(.46, .0, .92), V(.46, 1.18, .92), .024, .018, ir, "root"); s.ball(V(.46, 1.26, .92), V(.075, .085, .075), fl, "root"); s.lathe(V(.46, 1.31, .92), [(0, .085), (.05, .03)], ir, "root"); s.slab(V(.48, .80, .92), V(.012, .11, .20), glaze(s, (.10, .32, .58)), "root", bevel=.02); s.slab(V(.492, .80, .92), V(.006, .025, .15), cr, "root", bevel=.004)
+    s.limb(V(.46, .0, .92), V(.46, 1.18, .92), .024, .018, ir, "root"); s.ball(V(.46, 1.26, .92), V(.075, .085, .075), fl, "root"); s.lathe(V(.46, 1.315, .92), [(0, .098), (.018, .094), (.045, .050), (.085, .024)], cu, "root"); s.slab(V(.48, .80, .92), V(.012, .11, .20), glaze(s, (.10, .32, .58)), "root", bevel=.02); s.slab(V(.492, .80, .92), V(.006, .025, .15), cr, "root", bevel=.004)
     s.lit = [(V(.3, .8, .4), .4, .12), (V(.46, 1.2, .92), .15, .5)]; return s, dict(voxel=.0100, faces=20000)
 def friggitoria():
     """Fried things, by the bucket. The pan came first and the shop was built round it."""
-    s = Prop(2.9); cu, ir, oil, st, fl, do, wd, wh, red, cr = s.mat((.80, .42, .20), METAL, rough=.28), s.mat((.16, .15, .16), METAL), s.mat((.92, .56, .10), LEATHER, rough=.06), s.mat((.46, .43, .42), STONE), s.mat(FIRE, GLOW, glow=4.5), s.mat((.90, .60, .26), LEATHER, rough=.6), s.mat((.46, .30, .17), WOOD), glaze(s, (.96, .95, .92)), s.mat((.84, .16, .10), CLOTH), s.mat((.96, .92, .82), CLOTH); g = np.random.default_rng(5)
+    s = Prop(2.9); cu, ir, oil, st, fl, do, wd, wh, red, cr = s.mat((.80, .42, .20), METAL, rough=.28), s.mat((.16, .15, .16), METAL), s.mat((.74, .36, .035), LEATHER, rough=.06), s.mat((.46, .43, .42), STONE), s.mat(FIRE, GLOW, glow=4.5), s.mat((.74, .38, .13), LEATHER, rough=.6), s.mat((.46, .30, .17), WOOD), glaze(s, (.96, .95, .92)), s.mat((.84, .16, .10), CLOTH), s.mat((.96, .92, .82), CLOTH); g = np.random.default_rng(5)
     s.blocks = {st: (.10, 20, .6)}; s.octagon(-.12, .10, .82, st); s.lathe(V(0, .08, 0), [(0, .52), (.24, .50), (.28, .53)], st, "root")
     [s.slab(V(a * .50, .20, b * .50), V(.10, .09, .13), st, "root", R=turn(a, b), cut=True) for a, b in around(6)]; [s.ball(V(a * .44, .17, b * .44), V(.07, .07, .11), fl, "root", .02, turn(a, b)) for a, b in around(6)]
     p = V(0, .36, 0); prof = [(0, .44), (.05, .58), (.16, .74), (.30, .83), (.36, .86)]; s.lathe(p, prof, cu, "root")
@@ -53,10 +59,17 @@ def majolica():
         for k in range(7): y = .24 + k * .15; a0 = k * .8; [s.ball(o + V(np.cos(a0 + t) * .102, y + .024 * t, np.sin(a0 + t) * .102), V(.030, .034, .030), (ye, gr, bl)[(k + j) % 3], "root", .003) for j, t in enumerate(np.linspace(0, 6.28, 8)[:7])]
         [s.ring(o + V(0, y, 0), .106, .012, bl, "root") for y in (.16, 1.17)]; s.slab(o + V(0, 1.24, 0), V(.16, .05, .16), st, "root", bevel=.02)
     [s.limb(V(x, 1.43, -1.02), V(x, 1.43, 1.02), .040, .040, wd, "root") for x in (-.68, .62)]; [s.limb(V(-.92, 1.50, z), V(.86, 1.50, z), .030, .030, wd, "root") for z in np.linspace(-.9, .9, 7)]
-    for i in range(46): x, z = g.uniform(-.85, .80), g.uniform(-.95, .95); s.ball(V(x, 1.56 + g.uniform(-.03, .06), z), V(g.uniform(.09, .15), .045, g.uniform(.08, .13)), lf, "root", .012, rot(g.normal(size=3), 25))
+    lf2, lf3 = s.mat((.34, .52, .12), HAIR), s.mat((.13, .31, .11), HAIR)
+    def leaf(c, r, m):          # a vine leaf: three lobes and a point, thin, lying about as the light finds it
+        R = rot(Y, g.uniform(0, 360)) @ rot(X, g.normal() * 17) @ rot(Z, g.normal() * 17)
+        for a, l, w in ((0, .62, .40), (72, .50, .34), (-72, .50, .34)): d = R @ V(np.cos(np.radians(a)), 0, np.sin(np.radians(a))); s.ball(c + d * r * l * .62, V(r * l * .80, .0125, r * w), m, "root", .003, R @ rot(Y, -a))
+    for i in range(34):
+        z = np.linspace(-.9, .9, 7)[i % 7] + g.normal() * .05; x = g.uniform(-.88, .80)
+        for k in range(6): leaf(V(x + g.normal() * .10, 1.535 + .016 * k + g.uniform(0, .02), z + g.normal() * .085), g.uniform(.085, .125), (lf3, lf3, lf, lf, lf2, lf2)[k])
+    for x in (-.68, .62): [s.limb(V(x + .05 * np.sin(k * 1.3), 1.46 + .02 * np.cos(k), -1.0 + k * .125), V(x + .05 * np.sin((k + 1) * 1.3), 1.46 + .02 * np.cos(k + 1), -1.0 + (k + 1) * .125), .014, .014, wd, "root") for k in range(16)]
     [lemon(s, V(x, 1.42, z), .055, le, lf, rot(Z, -80)) for x, z in zip(g.uniform(-.75, .75, 12), g.uniform(-.9, .9, 12))]
     for z in (-.39, .39): s.slab(V(.62, .27, z), V(.13, .17, .27), wh, "root", bevel=.02); s.slab(V(.62, .455, z), V(.16, .022, .29), bl, "root", bevel=.01); [s.slab(V(.752, .28, z + dz), V(.006, .11, .075), (ye, gr, bl)[j], "root", .002, bevel=.02) for j, dz in enumerate((-.17, 0, .17))]; [s.ball(V(.762, .28, z + dz), V(.008, .05, .035), wh, "root", .002) for dz in (-.17, 0, .17)]
-    c = V(0, .10, 0); s.lathe(c, [(0, .13), (.30, .07), (.34, .24), (.40, .27)], wh, "root"); s.lathe(c, [(.36, .20), (.395, .235)], s.mat((.20, .62, .70), LEATHER, rough=.05), "root"); s.ring(c + V(0, .40, 0), .265, .020, bl, "root"); return s, dict(voxel=.0098, faces=24000)
+    c = V(0, .10, 0); s.lathe(c, [(0, .13), (.30, .07), (.34, .24), (.40, .27)], wh, "root"); s.lathe(c, [(.36, .20), (.395, .235)], s.mat((.20, .62, .70), LEATHER, rough=.05), "root"); s.ring(c + V(0, .40, 0), .265, .020, bl, "root"); return s, dict(voxel=.0098, faces=30000)
 def limonata():
     """A lemonade stand in the shape of its only argument."""
     s = Prop(2.8); ye, gr, wd, ir, wh, cl, cr, fl, st, dk = s.mat((.98, .78, .10), LEATHER, rough=.45), s.mat((.20, .46, .16), LEATHER, rough=.5), s.mat((.50, .32, .18), WOOD), s.mat((.76, .56, .28), METAL), glaze(s, (.97, .96, .92)), s.mat((.20, .52, .26), CLOTH), s.mat((.97, .95, .86), CLOTH), s.mat(CREAM, GLOW, glow=3.0), s.mat((.56, .53, .50), STONE), s.mat((.10, .07, .05), WOOD); g = np.random.default_rng(3)
@@ -130,13 +143,17 @@ def presepe():
     W = [V(.30, .98, .10), V(.44, .66, -.12), V(.60, .34, -.24), V(.74, .02, -.34)]; [s.limb(W[i], W[i + 1], .035, .040, wa, "root", flat=(1, .5, 1)) for i in range(3)]; s.ball(V(.82, .0, -.40), V(.20, .03, .24), wa, "root"); [s.ball(V(x, y, z), V(.10, .05, .09), ms, "root", .02) for x, y, z in ((.60, .62, -.40), (.44, .92, .20), (.20, 1.24, .28), (.62, .30, .48), (.24, .98, -.40), (.0, 1.46, -.14))]
     o = V(-.10, 1.72, .02); s.ball(o, .045, fl, "root"); [s.limb(o, o + V(0, np.sin(t) * .15, np.cos(t) * .15), .022, .003, fl, "root") for t in np.linspace(0, 6.28, 6)[:5] + np.pi / 2]; s.limb(o, V(-.12, 1.30, .02), .012, .012, wd, "root"); return s, dict(voxel=.0098, faces=26000)
 def lava(kind):
-    """What stands round The Mountain's bed: basalt columns with the heat still in them."""
-    s = Prop(2.4); st, hot = s.mat((.17, .155, .165), STONE), s.mat(FIRE, GLOW, glow=2.6); g = np.random.default_rng(kind + 4)
-    for i in range((9, 7, 11)[kind]):
-        x, z = g.normal(size=2) * .23; h = max(.18, (1.25, .85, .60)[kind] * (1 - 1.5 * np.hypot(x, z)) * g.uniform(.75, 1.2)); R = rot(V(z, 0, -x) + 1e-6, g.uniform(2, 14)); r = g.uniform(.12, .17); a0 = g.uniform(0, 1)
-        def hexa(p, x=x, z=z, h=h, R=R, r=r, a0=a0): q = (p - V(x, 0, z)) @ R; a = np.arctan2(q[:, 2], q[:, 0]) + a0; w = np.pi / 3; l = np.hypot(q[:, 0], q[:, 2]) * np.cos((a % w) - w / 2); j = np.abs(q[:, 1] / .23 - np.rint(q[:, 1] / .23)) * .23; return np.maximum(l - r + .008 * np.clip(1 - j / .015, 0, 1), np.abs(q[:, 1] - h / 2 + .1) - h / 2 - .1)
-        s.add(hexa, V(x - .55, -.12, z - .55), V(x + .55, h + .15, z + .55), st, "root", .003)
-    [s.ball(V(np.cos(t) * r, .02, np.sin(t) * r), V(.15, .10, .13) * g.uniform(.5, 1.2), st, "root", .01) for t, r in zip(g.uniform(0, 6.28, 12), g.uniform(.35, .62, 12))]; s.lathe(V(0, -.05, 0), [(0, .40), (.30, .13)], hot, "root"); s.lit = [(V(0, .05, 0), .22, .8)]; return s, dict(voxel=.0098, faces=6000)
+    """What stands round The Mountain's bed: six-sided columns like those round its island, broken off at different heights, the heat still between them."""
+    s = Prop(2.4); st, worn, dark, hot = s.mat((.56, .53, .55), STONE), s.mat((.86, .82, .83), STONE), s.mat((.42, .40, .43), STONE), s.mat(FIRE, GLOW, glow=2.0); g = np.random.default_rng(kind + 4); r = .158; top = (1.15, .80, .52)[kind]
+    spots = [(q, w) for q in range(-3, 4) for w in range(-3, 4) if abs(q + w) <= 3]
+    for q, w in spots:
+        x, z = r * 1.90 * (q + w / 2), r * 1.90 * w * .866; d = np.hypot(x, z)
+        if d > .80 or (d > .50 and g.random() < .45): continue
+        h = max(.09, top * (1 - d / .74) * g.uniform(.72, 1.22)) if d < .62 else g.uniform(.07, .17); R = rot(V(z, 0, -x) + 1e-6, g.uniform(0, 5)); m = (st, st, dark)[int(g.integers(3))]
+        def hexa(p, x=x, z=z, h=h, R=R, lo=-.12, hi=None, k=r): hi = h if hi is None else hi; b = (p - V(x, 0, z)) @ R; a = np.arctan2(b[:, 2], b[:, 0]) + np.pi / 6; t = np.pi / 3; l = np.hypot(b[:, 0], b[:, 2]) * np.cos((a % t) - t / 2); j = np.abs(b[:, 1] / .24 - np.rint(b[:, 1] / .24)) * .24; e = np.abs(b[:, 1] - (hi + lo) / 2) - (hi - lo) / 2; f = l - k * .866 + .008 * np.clip(1 - j / .014, 0, 1); return np.maximum(np.maximum(f, e), (f + e) * .7071 + .016)
+        s.add(hexa, V(x - .30, -.14, z - .30), V(x + .30, h + .06, z + .30), m, "root", .002)
+        s.add(lambda p, hexa=hexa, h=h: hexa(p, lo=h - .012, hi=h + .010, k=r - .022), V(x - .30, h - .05, z - .30), V(x + .30, h + .06, z + .30), worn, "root", .002)
+    s.lathe(V(0, -.10, 0), [(0, .34), (.16, .33), (.20 + .16 * top, .24)], hot, "root"); s.lit = [(V(0, .10, 0), .26, .7)]; return s, dict(voxel=.0098, faces=6000)
 def albero():
     """The Christmas tree, dressed by two pizzerias who could not agree on anything else either."""
     s = Prop(4.3); fir, fir2, pot, red, gold, ye, gr, bulb, star, dough, sauce, wh = s.mat((.07, .26, .12), CLOTH, rough=.9), s.mat((.10, .34, .15), CLOTH, rough=.9), s.mat((.70, .36, .22), STONE), glaze(s, (.86, .07, .05)), s.mat((.95, .72, .26), METAL, rough=.2), glaze(s, (.98, .80, .14)), s.mat((.14, .46, .16), CLOTH), s.mat((1.0, .80, .42), GLOW, glow=3.4), s.mat((1.0, .82, .34), GLOW, glow=4.2), s.mat((.88, .62, .32), CLOTH), glaze(s, (.82, .12, .06)), s.mat((.97, .94, .86), CLOTH)

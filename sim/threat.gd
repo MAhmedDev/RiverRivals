@@ -14,7 +14,7 @@ const MOVES := {
 	"siren": {"shape": Shape.RING, "wind": 1.4, "r": 2.3, "hit": 1.2, "from": 9.0, "many": 3, "type": "magic"},         # a wave under the nearest three
 	"mountain": {"shape": Shape.RING, "wind": 1.4, "r": 2.4, "hit": 0.9, "from": 9.0, "many": 5, "type": "magic"}}      # stones on everybody
 ## The great move of each boss, at two thirds and at one third of its health. Whoever is near enough to her hears nothing of the song: go to her, not
-## away. The Mountain cracks open in rays, and once more between them. If nobody is hit, the boss has lost its breath, like any animal that misses.
+## away. The Mountain cracks open in rays, and once more between them. The more of them it misses, the longer the boss is out of breath.
 const GREAT_AT := [0.66, 0.33]
 const GREAT := {
 	"siren": {"shape": Shape.HOLE, "wind": 2.1, "r": 9.5, "inner": 4.6, "hit": 0.5, "stun": 1.2, "type": "magic"},

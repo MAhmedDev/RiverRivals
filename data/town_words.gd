@@ -3,7 +3,7 @@ class_name TownWords
 ## Keys that never change (gatto, siren, ...) are what the rules know them by; model is the sculpture that stands there.
 const OF := {
 	"naples": {
-		"siren_great": "Parthenope is singing: get close to her, there you hear nothing", "mountain_great": "The Mountain cracks open: stand between the rays",
+		"siren_great": "Parthenope is singing: go close to her, it is quiet there", "mountain_great": "The Mountain cracks open: stand between the rays",
 		"vehicles": "scooters", "ads": [
 			"LOST: one shoe, by the scooters. Please return the other foot as well.",
 			"FOR SALE: umbrella, used once. Reason for sale: it was August.",

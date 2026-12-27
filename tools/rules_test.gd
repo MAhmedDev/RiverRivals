@@ -45,6 +45,7 @@ func _init() -> void:
 	_calls()
 	_moves()
 	_great_moves()
+	_great_team()
 	_lent()
 	_capitone()
 	_wet_feet()
@@ -1397,6 +1398,27 @@ func _great_moves() -> void:
 			else:
 				ok("%s: whoever stays where they are is hit" % key, u.hp < before and m.dazed_until < w.t and (key != "siren" or u.stunned(w.t)), "%.0f" % (before - u.hp))
 			w.dispose()
+
+## One of four stays where the song is: the boss is out of breath all the same, for half as long.
+func _great_team() -> void:
+	var w := World.new(3)
+	w.next_wave = INF
+	for c in w.camps: c.at = 0.0
+	var us: Array[Unit] = []
+	for key in ["pasquale", "nunzia", "carmela", "gennaro"]:
+		var u := w.add_hero(key, 0)
+		w.recalc(u); u.max_hp = 9000.0; u.hp = 9000.0
+		us.append(u)
+	while w.tick < 31: w.step()
+	var m: Unit = w.monsters.filter(func(x: Unit) -> bool: return x.key == "siren")[0]
+	m.hp = m.max_hp * 0.6; m.target = us[0]; m.atk_ready = 0.0
+	for i in 4: us[i].pos = w.map.settle(m.pos + Vector2(3.0, 0).rotated(i * 0.5)); us[i].prev = us[i].pos
+	w._update_monster(m)
+	while not w.threats.is_empty():
+		for i in 4: us[i].pos = w.map.settle(m.pos + Vector2(6.4 if i == 0 else 3.0, 0).rotated(i * 0.5)); us[i].prev = us[i].pos
+		w.step()
+	ok("one of four hit by the song: out of breath for half as long", m.great_hits == 1 and absf(m.dazed_until - w.t - Threat.DAZED * 0.75) < 0.1, "%d hit, %.2f s" % [m.great_hits, m.dazed_until - w.t])
+	w.dispose()
 
 ## What the last animal lends whoever works the alleys, and only them.
 func _lent() -> void:

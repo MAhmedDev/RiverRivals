@@ -3303,7 +3303,7 @@ func _great(m: Unit, dir: Vector2) -> void:
 			th.from = m.pos
 			th.to = m.pos
 			threats.append(th)
-	m.great_hit = false
+	m.great_hits = 0
 	m.facing = dir
 	m.strings = 0
 	m.busy_until = threats[-1].at + DT * 0.5
@@ -3344,9 +3344,13 @@ func _update_threats() -> void:
 				if a.has("stun") and h.alive:
 					add_effect(h, Unit.Fx.STUN, a.stun, 1.0, m)
 		if th.great:
-			m.great_hit = m.great_hit or hurt > 0
-			if th.last and not m.great_hit:
-				m.dazed_until = t + Threat.DAZED * 1.5
+			m.great_hits += hurt
+			if th.last:          # the more of them it has missed, the longer it is out of breath; half of them hit, and it is not at all
+				var near := heroes.filter(func(h: Unit) -> bool: return h.alive and h.inside == null and h.pos.distance_to(m.pos) < th.r + h.radius).size()
+				var chances := maxi(maxi(near, 1) * (2 if a.has("again") else 1), m.great_hits)
+				var missed := 1.0 - float(m.great_hits) / chances
+				if missed > 0.5:
+					m.dazed_until = t + Threat.DAZED * 1.5 * (missed * 2.0 - 1.0)
 		elif hurt == 0 and not a.has("many"):
 			m.dazed_until = t + Threat.DAZED
 		th.at = -1.0
